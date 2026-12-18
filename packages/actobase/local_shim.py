@@ -2,7 +2,7 @@
 
 Clean-room in-memory Python/NumPy local dev shim implementing the exact same
 client interface (create_schema, ingest_columns, ingest_wire, query) as
-H3CloudClient so developers can test schemas & SQL queries locally with identical
+ActoCloudClient so developers can test schemas & SQL queries locally with identical
 semantics and deploy seamlessly to Cloud HTTP/3.
 
 Clean-room public dev implementation using standard Python and NumPy only.
@@ -120,7 +120,7 @@ def _parse_select_items(sel_clause: str) -> List[Tuple[str, Optional[str], str]]
 
 
 class LocalDevShim:
-    """In-memory clean-room Python/NumPy local dev shim matching H3CloudClient API."""
+    """In-memory clean-room Python/NumPy local dev shim matching ActoCloudClient API."""
 
     def __init__(self) -> None:
         self.schema: Optional[Schema] = None

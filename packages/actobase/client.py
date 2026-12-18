@@ -3,8 +3,7 @@
 Pure client transport only — zero server or execution engine code.
 Supports:
   1. Native HTTP/3 via system `curl --http3-only` (ngtcp2 + nghttp3) when available,
-  2. Pure-Python HTTP/3 via optional `aioquic` (`pip install 'actobase[h3]'`),
-  3. Standard HTTPS fallback over `urllib` when UDP/443 is blocked by corporate firewalls.
+  2. Standard HTTPS fallback over `urllib` when UDP/443 is blocked by corporate firewalls.
 """
 
 from __future__ import annotations
@@ -244,8 +243,9 @@ class ActoCloudClient:
         )
         return self.ingest_wire(tbl.name, frame)
 
-    def query(self, sql: str) -> Dict[str, Any]:
+    def query(self, sql: str, *, flags: int = 0) -> Dict[str, Any]:
         t0 = time.perf_counter()
+        _ = flags
         status, data, proto = self._request(
             "POST",
             "/v1/query",

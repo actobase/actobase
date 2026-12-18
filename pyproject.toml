@@ -22,7 +22,6 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-h3 = ["aioquic>=1.0"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]

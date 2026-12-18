@@ -109,6 +109,9 @@ export function decodeActoWireV1(buf: ArrayBuffer): DecodedActoWireFrame {
       columns[m.name] = Array.from(codes, (c) => dictStrs[c]);
       off = align64(blobOff + dictOffs[m.dictLen]);
     }
+    if ((m.colFlags & 0x01) !== 0) {
+      off = align64(off + Math.ceil(nRows / 8));
+    }
   }
   return { version, flags, schemaHash, nRows, nCols, columns, metas };
 }

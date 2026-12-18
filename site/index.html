@@ -211,7 +211,7 @@
               <h3>Cloud-Only OLAP (<code>actobase.com</code>)</h3>
             </div>
             <ul class="roadmap-list">
-              <li><strong>Proprietary Cloud Core (Server-Side Only):</strong> Schema-compiled + on-the-fly SQL-to-native C11/SIMD OLAP behind native C/Rust/Alien HTTP/3 (<code>nghttp3</code>/<code>quiche</code>) + <code>ACTOWIRE v1</code> (HTTP/2 fallback only when UDP is blocked).</li>
+              <li><strong>Proprietary Cloud Core (Server-Side Only):</strong> Schema-compiled + on-the-fly SQL-to-native C11/SIMD OLAP behind native Rust HTTP/3 (<code>quinn</code> + <code>h3</code> + direct C11 FFI) + <code>ACTOWIRE v1</code> (HTTP/2 fallback only when UDP is blocked).</li>
               <li><strong>Open DX / AX Surface:</strong> Tiny generated Python, TypeScript, C11 &amp; Rust-FFI bindings + clean-room <code>LocalDevShim</code> with verified parity and zero IP leakage.</li>
               <li><strong>Launch Tracks:</strong> High-DX/AX CLI &amp; Agent API, verified <code>actobase.com</code> benchmark showcase, and owner IP-gated official benchmark submissions.</li>
             </ul>
@@ -224,9 +224,9 @@
               <h3>Full SQL Parity, DST/Antithesis &amp; Hardened OLTP</h3>
             </div>
             <ul class="roadmap-list">
-              <li><strong>Zero-Python Tier 2 Fallback:</strong> Replace the interim Python prototype SQL oracle by linking Alien's compiled <code>lib/sql.aln</code> / <code>lib/dw/</code> (<code>--lib</code>) via C-ABI while hill-climbing C11 SQL-JIT to 100% parity.</li>
-              <li><strong>Turso-Grade+ Verification:</strong> Drive full 7.2M <code>sqllogictest</code>, DuckDB extended SLT, SQLite TCL, TPC-H/TPC-DS, SQLancer (TLP/NoREC differential fuzzing), internal DST, and Antithesis via native C11 <code>actotest</code>.</li>
-              <li><strong>Hardened Multi-Core <code>io_uring</code> ACID OLTP:</strong> Full MVCC/transactions, <code>dm-flakey</code> power-loss recovery validation, PITR, and HA behind a deterministic I/O trait.</li>
+              <li><strong>Zero-Python Tier 2 Fallback:</strong> Native Alien <code>lib/sql.aln</code> C-ABI bridge is live at 99.38% canonical (70.9K q/s) &amp; 253K q/s full corpus; Stage 2 closes its 5 remaining SQL gaps and shares Alien's frontend IR with the C11 SQL-JIT.</li>
+              <li><strong>Turso-Grade+ Verification:</strong> Expand our verified SQLancer TLP fuzzer (1,000/1,000 0-bug) and Pure-C11 DST harness (180K ops / 600 recoveries) to full 7.2M <code>sqllogictest</code>, DuckDB extended SLT, SQLite TCL, TPC-H/TPC-DS, and Antithesis.</li>
+              <li><strong>Hardened Multi-Core <code>io_uring</code> ACID OLTP:</strong> Resolve the 3 WAL header/reopen/ring-wrap bugs discovered by our C11 DST, then add full MVCC/transactions, <code>dm-flakey</code> power-loss validation, PITR, and HA.</li>
             </ul>
             <div id="roadmap-stage2-proof" class="roadmap-proof"></div>
           </article>

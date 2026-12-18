@@ -23,7 +23,7 @@ Develop and test locally with `LocalDevShim` + generated plain-struct bindings, 
 
 ## Verified Headline Benchmarks (Stage 1 Engineering Proof)
 
-All figures below are deterministically extracted from verified testbed artifacts ([`BENCHMARKS.md`](BENCHMARKS.md) · [`site/bench_data.json`](site/bench_data.json)) on a single 6-core Intel i7-10710U Linux 6.17.0 NVMe machine with 100% numeric parity verified against DuckDB / SQLite:
+All figures below are deterministically extracted from verified testbed artifacts ([`BENCHMARKS.md`](BENCHMARKS.md) · [`site/bench_data.json`](site/bench_data.json)) on a single 6-core Intel Core i7-5820K (6C/12T) Linux 7.0.0-38 NVMe machine with 100% numeric parity verified against DuckDB / SQLite:
 
 | Benchmark Suite | Actobase | Fastest Rival | Speedup | Key Evidence |
 |---|---:|---:|---:|---|
@@ -38,7 +38,7 @@ All figures below are deterministically extracted from verified testbed artifact
 | **Real-NVMe Durable OLTP (`T=6`, `io_uring`, `batch=50`)** | **478.28 ms** | redb `gc50` (`1,207.86 ms`) | **2.53×** | `3.52×` vs durable SQLite `sync=FULL`, `3.77×` vs LMDB, `4.39×` vs fjall; `1` `io_uring_enter`/tx, `0` `brk`/`mmap`/`write`/`fdatasync` |
 | **`ACTOWIRE v1` Binary Wire (1M rows)** | **36.02 MB · 0.485 ms** | JSON (`83.04 MB · 1,303 ms`) | **2,687× decode** | `74.27 GB/s` zero-copy columnar decode; `2.31×` smaller than JSON; 64B-aligned native arrays |
 | **SQL Correctness (`sqllogictest` 10-file slice)** | **99.87% C11 JIT** | 6,087 runnable queries | **63.25 ms total** | `6,079/6,087` pure native C11 (`~96K q/s`); `6,086/6,087` (`99.98%`) clean-room fallback |
-| **Edge Wasm32 Micro-Engine** | **8.36 KiB gz** | `sql.js` (`337.7 KB gz`) | **12.7× Node / 108.2× Bun** | `23,355 B` raw / `19,142 B` `-Oz` / `8,560 B` gz (vs `8–9 MB` gz `duckdb-wasm`) |
+| **Edge Wasm32 Micro-Engine** | **8.36 KiB gz** | `sql.js` (`329.7 KiB gz`) | **12.7× Node / 108.2× Bun** | `23,355 B` raw / `19,142 B` `-Oz` / `8,560 B` gz (vs `7.71–8.78 MiB` gz `duckdb-wasm`) |
 | **Formal Verification (Lean 4)** | **30 theorems** | `0 sorry` | **Machine-checked** | Standard axioms only (`propext`, `Classical.choice`, `Quot.sound`) |
 
 > **Scope Honesty:** Full cold-compile latencies, `load_ms` (`MAP_POPULATE` vs Parquet), ClickBench micro-asymmetries (`Q1` `bitcol`, `Q21` dict IDs), OLTP batching separation (`batch=50` vs `batch=256`), and prototype lifecycle caveats are disclosed verbatim in [`BENCHMARKS.md`](BENCHMARKS.md) and on [actobase.com/#methodology](https://actobase.com/#methodology).

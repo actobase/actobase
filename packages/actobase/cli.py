@@ -563,7 +563,7 @@ def run_codegen(
     *,
     targets: Sequence[str] = _VALID_TARGETS,
 ) -> Dict[str, Any]:
-    """Generate IP-safe public Python, TypeScript, and C11 typed bindings via `cloud.bindings_gen`."""
+    """Generate IP-safe public Python, TypeScript, and C11 typed bindings via `actobase.bindings_gen`."""
     sp = Path(schema_path)
     if not sp.is_file():
         raise ActoCliError(f"Schema file not found: {sp}", code="SCHEMA_NOT_FOUND")

@@ -21,8 +21,8 @@
     "typescript": {
       "path": "ledgerquickstart_client.ts",
       "filename": "ledgerquickstart_client.ts",
-      "loc": 115,
-      "bytes": 3924
+      "loc": 118,
+      "bytes": 4016
     },
     "c11": {
       "path": "ledgerquickstart_client.h",

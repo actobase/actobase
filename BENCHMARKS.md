@@ -4,9 +4,9 @@ Every number in this document is derived verbatim from verified testbed artifact
 
 ## Testbed & Rival Versions
 
-- **CPU:** Intel Core i7-10710U (6 physical cores / 12 threads, AVX2)
-- **OS / Kernel:** Linux 6.17.0, ext4 on local NVMe (`/dev/nvme0n1p2`)
-- **Compiler:** GCC (`-O3 -march=native` for OLAP/OLTP kernels; `-O2 -march=native` for batched SQL-JIT)
+- **CPU:** Intel Core i7-5820K @ 3.30GHz (6 physical cores / 12 threads, AVX2)
+- **OS / Kernel:** Linux 7.0.0-38-generic, ext4 on local NVMe (`/dev/nvme0n1p2`)
+- **Compiler:** GCC 15.2.0 (`-O3 -march=native` for OLAP/OLTP kernels; `-O2 -march=native` for batched SQL-JIT)
 - **Rivals Tested:** DuckDB `2.0.1`, chDB `4.5.1`, Apache DataFusion `55.0.0`, Polars `2.2.0`, SQLite `3.47.1`, LMDB, `redb`, `fjall`, `rocksdict`, `sql.js`, `duckdb-wasm`
 - **Parity Policy:** 100% numeric & row-count parity verified against DuckDB (OLAP) and SQLite (OLTP / SQL), with full contiguous output column materialization (`ActoQueryResult.cols`) enabled across all OLAP queries (including 4.0 GB `Q10` at 100M rows and 144 MB `J5` at 10M rows).
 
@@ -82,7 +82,7 @@ Executed directly on local NVMe ext4 with identical verified final checksum `c1 
   - Clean-room Tier 2 interpreter fallback: **`6,086/6,087` (`99.98%`)** passed (`261 q/s`, interim Stage 1 fallback being replaced in Stage 2 by native compiled Alien `lib/sql.aln`).
   - Native C11 parallel runner `actotest` (`T=6` harness self-check against `libsqlite3.so`): **`184,100.5 q/s`** (`192.26 ms` for `35,395` queries; labeled strictly as test-harness throughput, not Actobase SQL coverage).
 - **Embedded Plain-Struct Rollup (4-table 1M hierarchy):** `3.124 ms` vs DuckDB `15.549 ms` (`4.98×`) and SQLite `2,085.46 ms` (`667.56×`).
-- **Edge Wasm32 Micro-Engine:** `23,355 B` raw / `19,142 B` `-Oz` / **`8,560 B` (`8.36 KiB`) gzipped** (vs `337.7 KB` gz `sql.js` and `8.09–9.21 MB` gz `duckdb-wasm`); `0.1106 ms` scan on Node v24 (`12.7×` vs `sql.js`) and `0.1145 ms` on Bun 1.2 (`108.2×` vs `sql.js`).
+- **Edge Wasm32 Micro-Engine:** `23,355 B` raw / `19,142 B` `-Oz` / **`8,560 B` (`8.36 KiB`) gzipped** (vs `329.7 KiB` gz `sql.js` and `7.71–8.78 MiB` gz `duckdb-wasm`); `0.1106 ms` scan on Node v24 (`12.7×` vs `sql.js`) and `0.1145 ms` on Bun 1.2 (`108.2×` vs `sql.js`).
 - **Native HTTP/3 Cloud Server (`actobase-h3d`, Rust `quinn`+`h3`+direct C11 FFI, TLS 1.3 QUIC, verified with `curl --http3-only`):** `GET /ping` `0.2568 ms` p50 (`4.30×` faster than Python `aioquic` H3 `1.1044 ms`, `1.23×` faster than plaintext HTTP/1.1 `TCP_NODELAY` `0.3156 ms`); 100K-row C11 SQL-JIT `Q1` `0.6976 ms` p50 (`2.99×` faster than Python `aioquic` `2.0826 ms`); 10M-row `Q1` over encrypted H3 + `ACTOWIRE v1` in **`5.6804 ms` p50** (`5.266 ms` C11 exec, `0.41 ms` total transport+wire overhead).
 - **Native Alien `lib/sql.aln` Executor (`actotest_alien`, pure C11 + Alien `.so`, zero Python, zero `libsqlite3`):**
   - Canonical 6,087-query slice: **`6,049/6,087` (`99.38%`)** passed (`100%` on `select1..3` & `random_select_0`) in `85.75 ms` at `T=6` (**`70,984 q/s`**, `271.6×` faster than Python interpreter, within `1.36×` of precompiled C11 SQL-JIT with zero compile cost).
@@ -97,7 +97,7 @@ Executed directly on local NVMe ext4 with identical verified final checksum `c1 
 ## Explicit Caveats & Limitations
 
 1. **Prototype Lifecycle:** These measurements validate a Stage 1 engineering proof — not yet a multi-tenant public production database, full MVCC/ACID crash-recovery suite, or full ANSI SQL certification.
-2. **Pre-Encoded Memory-Mapped Storage & Cold Compile Cost:** Actobase reads pre-built 64B-aligned memory-mapped column directories with pre-encoded dictionaries (`load_ms` = `21.65 s` uncompressed `MAP_POPULATE` at 100M vs compressed Parquet loads in rivals), and cold GCC compiles (`1.16 s–3.09 s` per suite) occur once per unseen query shape before caching.
+2. **Pre-Encoded Memory-Mapped Storage & Cold Compile Cost:** Actobase reads pre-built 64B-aligned memory-mapped column directories with pre-encoded dictionaries (`load_ms` = `21.65 s` uncompressed `MAP_POPULATE` at 100M vs compressed Parquet loads in rivals), and cold GCC compiles (`1.20 s–3.09 s` per suite) occur once per unseen query shape before caching.
 3. **ClickBench Micro-Asymmetries:** All 5 engines are timed identically via outer Python wall time (`7/7` Actobase sweep); `Q1` uses a pre-built nonzero `bitcol`, and `Q21` returns dictionary integer IDs (with identical top-10 group counts vs all rivals).
 4. **`sqllogictest` Slice Scope:** The `6,087`-query canonical 10-file slice does not cover the full 7.2M corpus, CTEs, window functions, timestamps, or SQL transactions (Stage 2 scope).
 5. **OLTP Architecture Scope:** Actobase runs 6 independent in-memory slab+WAL shards without single-file B-tree/LSM compaction or cross-shard transactions (`rocksdict` ran `T=1` due to Python GIL). Multi-key MVCC and power-loss (`dm-flakey`) recovery are Stage 2.

@@ -494,12 +494,12 @@
       }
     },
     {
-      "name": "actobase_cloud_roundtrip",
-      "description": "Start an ephemeral loopback HTTP/3 server (ALPN h3), ingest data via ACTOWIRE v1, execute compiled cloud SQL, and verify exact checksum and row parity against LocalDevShim.",
-      "cli_command": "acto cloud-query --schema <schema.json> --data <json> --sql <query> --json",
+      "name": "actobase_cloud_query",
+      "description": "Register schema, ingest ACTOWIRE v1 binary batch, and execute SQL against a remote Actobase Cloud HTTP/3 endpoint (with optional LocalDevShim parity verification).",
+      "cli_command": "acto cloud-query --endpoint <url> --schema <schema.json> --data <json> --sql <query> --json",
       "http_endpoint": "POST /v1/query",
       "idempotent": true,
-      "ip_safe": false,
+      "ip_safe": true,
       "inputSchema": {
         "type": "object",
         "required": [
@@ -508,6 +508,25 @@
           "sql"
         ],
         "properties": {
+          "endpoint": {
+            "type": "string",
+            "default": "https://api.actobase.com",
+            "description": "Remote Actobase Cloud HTTP/3 base URL."
+          },
+          "api_key": {
+            "type": "string",
+            "description": "Optional bearer API key."
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "h3-curl",
+              "https"
+            ],
+            "default": "auto",
+            "description": "Client transport selection."
+          },
           "schema": {
             "type": "string",
             "description": "Path to acto.schema.json."
@@ -518,16 +537,16 @@
           },
           "sql": {
             "type": "string",
-            "description": "SQL query to execute and verify."
+            "description": "SQL query to execute."
           },
           "table": {
             "type": "string",
             "description": "Optional explicit table name."
           },
-          "nthreads": {
-            "type": "integer",
-            "minimum": 1,
-            "default": 4
+          "verify_local_parity": {
+            "type": "boolean",
+            "default": false,
+            "description": "Cross-check cloud result against LocalDevShim."
           }
         }
       },
@@ -536,38 +555,34 @@
         "required": [
           "status",
           "mode",
+          "endpoint",
           "transport",
-          "cloud_result",
-          "local_shim_result",
-          "parity"
+          "cloud_result"
         ],
         "properties": {
           "status": {
             "type": "string",
-            "const": "ok"
+            "enum": [
+              "ok",
+              "parity_mismatch"
+            ]
           },
           "mode": {
             "type": "string",
-            "const": "cloud_roundtrip"
+            "const": "cloud_query"
+          },
+          "endpoint": {
+            "type": "string"
           },
           "transport": {
             "type": "object",
             "required": [
               "protocol",
-              "alpn",
               "wire_protocol"
             ],
             "properties": {
               "protocol": {
                 "type": "string"
-              },
-              "alpn": {
-                "type": "string",
-                "const": "h3"
-              },
-              "server_alpn": {
-                "type": "string",
-                "const": "h3"
               },
               "wire_protocol": {
                 "type": "string",
@@ -584,46 +599,14 @@
           "cloud_result": {
             "type": "object"
           },
-          "local_shim_result": {
-            "type": "object"
-          },
           "parity": {
             "type": "object",
-            "required": [
-              "passed",
-              "alpn_is_h3",
-              "n_rows_match",
-              "total_groups_match",
-              "checksum_i64_match",
-              "checksum_f64_match"
-            ],
             "properties": {
               "passed": {
                 "type": "boolean"
               },
-              "alpn_is_h3": {
-                "type": "boolean"
-              },
-              "n_rows_match": {
-                "type": "boolean"
-              },
-              "total_groups_match": {
-                "type": "boolean"
-              },
-              "checksum_i64_match": {
-                "type": "boolean"
-              },
-              "checksum_f64_match": {
-                "type": "boolean"
-              },
               "checksum_f64_abs_diff": {
                 "type": "number"
-              },
-              "rows_match": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             }
           }

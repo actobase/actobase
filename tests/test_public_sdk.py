@@ -113,6 +113,15 @@ def test_bindings_codegen_and_syntax() -> None:
         assert hasattr(mod, "LedgerRow")
         assert hasattr(mod, "ActoClient")
 
+        # Verify generated ActoClient.query() signature matches ActoCloudClient.query()
+        import inspect
+        from actobase import ActoCloudClient
+
+        sig = inspect.signature(ActoCloudClient.query)
+        assert "flags" in sig.parameters, "ActoCloudClient.query must accept flags kwarg"
+        assert "flags" in files["python"]
+        assert "m.colFlags & 0x01" in files["typescript"]
+
         # Validate C11 header syntax when gcc is available
         if shutil.which("gcc"):
             c_src = tmp / "check.c"
@@ -163,6 +172,13 @@ def test_local_shim_and_cli_workflow(capsys=None) -> None:
         mf = json.loads(mf_out.read_text(encoding="utf-8"))
         assert len(mf["mcp_tools"]) >= 5
         assert mf["openapi"]["openapi"].startswith("3.1")
+        tool_map = {t["name"]: t for t in mf["mcp_tools"]}
+        assert "actobase_cloud_query" in tool_map
+        assert "actobase_cloud_roundtrip" not in tool_map
+        cq = tool_map["actobase_cloud_query"]
+        assert cq["ip_safe"] is True
+        assert cq["outputSchema"]["properties"]["mode"]["const"] == "cloud_query"
+        assert "nthreads" not in cq["inputSchema"]["properties"]
 
         # Direct LocalDevShim check
         shim = LocalDevShim()

@@ -17,7 +17,11 @@
       "wasm_schema_bench.json",
       "strace_olap_hot.txt",
       "strace_oltp_hot.txt",
-      "slt_dualtier_report.json"
+      "slt_dualtier_report.json",
+      "cloud_native_h3_bench.json",
+      "alien_sql_full_slice.json",
+      "sqlancer_fuzz_report.json",
+      "dst_wal_report.json"
     ],
     "versions": {
       "duckdb": "2.0.1",
@@ -854,7 +858,7 @@
         },
         {
           "id": "Q8",
-          "description": "GROUP BY RegionID ORDER BY COUNT(*) DESC LIMIT 10",
+          "description": "GROUP BY RegionID ORDER BY SUM(AdvEngineID) DESC LIMIT 10",
           "warm_ms": {
             "actobase": 1.0674,
             "duckdb": 3.4352,
@@ -1517,6 +1521,40 @@
       }
     }
   },
+  "native_h3": {
+    "server": "actobase-h3d (native Rust quinn + h3 + direct C11 SQL-JIT FFI)",
+    "alpn_negotiated": "h3",
+    "python_on_hot_path": false,
+    "curl_http3_verified": true,
+    "curl_ping_status": "HTTP/3 200",
+    "ping": {
+      "p50_ms": 0.2568,
+      "p95_ms": 0.3374,
+      "mean_ms": 0.2532,
+      "speedup_vs_aioquic": 4.3,
+      "speedup_vs_http1_nodelay": 1.23
+    },
+    "query_100k": {
+      "p50_ms": 0.6976,
+      "p95_ms": 0.8828,
+      "c11_exec_ms": 0.348,
+      "wire_bytes": 2432,
+      "speedup_vs_aioquic": 2.99
+    },
+    "query_10m": {
+      "p50_ms": 5.6804,
+      "p95_ms": 8.5098,
+      "c11_exec_ms": 5.266,
+      "wire_bytes": 2432,
+      "canonical_checksum_verified": true
+    },
+    "echo_wire_100k": {
+      "wire_bytes": 3600896,
+      "p50_ms": 13.6879,
+      "wire_gbps_p50": 0.2631,
+      "server_decode_p50_ms": 0.4437
+    }
+  },
   "sql_conformance": {
     "jit": {
       "summary": {
@@ -1678,7 +1716,6 @@
     },
     "interp": {
       "corpus": "tests/sqllogictest/MANIFEST.json",
-      "engine": "src/sql_interp/engine.py (clean-room Python SQL interpreter)",
       "final": {
         "iter": 3,
         "statements_ok": 179,
@@ -1962,8 +1999,81 @@
       ]
     }
   },
+  "alien_sql": {
+    "zero_python": true,
+    "zero_libsqlite3": true,
+    "canonical_slice": {
+      "queries_active": 6087,
+      "queries_passed": 6049,
+      "pass_rate_pct": 99.38,
+      "t1_median_ms": 384.137,
+      "t1_qps": 15845.9,
+      "t6_median_ms": 85.751,
+      "t6_qps": 70984.42,
+      "t6_best_qps": 85184.59,
+      "speedup_vs_python_interp": 271.63
+    },
+    "full_corpus": {
+      "queries_active": 35395,
+      "queries_passed": 34374,
+      "pass_rate_pct": 97.12,
+      "t6_median_ms": 139.858,
+      "t6_qps": 253078.27,
+      "t6_best_qps": 261168.13,
+      "speedup_vs_libsqlite3_t6": 1.37
+    },
+    "gap_categories_count": 5,
+    "gap_summary": "26 aggregate ALL quantifier, 6 NOT INDEXED, 4+4 REPLACE INTO, 6+1 CREATE/DROP VIEW, 1 sum overflow"
+  },
+  "sqlancer_fuzz": {
+    "seed": 20261218,
+    "total_queries": 1000,
+    "jit_compiled": 960,
+    "jit_uncovered": 40,
+    "tlp_passed": 150,
+    "tlp_total": 150,
+    "jit_eq_sqlite": 960,
+    "interp_eq_sqlite": 1000,
+    "dualtier_eq_sqlite": 1000,
+    "three_way_agree": 960,
+    "bugs_remaining": 0,
+    "bugs_found_and_fixed_prior_run": 2,
+    "jit_exec_ms": 21.384,
+    "sqlite_exec_ms": 159.914
+  },
+  "dst_wal": {
+    "seeds": 120,
+    "total_ops": 180000,
+    "wal_recoveries": 600,
+    "fault_injections": 480,
+    "stale_gen_aba_checks": 63725,
+    "pk_lookups": 78447,
+    "payload_bitflip_caught": 91,
+    "payload_bitflip_total": 91,
+    "seeds_core_pass": "120/120",
+    "seeds_strict_pass": "108/120",
+    "core_data_safety_failures": 0,
+    "distinct_rt_bugs_discovered": 3,
+    "discovered_wal_bugs": [
+      {
+        "bug_id": "WAL_HDR_LSN_FIRST_BITFLIP_UNDETECTED",
+        "severity": "medium_integrity_gap",
+        "summary": "WalPageHdr.crc32c only checksums payload bytes [24..24+payload_bytes), not WalPageHdr metadata, and acto_wal_recover() never validates hdr.lsn_first == expected_lsn. Silent 1-4 bit flips in WalPageHdr.lsn_first (bytes 8..15) return status=0 instead of -2 (100% of hits missed). User WalRec payload remains CRC32C-protected so no corrupt row data was applied."
+      },
+      {
+        "bug_id": "WAL_REOPEN_INPLACE_EPOCH_SPLICE",
+        "severity": "high_data_corruption_on_inplace_reopen",
+        "summary": "acto_wal_open() unconditionally initializes write_off=0 and next_lsn=1 without scanning or truncating an existing WAL extent. Re-opening the same WAL file post-crash and committing new record LSN 1 overwrites block 0 while leaving stale pre-crash blocks (LSN 2..N) intact; subsequent acto_wal_recover() returns status=0 and silently splices new LSN 1 with stale pre-crash LSN 2..N."
+      },
+      {
+        "bug_id": "WAL_RING_WRAP_TOTAL_RECOVERY_LOSS",
+        "severity": "high_data_loss_on_extent_wrap",
+        "summary": "acto_wal_commit_one() and acto_wal_flush_group() wrap write_off=0 when write_off + len > extent_bytes, writing LSN > 1 at offset 0. However, acto_wal_recover() hardcodes expected_lsn=1 at offset 0 and immediately aborts with status=-2, corrupt_offset=24, total_records=0 (0% recovered)."
+      }
+    ]
+  },
   "embedded_rollup": {
-    "schema": "OrlenHier",
+    "schema": "RetailHier",
     "tables": 4,
     "c_loc": 355,
     "rust_loc": 51,

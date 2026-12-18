@@ -74,6 +74,6 @@ Attached to `/v1/query` responses when `FLAG_HAS_QUERY_META` (`0x08`) is set:
 ### 5. Payloads
 
 - **Columnar Mode (`FLAG_ROW_STRUCT == 0`):** Each column payload begins on a 64-byte boundary so clients can construct zero-copy typed views (`numpy.frombuffer`, `DataView`/`TypedArray`, or C11 pointers) directly over the received buffer.
-  - For `dict_str` (`dict_len > 0`): followed on an 8-byte boundary by `uint32_t offsets[dict_len + 1]` and raw concatenated UTF-8 bytes, then padded to 64 bytes.
+  - For `dict_str` (`dict_len > 0`): followed on a 64-byte boundary by `uint32_t offsets[dict_len + 1]` and raw concatenated UTF-8 bytes, then padded to 64 bytes.
   - When `col_flags_u8 & 0x01`: followed by a bit-packed LSB-first validity bitmap of `ceil(n_rows / 8)` bytes, padded to 64 bytes.
 - **Row-Struct Mode (`FLAG_ROW_STRUCT == 1`):** Single 64-byte-aligned C11-aligned packed row-struct buffer (`n_rows * row_stride` bytes), followed by any trailing dictionary tables and validity bitmaps.

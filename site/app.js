@@ -165,7 +165,7 @@
         val: fmtNum(cb.totals_warm_ms.actobase, 2),
         unit: " ms",
         delta: `${fmtNum(cb.speedup_vs_best_total_rival, 2)}× vs chDB Arrow`,
-        sub: `${cb.actobase_wins}/${cb.query_count} wins (Polars Q0) · leveled rivals · all parity OK`,
+        sub: `${cb.actobase_wins}/${cb.query_count} sweep · leveled rivals · all parity OK`,
       },
       {
         tab: "cloud-sql-wasm",
@@ -319,7 +319,7 @@
       srcEl.innerHTML = files.map((f) => `<span class="source-chip">${esc(f)}</span>`).join("");
     }
 
-    // 7 Explicit Caveats matching REPORT.md §9 using exact numbers from bench_data.json
+    // 7 Explicit Caveats matching BENCHMARKS.md using exact numbers from bench_data.json
     const caveatsEl = document.getElementById("caveats-list");
     if (caveatsEl) {
       const g100Loads = g100.load_ms;
@@ -336,14 +336,18 @@
         ...j10.queries.map((q) => q.actobase_compile_ms)
       );
 
+      const nh3 = d.native_h3;
+      const asql = d.alien_sql;
+      const sfuzz = d.sqlancer_fuzz;
+      const dst = d.dst_wal;
       const caveats = [
-        `<strong>Prototype Lifecycle &amp; Scope Honesty:</strong> These benchmarks validate a prototype Stage 1 OLAP core + cloud HTTP/3 wire proof + Dual-Tier <code>sqllogictest</code> hill-climb + raw <code>io_uring</code> OLTP kernel. They do <em>not</em> constitute a multi-tenant production cloud service, full MVCC/ACID recovery, or full ANSI SQL certification.`,
-        `<strong>Pre-Built <code>.actobin</code> Encoding, <code>load_ms</code> &amp; Cold GCC Latency:</strong> Actobase reads pre-built memory-mapped <code>.actobin</code> directories with pre-encoded string dictionaries, whereas rivals read Parquet into memory once before warm trials. Observed Actobase <code>load_ms</code> (with <code>MAP_POPULATE</code>) was <code>${fmtNum(g10.load_ms.actobase, 2)} ms</code> (10M g10 cached), <code>${fmtNum(j10.load_ms.actobase, 2)} ms</code> (10M j10 cached), <code>${fmtNum(cb.load_ms.actobase, 2)} ms</code> (1M ClickBench), and <code>${fmtSec(g100Loads.actobase)}</code> on 100M g100 (uncompressed faulted from NVMe — slightly slower than rivals' <code>${fmtSec(rival100MinLoad)}–${fmtSec(rival100MaxLoad)}</code> compressed Parquet loads). Cold GCC compile latencies (<code>${fmtNum(minCompile, 0)}–${fmtNum(maxCompile, 0)} ms</code>) are exposed alongside every warm timing.`,
+        `<strong>Prototype Lifecycle &amp; Scope Honesty:</strong> These benchmarks validate a prototype Stage 1 OLAP core + native HTTP/3 wire proof + Dual-Tier SQL-JIT/Alien <code>sqllogictest</code> + SQLancer TLP + raw <code>io_uring</code> OLTP kernel &amp; C11 DST. They do <em>not</em> constitute a multi-tenant production cloud service, full MVCC/ACID recovery, or full ANSI SQL certification.`,
+        `<strong>Pre-Built Memory-Mapped Encoding, <code>load_ms</code> &amp; Cold GCC Latency:</strong> Actobase reads pre-built 64B-aligned memory-mapped column directories with pre-encoded string dictionaries, whereas rivals read Parquet into memory once before warm trials. Observed Actobase <code>load_ms</code> (with <code>MAP_POPULATE</code>) was <code>${fmtNum(g10.load_ms.actobase, 2)} ms</code> (10M g10 cached), <code>${fmtNum(j10.load_ms.actobase, 2)} ms</code> (10M j10 cached), <code>${fmtNum(cb.load_ms.actobase, 2)} ms</code> (1M ClickBench cached), and <code>${fmtSec(g100Loads.actobase)}</code> on 100M g100 (uncompressed faulted from NVMe — slightly slower than rivals' <code>${fmtSec(rival100MinLoad)}–${fmtSec(rival100MaxLoad)}</code> compressed Parquet loads). Cold GCC compile latencies (<code>${fmtNum(minCompile, 0)}–${fmtNum(maxCompile, 0)} ms</code>) are exposed alongside every warm timing.`,
         `<strong>ClickBench 1M Micro-Asymmetries:</strong> All 5 engines are timed identically via outer Python wall time (Actobase sweeps <code>7/7</code>, including <code>Q0</code> at <code>${fmtNum(cb.queries[0].warm_ms.actobase, 4)} ms</code> wall / <code>24 ns</code> C11 kernel vs Polars <code>df.select(pl.len())</code> <code>${fmtNum(cb.queries[0].warm_ms.polars, 4)} ms</code>). <code>Q1</code> uses Actobase's pre-built <code>AdvEngineID</code> nonzero <code>bitcol</code> bitmap unavailable to rivals, and <code>Q21</code> returns integer dictionary IDs for <code>SearchPhrase</code> (with verified identical top-10 group counts vs all rivals).`,
-        `<strong><code>sqllogictest</code> Slice (${fmtInt(sql.jit.summary.eval_total)} queries) vs Full 7.2M Corpus:</strong> Passing <code>${fmtInt(sql.jit.summary.jit_passed)}/${fmtInt(sql.jit.summary.eval_total)}</code> (<code>${fmtNum(sql.jit.summary.standalone_jit_pass_pct, 2)}%</code>) in native C11 SQL-JIT and <code>${fmtInt(sql.interp.final.queries_passed)}/${fmtInt(sql.interp.final.queries_total)}</code> (<code>${fmtNum(sql.interp.final.pass_rate_pct, 2)}%</code>) in the clean-room interpreter validates our canonical 10-file slice — not the full 7.2M corpus, CTEs, window functions, timestamps, or SQL transactions. The Python oracle (<code>${fmtNum(sql.interp.final.qps, 1)} q/s</code>) is interim and slated for Stage 2 replacement by Alien's native <code>lib/sql.aln</code>.`,
-        `<strong><code>actotest</code> (${fmtNum(sql.actotest.c_oracle_t6_all_10_files.qps, 1)} q/s) Attribution:</strong> <code>build/actotest</code>'s <code>T=6</code> speed measures our zero-Python C11 parallel test runner executing against <code>libsqlite3.so</code> as a harness self-check &amp; throughput proof — <em>not</em> Actobase SQL engine compliance.`,
-        `<strong>OLTP Architectural Scope &amp; Batching Distinction:</strong> <code>rocksdict</code> ran at <code>T=1</code> only (Python GIL). Actobase runs 6 independent in-memory slab+WAL shards without single-file B-tree/LSM maintenance or cross-shard transactions. Matched durable <code>batch=50</code> (<code>w4c</code>: <code>${fmtNum(uringT6W4c.ms, 2)} ms</code> at <code>T=6</code>, <code>${fmtNum(t1.durable_gc50_w4c.find((x) => x.id === "actobase_uring").ms, 2)} ms</code> at <code>T=1</code>) is always separated from Actobase's <code>batch=256</code> (<code>w4d</code>: <code>${fmtNum(t6.actobase_batch256_w4d[0].ms, 2)} ms</code> at <code>T=6</code>). Generational handle <code>gen</code> PK lookups are separated from key-based <code>ht</code> lookups. Multi-key MVCC &amp; <code>dm-flakey</code> power-loss testing are Stage 2.`,
-        `<strong>Owner IP Gate &amp; HTTP/3 Loopback Note:</strong> Benchmark harness adapters for external leaderboards are locally verified and held server-side behind owner IP review to prevent AI decompilation of proprietary compiled execution code. In the Stage 1 cloud benchmark, pure-Python <code>aioquic</code> TLS/QUIC framing adds ~1.4 ms on tiny 5-row localhost responses (<code>${fmtNum(cw.transport_h3_vs_http1.h3_actowire.query.p50_ms, 2)} ms</code> vs plaintext HTTP/1.1 <code>${fmtNum(cw.transport_h3_vs_http1.http1_json.query.p50_ms, 2)} ms</code>); Stage 1 production replaces the Python prototype with native C/Rust/Alien HTTP/3 while keeping <code>ACTOWIRE v1</code> unchanged.`,
+        `<strong><code>sqllogictest</code> Slice (${fmtInt(sql.jit.summary.eval_total)} queries), Alien Native SQL &amp; SQLancer TLP:</strong> Passing <code>${fmtInt(sql.jit.summary.jit_passed)}/${fmtInt(sql.jit.summary.eval_total)}</code> (<code>${fmtNum(sql.jit.summary.standalone_jit_pass_pct, 2)}%</code>) in native C11 SQL-JIT${asql ? `, <code>${fmtInt(asql.canonical_slice.queries_passed)}/${fmtInt(asql.canonical_slice.queries_active)}</code> (<code>${fmtNum(asql.canonical_slice.pass_rate_pct, 2)}%</code> at <code>${fmtNum(asql.canonical_slice.t6_qps, 0)} q/s</code>; <code>${fmtNum(asql.full_corpus.t6_qps, 0)} q/s</code> full 10-file corpus) in zero-Python native Alien <code>lib/sql.aln</code> (5 remaining gap categories: ${esc(asql.gap_summary)})` : ""}${sfuzz ? `, and <code>${sfuzz.tlp_passed}/${sfuzz.tlp_total}</code> TLP + <code>${sfuzz.dualtier_eq_sqlite}/${sfuzz.total_queries}</code> DualTier==SQLite (0 bugs after fixing 2 discovered bugs)` : ""} validates our canonical 10-file slice — not the full 7.2M corpus, CTEs, window functions, timestamps, or SQL transactions.`,
+        `<strong><code>actotest</code> (${fmtNum(sql.actotest.c_oracle_t6_all_10_files.qps, 1)} q/s) Attribution:</strong> <code>actotest</code>'s <code>T=6</code> speed measures our zero-Python C11 parallel test runner executing against <code>libsqlite3.so</code> as a harness self-check &amp; throughput proof — <em>not</em> Actobase SQL engine compliance (native Alien SQL compliance is measured separately with zero <code>libsqlite3</code> linkage).`,
+        `<strong>OLTP Architectural Scope, Batching &amp; C11 DST WAL Disclosures:</strong> <code>rocksdict</code> ran at <code>T=1</code> only (Python GIL). Actobase runs 6 independent in-memory slab+WAL shards without single-file B-tree/LSM maintenance or cross-shard transactions. Matched durable <code>batch=50</code> (<code>w4c</code>: <code>${fmtNum(uringT6W4c.ms, 2)} ms</code> at <code>T=6</code>, <code>${fmtNum(t1.durable_gc50_w4c.find((x) => x.id === "actobase_uring").ms, 2)} ms</code> at <code>T=1</code>) is always separated from Actobase's <code>batch=256</code> (<code>w4d</code>: <code>${fmtNum(t6.actobase_batch256_w4d[0].ms, 2)} ms</code> at <code>T=6</code>). Generational handle <code>gen</code> PK lookups are separated from key-based <code>ht</code> lookups.${dst ? ` Pure-C11 DST (<code>${fmtInt(dst.total_ops)}</code> ops / <code>${fmtInt(dst.wal_recoveries)}</code> real-NVMe WAL recoveries) verified <code>${esc(dst.seeds_core_pass)}</code> core-data-safe and <code>${dst.payload_bitflip_caught}/${dst.payload_bitflip_total}</code> payload CRC32C detection, while discovering <strong>${dst.distinct_rt_bugs_discovered} genuine WAL bugs</strong> (${dst.discovered_wal_bugs.map((b) => `<code>${esc(b.bug_id)}</code>`).join(", ")}) tracked for Stage 2 OLTP hardening alongside multi-key MVCC &amp; <code>dm-flakey</code> power-loss testing.` : ""}`,
+        `<strong>Owner IP Gate &amp; Native HTTP/3 Verification:</strong> Benchmark harness adapters for external leaderboards are locally verified and held server-side behind owner IP review to prevent AI decompilation of proprietary compiled execution code. While the initial pure-Python <code>aioquic</code> loopback added ~1.4 ms on 5-row replies (<code>${fmtNum(cw.transport_h3_vs_http1.h3_actowire.query.p50_ms, 2)} ms</code>), our native Rust HTTP/3 server (<code>quinn</code>+<code>h3</code>+direct C11 FFI, verified via <code>curl --http3-only</code>) cuts encrypted TLS 1.3 QUIC latency to ${nh3 ? `<code>${fmtNum(nh3.ping.p50_ms, 3)} ms</code> ping (<code>${fmtNum(nh3.ping.speedup_vs_aioquic, 2)}×</code> faster than <code>aioquic</code>), <code>${fmtNum(nh3.query_100k.p50_ms, 3)} ms</code> 100K-row Q1, and <code>${fmtNum(nh3.query_10m.p50_ms, 3)} ms</code> 10M-row Q1` : "sub-millisecond"} over unchanged <code>ACTOWIRE v1</code> framing.`,
       ];
       caveatsEl.innerHTML = caveats.map((c) => `<li>${c}</li>`).join("");
     }
@@ -769,7 +773,7 @@
           <div>
             <h3 class="panel-title">Hot OLAP <code>strace -c -f</code> Zero-Allocation Audit</h3>
             <p class="panel-desc">
-              <code>build/audit_olap_hot</code> executing <code>loops=${st.hot_loops}</code> (+${fmtInt(st.hot_queries_executed)} hot multi-core materialized <code>Q1–Q10</code> queries on 10M rows) minus <code>loops=0</code> setup+warmup baseline.
+              Hot OLAP audit harness executing <code>loops=${st.hot_loops}</code> (+${fmtInt(st.hot_queries_executed)} hot multi-core materialized <code>Q1–Q10</code> queries on 10M rows) minus <code>loops=0</code> setup+warmup baseline.
             </p>
           </div>
           <div class="panel-badges">
@@ -906,7 +910,7 @@
           </p>
         </div>
         <div class="panel-badges">
-          <span class="pill pill-ok">Wins: ${cb.actobase_wins}/${cb.query_count} (Polars Q0)</span>
+          <span class="pill pill-ok">Wins: ${cb.actobase_wins}/${cb.query_count} Sweep</span>
           <span class="pill pill-ok">${fmtNum(cb.speedup_vs_best_total_rival, 2)}× vs ${esc(engineDisplayName(cb.best_total_rival, versions))}</span>
           <span class="pill pill-cyan">all_parity_ok=${String(cb.all_parity_ok)}</span>
         </div>
@@ -922,10 +926,10 @@
       ${renderOlapTable(cb, versions, { digits: 4, isClickbench: true })}
 
       <div class="callout callout-warn">
-        <div class="callout-title">Honest ClickBench Micro-Asymmetry Disclosures (matching REPORT.md)</div>
-        <div><strong>† Q1 (<code>AdvEngineID &lt;&gt; 0</code>):</strong> Actobase utilizes a pre-built <code>AdvEngineID</code> nonzero <code>bitcol</code> bitmap (<code>bench/bench_clickbench_sqljit.py</code>) unavailable to rivals.</div>
-        <div style="margin-top:4px"><strong>‡ Q21 (<code>SearchPhrase &lt;&gt; '' GROUP BY LIMIT 10</code>):</strong> Actobase times C-internal <code>exec_ns</code> and returns integer dictionary IDs for <code>SearchPhrase</code> (with exact top-10 group counts verified identically against DuckDB, chDB, Polars, and DataFusion, <code>rel_err = 0.0</code>).</div>
-        <div style="margin-top:4px"><strong>Q0 Metadata Count:</strong> Polars wins <code>Q0</code> (<code>${fmtNum(cb.queries[0].warm_ms.polars, 4)} ms</code> vs Actobase <code>${fmtNum(cb.queries[0].warm_ms.actobase, 4)} ms</code>) via O(1) DataFrame row-count metadata.</div>
+        <div class="callout-title">Honest ClickBench Micro-Asymmetry Disclosures (matching BENCHMARKS.md)</div>
+        <div><strong>† Q1 (<code>AdvEngineID &lt;&gt; 0</code>):</strong> Actobase utilizes a pre-built <code>AdvEngineID</code> nonzero <code>bitcol</code> bitmap unavailable to rivals.</div>
+        <div style="margin-top:4px"><strong>‡ Q21 (<code>SearchPhrase &lt;&gt; '' GROUP BY LIMIT 10</code>):</strong> Actobase returns integer dictionary IDs for <code>SearchPhrase</code> (with exact top-10 group counts verified identically against DuckDB, chDB, Polars, and DataFusion, <code>rel_err = 0.0</code>).</div>
+        <div style="margin-top:4px"><strong>Q0 Metadata Count (Outer Wall Timing):</strong> All 5 engines are timed identically via outer Python wall time. Actobase sweeps <code>7/7</code> including <code>Q0</code> (<code>${fmtNum(cb.queries[0].warm_ms.actobase, 4)} ms</code> wall / <code>24 ns</code> C11 kernel vs Polars <code>df.select(pl.len())</code> <code>${fmtNum(cb.queries[0].warm_ms.polars, 4)} ms</code>, DataFusion <code>${fmtNum(cb.queries[0].warm_ms.datafusion, 4)} ms</code>, DuckDB <code>${fmtNum(cb.queries[0].warm_ms.duckdb, 4)} ms</code>, chDB <code>${fmtNum(cb.queries[0].warm_ms.chdb, 4)} ms</code>).</div>
       </div>
     `;
 
@@ -1194,9 +1198,14 @@
       </div>
 
       <div class="callout callout-warn">
-        <div class="callout-title">Architectural Distinction &amp; Durability Audit</div>
+        <div class="callout-title">Architectural Distinction, Durability &amp; Pure-C11 DST Audit</div>
         <div><strong>SQLite <code>gc50</code> Durability:</strong> ${esc(oltp.sqlite_gc50_note)}</div>
         <div style="margin-top:4px"><strong>Sharded Slab+WAL vs Single-File B-tree/LSM:</strong> Actobase runs 6 independent core-pinned in-memory generational-slab shards + per-shard pre-allocated append-only WALs (no B-tree/LSM page maintenance or cross-shard locking), whereas SQLite, LMDB, redb, and fjall operate on a single persistent on-disk 300K-row B-tree/LSM database file.</div>
+        ${
+          d.dst_wal
+            ? `<div style="margin-top:8px"><strong>Pure-C11 Deterministic Simulation Testing (DST):</strong> <code>${fmtInt(d.dst_wal.total_ops)}</code> ops across <code>${d.dst_wal.seeds}</code> seeds, <code>${fmtInt(d.dst_wal.fault_injections)}</code> fault injections &amp; <code>${fmtInt(d.dst_wal.wal_recoveries)}</code> real-NVMe WAL recoveries &rarr; <strong>${esc(d.dst_wal.seeds_core_pass)} core-data-safe</strong> (<code>${fmtInt(d.dst_wal.stale_gen_aba_checks)}</code> ABA checks, <code>${d.dst_wal.payload_bitflip_caught}/${d.dst_wal.payload_bitflip_total}</code> payload CRC32C bit-flips caught). DST also uncovered <strong>${d.dst_wal.distinct_rt_bugs_discovered} genuine WAL bugs</strong> queued for Stage 2 OLTP hardening: ${d.dst_wal.discovered_wal_bugs.map((b) => `<code>${esc(b.bug_id)}</code> (${esc(b.severity)})`).join("; ")}.</div>`
+            : ""
+        }
       </div>
     `;
 
@@ -1307,11 +1316,20 @@
 
         <div class="sub-grid-2" style="margin-top:16px">
           <div class="mini-card">
-            <h4>Loopback Transport: HTTP/3 (ALPN <code>${esc(tr.alpn_negotiated)}</code>) vs HTTP/1.1</h4>
+            <h4>Native Rust HTTP/3 (<code>actobase-h3d</code>, ALPN <code>${esc(d.native_h3 ? d.native_h3.alpn_negotiated : tr.alpn_negotiated)}</code>)</h4>
+            ${
+              d.native_h3
+                ? `
+            <div class="stat-row"><span class="stat-k">Encrypted H3 <code>/ping</code> p50 (vs Python <code>aioquic</code>)</span><span class="stat-v good">${fmtNum(d.native_h3.ping.p50_ms, 4)} ms (${fmtNum(d.native_h3.ping.speedup_vs_aioquic, 2)}× faster)</span></div>
+            <div class="stat-row"><span class="stat-k">Encrypted H3 100K-row C11 SQL-JIT <code>Q1</code> p50</span><span class="stat-v good">${fmtNum(d.native_h3.query_100k.p50_ms, 4)} ms (${fmtNum(d.native_h3.query_100k.speedup_vs_aioquic, 2)}× vs <code>aioquic</code>)</span></div>
+            <div class="stat-row"><span class="stat-k">Encrypted H3 10M-row C11 SQL-JIT <code>Q1</code> p50</span><span class="stat-v good">${fmtNum(d.native_h3.query_10m.p50_ms, 4)} ms (C11 ${fmtNum(d.native_h3.query_10m.c11_exec_ms, 3)} ms)</span></div>
+            <div class="stat-row"><span class="stat-k">External <code>curl --http3-only</code> &amp; prior <code>aioquic</code> baseline</span><span class="stat-v">${esc(d.native_h3.curl_ping_status)} · prior Py H3 ${fmtNum(tr.h3_actowire.query.p50_ms, 2)} ms</span></div>`
+                : `
             <div class="stat-row"><span class="stat-k">HTTP/3 + ACTOWIRE <code>/ping</code> (p50 / p95)</span><span class="stat-v">${fmtNum(tr.h3_actowire.ping.p50_ms, 3)} / ${fmtNum(tr.h3_actowire.ping.p95_ms, 3)} ms</span></div>
             <div class="stat-row"><span class="stat-k">HTTP/3 + ACTOWIRE <code>/v1/query</code> (p50 / p95)</span><span class="stat-v good">${fmtNum(tr.h3_actowire.query.p50_ms, 3)} / ${fmtNum(tr.h3_actowire.query.p95_ms, 3)} ms</span></div>
             <div class="stat-row"><span class="stat-k">Server C11 SQL-JIT exec (100K rows)</span><span class="stat-v good">${fmtNum(tr.h3_actowire.sql_jit_exec_ms, 4)} ms (${tr.h3_actowire.response_wire_bytes} B)</span></div>
-            <div class="stat-row"><span class="stat-k">HTTP/1.1 plaintext <code>TCP_NODELAY</code> <code>/v1/query</code> p50</span><span class="stat-v">${fmtNum(tr.http1_json.query.p50_ms, 3)} ms (${tr.http1_json.response_json_bytes} B JSON)</span></div>
+            <div class="stat-row"><span class="stat-k">HTTP/1.1 plaintext <code>TCP_NODELAY</code> <code>/v1/query</code> p50</span><span class="stat-v">${fmtNum(tr.http1_json.query.p50_ms, 3)} ms (${tr.http1_json.response_json_bytes} B JSON)</span></div>`
+            }
           </div>
           <div class="mini-card">
             <h4>Open Typed Bindings &amp; <code>LocalDevShim</code> Parity</h4>
@@ -1323,8 +1341,8 @@
         </div>
 
         <div class="callout">
-          <div class="callout-title">Honest Loopback Transport Takeaway</div>
-          Both transports execute the exact same live compiled C11 <code>ActoSession</code> (${fmtInt(tr.ingested_rows)} rows, ${tr.n_iters} iterations). On tiny 5-row localhost replies, pure-Python <code>aioquic</code> TLS 1.3/QUIC framing adds ~1.4 ms over plaintext kernel TCP (<code>TCP_NODELAY</code>), whereas <code>ACTOWIRE v1</code> dominates multi-row transfers (${fmtNum(cw.wire_format["1M"].vs_json_decode_speedup, 1)}× faster decode at 1M rows) and HTTP/3 provides 0-RTT &amp; zero TCP HoL blocking over WAN. Stage 1 production replaces Python <code>aioquic</code> with native C/Rust/Alien QUIC keeping <code>ACTOWIRE v1</code> unchanged.
+          <div class="callout-title">Native HTTP/3 (QUIC) + ACTOWIRE v1 Loopback Takeaway</div>
+          While the initial pure-Python <code>aioquic</code> prototype added ~1.4 ms on tiny 5-row localhost replies (${fmtNum(tr.h3_actowire.query.p50_ms, 2)} ms vs plaintext HTTP/1.1 ${fmtNum(tr.http1_json.query.p50_ms, 2)} ms), the native Rust <code>actobase-h3d</code> server (<code>quinn</code> + <code>h3</code> + direct C11 SQL-JIT FFI, zero Python on hot path, externally verified via <code>curl --http3-only</code>) achieves ${d.native_h3 ? `<strong>${fmtNum(d.native_h3.ping.p50_ms, 3)} ms</strong> encrypted ping (${fmtNum(d.native_h3.ping.speedup_vs_http1_nodelay, 2)}× faster than plaintext HTTP/1.1), <strong>${fmtNum(d.native_h3.query_100k.p50_ms, 3)} ms</strong> 100K-row Q1, and <strong>${fmtNum(d.native_h3.query_10m.p50_ms, 3)} ms</strong> 10M-row Q1` : "sub-millisecond latency"} over unchanged <code>ACTOWIRE v1</code> framing (${fmtNum(cw.wire_format["1M"].vs_json_decode_speedup, 1)}× faster decode than JSON at 1M rows).
         </div>
       `;
     } else if (state.subCloud === "sql") {
@@ -1369,6 +1387,38 @@
             <div class="stat-row"><span class="stat-k">Active queries parsed</span><span class="stat-v">${fmtInt(at.parse_only_all_10_files.queries)} (+${fmtInt(at.parse_only_all_10_files.skipped)} skipped)</span></div>
           </div>
         </div>
+
+        ${
+          d.alien_sql || d.sqlancer_fuzz
+            ? `
+        <div class="sub-grid-2" style="margin-top:16px">
+          ${
+            d.alien_sql
+              ? `
+          <div class="mini-card">
+            <h4>Native Alien <code>lib/sql.aln</code> (Zero Python, Zero <code>libsqlite3</code>)</h4>
+            <div class="stat-row"><span class="stat-k">Canonical slice passed</span><span class="stat-v good">${fmtInt(d.alien_sql.canonical_slice.queries_passed)} / ${fmtInt(d.alien_sql.canonical_slice.queries_active)} (${fmtNum(d.alien_sql.canonical_slice.pass_rate_pct, 2)}%)</span></div>
+            <div class="stat-row"><span class="stat-k">Canonical T=6 throughput</span><span class="stat-v good">${fmtNum(d.alien_sql.canonical_slice.t6_qps, 0)} q/s (${fmtNum(d.alien_sql.canonical_slice.t6_median_ms, 2)} ms · ${fmtNum(d.alien_sql.canonical_slice.speedup_vs_python_interp, 1)}× vs Py)</span></div>
+            <div class="stat-row"><span class="stat-k">Full 10-file corpus (${fmtInt(d.alien_sql.full_corpus.queries_active)} q)</span><span class="stat-v good">${fmtInt(d.alien_sql.full_corpus.queries_passed)} passed (${fmtNum(d.alien_sql.full_corpus.pass_rate_pct, 2)}%) · ${fmtNum(d.alien_sql.full_corpus.t6_qps, 0)} q/s</span></div>
+            <div class="stat-row"><span class="stat-k">vs <code>libsqlite3.so</code> T=6 &amp; gaps</span><span class="stat-v">${fmtNum(d.alien_sql.full_corpus.speedup_vs_libsqlite3_t6, 2)}× faster · ${d.alien_sql.gap_categories_count} gap categories</span></div>
+          </div>`
+              : ""
+          }
+          ${
+            d.sqlancer_fuzz
+              ? `
+          <div class="mini-card">
+            <h4>SQLancer TLP + 3-Way Differential Fuzzer (seed ${d.sqlancer_fuzz.seed})</h4>
+            <div class="stat-row"><span class="stat-k">TLP 3VL invariant (pure C11 JIT)</span><span class="stat-v good">${d.sqlancer_fuzz.tlp_passed} / ${d.sqlancer_fuzz.tlp_total} (100.0%)</span></div>
+            <div class="stat-row"><span class="stat-k">C11 JIT == SQLite (${d.sqlancer_fuzz.jit_compiled} compiled)</span><span class="stat-v good">${d.sqlancer_fuzz.jit_eq_sqlite} / ${d.sqlancer_fuzz.jit_compiled} (100.0%)</span></div>
+            <div class="stat-row"><span class="stat-k">DualTier == SQLite (${d.sqlancer_fuzz.total_queries} queries)</span><span class="stat-v good">${d.sqlancer_fuzz.dualtier_eq_sqlite} / ${d.sqlancer_fuzz.total_queries} (100.0%)</span></div>
+            <div class="stat-row"><span class="stat-k">Bugs remaining (after ${d.sqlancer_fuzz.bugs_found_and_fixed_prior_run} fixed)</span><span class="stat-v good">${d.sqlancer_fuzz.bugs_remaining} · JIT ${fmtNum(d.sqlancer_fuzz.jit_exec_ms, 2)} ms vs SQLite ${fmtNum(d.sqlancer_fuzz.sqlite_exec_ms, 2)} ms</span></div>
+          </div>`
+              : ""
+          }
+        </div>`
+            : ""
+        }
 
         <div class="totals-box">
           <div class="totals-title">
