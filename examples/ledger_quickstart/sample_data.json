@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "tier": 1,
+    "region": "us-east",
+    "amount": 1200,
+    "score": 91.5
+  },
+  {
+    "id": 2,
+    "tier": 2,
+    "region": "us-west",
+    "amount": 3400,
+    "score": 88.25
+  },
+  {
+    "id": 3,
+    "tier": 1,
+    "region": "eu-west",
+    "amount": -250,
+    "score": 45.0
+  },
+  {
+    "id": 4,
+    "tier": 3,
+    "region": "us-east",
+    "amount": 5100,
+    "score": 96.75
+  },
+  {
+    "id": 5,
+    "tier": 2,
+    "region": "ap-south",
+    "amount": 1800,
+    "score": 79.5
+  },
+  {
+    "id": 6,
+    "tier": 4,
+    "region": "eu-west",
+    "amount": 950,
+    "score": 82.0
+  },
+  {
+    "id": 7,
+    "tier": 3,
+    "region": "us-west",
+    "amount": 2700,
+    "score": 93.25
+  },
+  {
+    "id": 8,
+    "tier": 1,
+    "region": "us-east",
+    "amount": 4100,
+    "score": 90.0
+  },
+  {
+    "id": 9,
+    "tier": 2,
+    "region": "eu-west",
+    "amount": -400,
+    "score": 38.5
+  },
+  {
+    "id": 10,
+    "tier": 4,
+    "region": "ap-south",
+    "amount": 2250,
+    "score": 85.5
+  },
+  {
+    "id": 11,
+    "tier": 3,
+    "region": "us-east",
+    "amount": 1900,
+    "score": 94.0
+  },
+  {
+    "id": 12,
+    "tier": 2,
+    "region": "us-west",
+    "amount": 3100,
+    "score": 87.75
+  }
+]

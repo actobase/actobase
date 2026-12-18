@@ -1,0 +1,16 @@
+{
+  "schema": "acto.schema.json",
+  "out_dir": "generated",
+  "targets": [
+    "python",
+    "typescript",
+    "c11"
+  ],
+  "wire_protocol": "ACTOWIRE v1",
+  "ip_safe": true,
+  "default_query": "starter_query.sql",
+  "sample_data": {
+    "json": "sample_data.json",
+    "csv": "sample_data.csv"
+  }
+}

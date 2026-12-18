@@ -1,0 +1,42 @@
+# Actobase (https://actobase.com)
+
+> Schema-Compiled & SQL-to-Native Cloud OLAP over HTTP/3 (QUIC) + ACTOWIRE v1, with tiny open typed bindings and a clean-room LocalDevShim.
+
+## Public Surfaces
+- Website & Verified Interactive Benchmarks: https://actobase.com
+- Raw Verified Benchmark JSON: https://actobase.com/bench_data.json
+- OpenAPI 3.1 Specification: https://actobase.com/openapi.json
+- Full MCP + OpenAPI Agent Manifest: https://actobase.com/.well-known/agent-manifest.json
+- Public Open-Source Monorepo (SDK, ACTOWIRE v1, LocalDevShim, CLI, Site): https://github.com/actobase/actobase
+
+## IP-Safe Architecture Boundary
+- **Public / Open Source (MIT):** Declarative schema IR (`actobase.schema`), `ACTOWIRE v1` deterministic 64-byte-aligned binary columnar & packed row-struct codec (`actobase.wire`), tiny zero-dependency typed bindings generator for Python / TypeScript / C11 (`actobase.bindings_gen`), clean-room in-memory `LocalDevShim` (`actobase.local_shim`), public HTTP/3 client (`actobase.client`), and the `acto` CLI (`actobase.cli`).
+- **Proprietary / Cloud-Only (Server-Side):** Schema-to-C11 and SQL-to-Native SIMD JIT compilation, pre-allocated zero-syscall memory arenas, pinned shared-nothing worker pools, and raw Linux `io_uring` WAL storage run exclusively on Actobase Cloud nodes (`https://api.actobase.com`, Stage 1 Private Beta).
+
+## Quickstart for Developers & AI Agents
+
+```bash
+pip install git+https://github.com/actobase/actobase.git
+acto init my_app --json
+acto codegen --schema my_app/acto.schema.json --out my_app/sdk --json
+acto local-run --schema my_app/acto.schema.json --data my_app/sample_data.json --sql @my_app/starter_query.sql --json
+acto agent-manifest --format mcp
+```
+
+## HTTP/3 + ACTOWIRE v1 Cloud Surface (Stage 1 Private Beta)
+- `GET /ping` — Health and negotiated protocol (`ALPN h3`)
+- `POST /v1/schema` — Register typed schema JSON (`application/json`)
+- `POST /v1/ingest/{table}` — Ingest 64-byte-aligned `ACTOWIRE v1` batch (`application/x-actowire`)
+- `POST /v1/query` — Execute SQL (`application/x-actowire-query`) and receive an `ACTOWIRE v1` binary response with 64-byte `QueryMeta`
+
+## Verified Headline Benchmarks (Prototype / Stage 1 Proof)
+All metrics are deterministically derived from verified testbed artifacts in https://actobase.com/bench_data.json (6-core Intel i7-10710U, Linux 6.17.0, NVMe ext4):
+- **db-benchmark 100M Q1–Q10:** 4,448.23 ms total (10/10 wins, 5.37x vs DuckDB 2.0.1, 5.81x vs chDB 4.5.1, 8.18x vs DataFusion 55.0.0, 14.54x vs Polars 2.2.0; full contiguous materialization including 4.0 GB Q10; 100% parity)
+- **db-benchmark 10M Q1–Q10:** 453.01 ms total (10/10 wins, 4.91x vs chDB; 0 brk/mmap/munmap/mprotect syscalls across +50 hot materialized queries)
+- **db-benchmark 10M J1–J5:** 320.80 ms total (5/5 wins, 1.90x vs chDB; full 144 MB J5 materialization)
+- **ClickBench 1M SQL-JIT (7 queries):** 3.05 ms total (6/7 wins; 11.33x vs leveled chDB Arrow; Polars wins Q0 metadata)
+- **Real-NVMe Durable OLTP (T=6, io_uring):** 478.28 ms matched batch=50 (2.53x vs redb, 3.52x vs durable SQLite sync=FULL, 3.77x vs LMDB, 4.39x vs fjall); 1 io_uring_enter syscall/commit, 0 brk/mmap/write/fdatasync
+- **ACTOWIRE v1 (1M rows):** 36.02 MB (2.31x smaller than JSON), 0.485 ms zero-copy decode (74.27 GB/s, 2,687x faster than JSON)
+- **SQL Correctness (10 official sqllogictest files, 6,087 runnable slice):** 99.87% native C11 SQL-JIT pass in 63.25 ms (~96K q/s); 99.98% clean-room interpreter fallback
+- **Edge Wasm32 Micro-Engine:** 8.36 KiB gzipped (8,560 B), 12.7x faster than sql.js on Node v24 and 108.2x on Bun 1.2
+- **Lean 4 Formal Verification:** 30 core algebraic/storage theorems, 0 sorry, standard axioms only

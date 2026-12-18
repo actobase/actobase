@@ -1,0 +1,34 @@
+{
+  "status": "ok",
+  "schema": "LedgerQuickstart",
+  "schema_path": "../acto.schema.json",
+  "out_dir": ".",
+  "wire_protocol": "ACTOWIRE v1",
+  "ip_safe": true,
+  "tables": [
+    "Ledger"
+  ],
+  "table_hashes": {
+    "Ledger": "0xaacbd5e4a6826c77"
+  },
+  "files": {
+    "python": {
+      "path": "ledgerquickstart_client.py",
+      "filename": "ledgerquickstart_client.py",
+      "loc": 74,
+      "bytes": 2797
+    },
+    "typescript": {
+      "path": "ledgerquickstart_client.ts",
+      "filename": "ledgerquickstart_client.ts",
+      "loc": 115,
+      "bytes": 3924
+    },
+    "c11": {
+      "path": "ledgerquickstart_client.h",
+      "filename": "ledgerquickstart_client.h",
+      "loc": 75,
+      "bytes": 1850
+    }
+  }
+}

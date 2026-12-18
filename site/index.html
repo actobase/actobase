@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Actobase Cloud (actobase.com) — Verified Benchmarks &amp; Architecture</title>
+  <meta name="description" content="Actobase Cloud: Schema-Compiled and SQL-to-Native C11 Cloud OLAP over HTTP/3 (QUIC) + ACTOWIRE v1, with tiny open typed bindings and a clean-room LocalDevShim.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="Actobase Cloud home">
+        <svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M8 20L14 7L20 20" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M10.5 15.5H17.5" fill="none" stroke="var(--accent-2)" stroke-width="2.2" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand-name">actobase<span class="brand-tld">.com</span></span>
+        <span class="pill pill-stage">Stage 1 Proof</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary sections">
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#methodology">Methodology &amp; Caveats</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="btn btn-ghost btn-sm" href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub SDK</a>
+        <a class="btn btn-ghost btn-sm" href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
+        <a class="btn btn-ghost btn-sm" href="./bench_data.json" target="_blank" rel="noopener">Raw JSON</a>
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle color theme">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div id="load-error" class="container load-error" hidden role="alert"></div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Stage 1 Engineering Proof &amp; Reproducible SOTA Benchmark Showcase</span>
+          <span id="meta-badge" class="meta-inline">Loading verified telemetry…</span>
+        </div>
+
+        <h1 class="hero-title">
+          Schema-Compiled &amp; SQL-to-Native Cloud OLAP
+          <span class="hero-gradient">over HTTP/3 (QUIC) + ACTOWIRE v1</span>
+        </h1>
+
+        <p class="hero-lead">
+          <strong>Actobase Cloud (<code>actobase.com</code>)</strong> compiles schemas and SQL queries on the fly into
+          native SIMD C11 kernels over pre-allocated zero-syscall memory arenas and raw Linux <code>io_uring</code> WALs —
+          hosted exclusively server-side. Developers and AI agents ship with <strong>Tiny Open Typed Bindings</strong>
+          (Python, TypeScript, C11, Rust FFI) and a clean-room <strong><code>LocalDevShim</code></strong>, keeping
+          <strong>zero proprietary execution IP</strong> on client machines.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#benchmarks">Explore Interactive Benchmarks</a>
+          <a class="btn btn-secondary" href="#architecture">Cloud-Only IP Architecture</a>
+          <a class="btn btn-ghost" href="https://github.com/actobase/actobase" target="_blank" rel="noopener">Open SDK &amp; CLI on GitHub</a>
+          <a class="btn btn-ghost" href="#methodology">Audit Methodology &amp; Caveats</a>
+        </div>
+
+        <!-- 5 Live Verified KPIs populated strictly from bench_data.json -->
+        <div id="hero-kpis" class="kpi-grid" aria-label="Headline verified metrics">
+          <div class="kpi-card skeleton">Loading verified results…</div>
+        </div>
+
+        <!-- Compact Cloud-Only Architecture Flow Diagram -->
+        <div class="arch-strip" aria-label="Actobase Cloud architecture boundary">
+          <div class="arch-node arch-node-public">
+            <div class="arch-node-tag">Public · Open Source · Zero Core IP</div>
+            <div class="arch-node-title">Tiny Open Typed Bindings + <code>LocalDevShim</code></div>
+            <div class="arch-node-desc">Plain-struct SDKs (Python / TS / C11 / Rust FFI) &amp; clean-room local dev shim with identical query parity.</div>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">
+            <svg viewBox="0 0 64 24" width="56" height="22">
+              <path d="M2 12H58M50 5L59 12L50 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span>HTTP/3 (ALPN h3)<br>ACTOWIRE v1</span>
+          </div>
+          <div class="arch-node arch-node-cloud">
+            <div class="arch-node-tag">Proprietary · Server-Side Only</div>
+            <div class="arch-node-title">Actobase Cloud Execution Core</div>
+            <div class="arch-node-desc">Schema-to-C11 + SQL-to-Native JIT (<code>gcc -O3 -march=native</code>), <code>mmap(MAP_POPULATE)</code> zero-syscall arenas &amp; <code>io_uring</code> WALs.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE BENCHMARK EXPLORER -->
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">100% Derived from <code>results/*</code></div>
+            <h2 class="section-title">Interactive Verified Benchmark Explorer</h2>
+          </div>
+          <p class="section-sub">
+            Every latency, throughput, byte count, checksum, and syscall delta below is generated deterministically from
+            verified benchmark artifacts in <a href="./bench_data.json"><code>bench_data.json</code></a> with zero hardcoded numbers.
+          </p>
+        </div>
+
+        <div id="bench-tabs" class="tab-bar" role="tablist" aria-label="Benchmark suites">
+          <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="g100" type="button">
+            <span class="tab-title">db-benchmark 100M</span>
+            <span class="tab-sub">Q1–Q10 GroupBy</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="g10-j10" type="button">
+            <span class="tab-title">db-benchmark 10M</span>
+            <span class="tab-sub">Q1–Q10 · J1–J5 · strace</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="clickbench" type="button">
+            <span class="tab-title">ClickBench 1M</span>
+            <span class="tab-sub">SQL-JIT vs Leveled Rivals</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="oltp" type="button">
+            <span class="tab-title">Real-NVMe OLTP</span>
+            <span class="tab-sub">io_uring T=1 &amp; T=6</span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="cloud-sql-wasm" type="button">
+            <span class="tab-title">Wire · SQL-JIT · Wasm · Lean 4</span>
+            <span class="tab-sub">ACTOWIRE · SLT · actotest · Edge</span>
+          </button>
+        </div>
+
+        <div id="bench-panel" class="bench-panel" role="tabpanel" aria-live="polite">
+          <div class="loading-box">Loading benchmark explorer…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOUD-ONLY ARCHITECTURE & IP PROTECTION -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">IP-Safe Cloud-First Design</div>
+            <h2 class="section-title">Why Actobase Separates Open DX from Cloud Execution</h2>
+          </div>
+          <p class="section-sub">
+            Precompiled native binaries shipped to untrusted client devices are readily reverse-engineered by modern AI
+            decompilers. Actobase keeps 100% of compiled SIMD/radix/arena/<code>io_uring</code> IP inside managed cloud
+            nodes while giving developers and AI agents effortless local ergonomics.
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>Zero-Syscall Server Core</h3>
+            <p>
+              Pre-allocated <code>mmap(MAP_POPULATE)</code> arenas, pinned 6-core shared-nothing worker pools,
+              on-the-fly C11 SQL-JIT with full contiguous <code>ActoQueryResult.cols</code> materialization, and
+              raw Linux <code>io_uring</code> pre-allocated WALs.
+            </p>
+            <div id="arch-kernel-stats" class="feature-metrics"></div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <h3>HTTP/3 (QUIC) + <code>ACTOWIRE v1</code></h3>
+            <p>
+              Little-endian <code>ACW1</code> framing with 64-byte-aligned native typed arrays, dictionary strings, and
+              bit-packed validity masks matching <code>.actobin</code> layout — zero JSON or protobuf parsing on data
+              paths, plus 0-RTT &amp; zero TCP HoL blocking over WAN.
+            </p>
+            <div id="arch-wire-stats" class="feature-metrics"></div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Tiny Open Typed Bindings + <code>LocalDevShim</code></h3>
+            <p>
+              Generated zero-dependency typed SDKs (Python, TypeScript, C11, lean <code>#[repr(C)]</code> Rust FFI)
+              paired with a clean-room local runtime containing zero proprietary codegen or storage secrets — test
+              locally, deploy unchanged to <code>actobase.com</code>.
+            </p>
+            <div id="arch-bindings-stats" class="feature-metrics"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGED ROADMAP -->
+    <section id="roadmap" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">Practical MVP-First Rollout</div>
+            <h2 class="section-title">Stage 1 MVP &rarr; Stage 2 Full SQL/DST/OLTP &rarr; Stage 3 Verified Full Stack</h2>
+          </div>
+          <p class="section-sub">
+            Honest engineering progression from today's verified Stage 1 prototype to full Turso-grade+ verification and
+            Alien &rarr; Lean 4 formal proofs across the entire stack.
+          </p>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="roadmap-card roadmap-active">
+            <div class="roadmap-head">
+              <span class="stage-badge stage-1">Stage 1 · Active Proof / MVP</span>
+              <h3>Cloud-Only OLAP (<code>actobase.com</code>)</h3>
+            </div>
+            <ul class="roadmap-list">
+              <li><strong>Proprietary Cloud Core (Server-Side Only):</strong> Schema-compiled + on-the-fly SQL-to-native C11/SIMD OLAP behind native C/Rust/Alien HTTP/3 (<code>nghttp3</code>/<code>quiche</code>) + <code>ACTOWIRE v1</code> (HTTP/2 fallback only when UDP is blocked).</li>
+              <li><strong>Open DX / AX Surface:</strong> Tiny generated Python, TypeScript, C11 &amp; Rust-FFI bindings + clean-room <code>LocalDevShim</code> with verified parity and zero IP leakage.</li>
+              <li><strong>Launch Tracks:</strong> High-DX/AX CLI &amp; Agent API, verified <code>actobase.com</code> benchmark showcase, and owner IP-gated official benchmark submissions.</li>
+            </ul>
+            <div id="roadmap-stage1-proof" class="roadmap-proof"></div>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <span class="stage-badge stage-2">Stage 2 · Post-MVP Fast Follow</span>
+              <h3>Full SQL Parity, DST/Antithesis &amp; Hardened OLTP</h3>
+            </div>
+            <ul class="roadmap-list">
+              <li><strong>Zero-Python Tier 2 Fallback:</strong> Replace the interim Python prototype SQL oracle by linking Alien's compiled <code>lib/sql.aln</code> / <code>lib/dw/</code> (<code>--lib</code>) via C-ABI while hill-climbing C11 SQL-JIT to 100% parity.</li>
+              <li><strong>Turso-Grade+ Verification:</strong> Drive full 7.2M <code>sqllogictest</code>, DuckDB extended SLT, SQLite TCL, TPC-H/TPC-DS, SQLancer (TLP/NoREC differential fuzzing), internal DST, and Antithesis via native C11 <code>actotest</code>.</li>
+              <li><strong>Hardened Multi-Core <code>io_uring</code> ACID OLTP:</strong> Full MVCC/transactions, <code>dm-flakey</code> power-loss recovery validation, PITR, and HA behind a deterministic I/O trait.</li>
+            </ul>
+            <div id="roadmap-stage2-proof" class="roadmap-proof"></div>
+          </article>
+
+          <article class="roadmap-card">
+            <div class="roadmap-head">
+              <span class="stage-badge stage-3">Stage 3 · Deep-Tech Moat</span>
+              <h3>Verified Full Stack (Alien &rarr; Lean 4)</h3>
+            </div>
+            <ul class="roadmap-list">
+              <li><strong>Verified Execution Core:</strong> Progressively migrate query planner, relational rewrites, ZoneMap/BitColumn pruning, slab/vacancy allocator, and WAL/MVCC state machine into pure Alien &rarr; Lean 4 proofs.</li>
+              <li><strong>Cryptographically Auditable Correctness:</strong> Machine-checked theorems with zero <code>sorry</code> placeholders verified continuously in CI alongside differential fuzzing and deterministic simulation testing.</li>
+              <li><strong>Full-Stack Horizon:</strong> Extend verified boundaries toward Alien's own OS/NVMe driver or audited/RefinedC leaf kernels — <em>"world's first formally verified high-performance database &amp; app stack."</em></li>
+            </ul>
+            <div id="roadmap-stage3-proof" class="roadmap-proof"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- METHODOLOGY & EXPLICIT CAVEATS -->
+    <section id="methodology" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">Scientific Honesty &amp; Reproducibility</div>
+            <h2 class="section-title">Testbed, Methodology &amp; Explicit Caveats</h2>
+          </div>
+          <p class="section-sub">
+            Matches our verified <a href="https://github.com/actobase/actobase/blob/main/BENCHMARKS.md" target="_blank" rel="noopener"><code>BENCHMARKS.md</code></a> verbatim. Every micro-asymmetry, cold compile cost, dataset load latency,
+            batching distinction, and prototype limitation is disclosed explicitly.
+          </p>
+        </div>
+
+        <div class="method-grid">
+          <div class="method-card">
+            <h3>Hardware, OS &amp; Rival Versions</h3>
+            <dl id="testbed-versions" class="spec-list"></dl>
+            <div class="repro-box">
+              <div class="repro-label">Try the Open SDK &amp; LocalDevShim (Zero Proprietary IP)</div>
+              <pre><code>pip install git+https://github.com/actobase/actobase.git
+acto init my_app &amp;&amp; acto codegen --schema my_app/acto.schema.json --out my_app/sdk
+acto local-run --schema my_app/acto.schema.json --data my_app/sample_data.json --sql @my_app/starter_query.sql</code></pre>
+            </div>
+            <div class="sources-wrap">
+              <div class="repro-label">Verified Source Artifacts Parsed</div>
+              <div id="sources-manifest" class="source-chips"></div>
+            </div>
+          </div>
+
+          <div class="method-card caveats-card">
+            <h3>Explicit Caveats, Limitations &amp; Owner IP Gate</h3>
+            <ol id="caveats-list" class="caveats-list"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Actobase Cloud (<code>actobase.com</code>)</strong> · Prototype / Stage 1 Engineering Proof (not yet a public multi-tenant production launch).
+      </div>
+      <div class="footer-links">
+        <span>Zero external CDN dependencies</span>
+        <span>&middot;</span>
+        <a href="./bench_data.json" target="_blank" rel="noopener">bench_data.json</a>
+        <span>&middot;</span>
+        <a href="#top">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="chart-tooltip" class="chart-tooltip" hidden role="tooltip"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>

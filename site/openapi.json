@@ -1,0 +1,288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Actobase HTTP/3 Cloud OLAP API",
+    "version": "0.1.0",
+    "summary": "Typed columnar OLAP over HTTP/3 (ALPN h3) and ACTOWIRE v1 binary framing."
+  },
+  "paths": {
+    "/ping": {
+      "get": {
+        "operationId": "ping",
+        "summary": "Healthcheck and ALPN protocol probe",
+        "responses": {
+          "200": {
+            "description": "Server healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "protocol",
+                    "alpn"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "protocol": {
+                      "type": "string"
+                    },
+                    "alpn": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schema": {
+      "post": {
+        "operationId": "createSchema",
+        "summary": "Initialize or replace the active typed schema",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Schema"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schema initialized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "schema",
+                    "tables"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "schema": {
+                      "type": "string"
+                    },
+                    "tables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ingest/{table}": {
+      "post": {
+        "operationId": "ingestTableWire",
+        "summary": "Ingest an ACTOWIRE v1 binary columnar batch into a table",
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-actowire": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch ingested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "table",
+                    "n_rows"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "table": {
+                      "type": "string"
+                    },
+                    "n_rows": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/query": {
+      "post": {
+        "operationId": "executeQuery",
+        "summary": "Execute SQL query and receive an ACTOWIRE v1 binary response with QueryMeta",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-actowire-query": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sql"
+                ],
+                "properties": {
+                  "sql": {
+                    "type": "string"
+                  },
+                  "flags": {
+                    "type": "integer",
+                    "default": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ACTOWIRE v1 binary query result with 64-byte QueryMeta header",
+            "content": {
+              "application/x-actowire": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Column": {
+        "type": "object",
+        "required": [
+          "name",
+          "dtype"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dtype": {
+            "type": "string",
+            "enum": [
+              "i32",
+              "i64",
+              "u32",
+              "u64",
+              "f64",
+              "bool",
+              "date32",
+              "dict_str",
+              "rel",
+              "bitcol"
+            ]
+          },
+          "nullable": {
+            "type": "boolean",
+            "default": false
+          },
+          "card_hint": {
+            "type": "integer",
+            "default": 0
+          }
+        }
+      },
+      "Table": {
+        "type": "object",
+        "required": [
+          "name",
+          "columns"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "pk": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "columnar",
+              "slab"
+            ],
+            "default": "columnar"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Column"
+            }
+          }
+        }
+      },
+      "Schema": {
+        "type": "object",
+        "required": [
+          "name",
+          "tables"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Table"
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.actobase.com",
+      "description": "Actobase Cloud HTTP/3 (Private Beta)"
+    }
+  ]
+}

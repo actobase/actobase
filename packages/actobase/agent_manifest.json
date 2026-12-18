@@ -1,0 +1,924 @@
+{
+  "schema_version": "1.0.0",
+  "name": "actobase-agent-api",
+  "version": "0.1.0",
+  "description": "Actobase CLI & Agent AX/DX manifest exposing MCP-compatible tools and OpenAPI 3.1 HTTP/3 endpoints for 1-call schema creation, IP-safe typed bindings codegen, ACTOWIRE v1 binary ingest, local dev execution, and HTTP/3 cloud roundtrip verification.",
+  "cli_entrypoint": "acto",
+  "wire_protocol": {
+    "name": "ACTOWIRE",
+    "version": 1,
+    "magic": "ACW1",
+    "alignment_bytes": 64,
+    "content_type": "application/x-actowire",
+    "query_content_type": "application/x-actowire-query",
+    "supported_dtypes": [
+      "i32",
+      "i64",
+      "u32",
+      "u64",
+      "f64",
+      "bool",
+      "date32",
+      "dict_str",
+      "rel",
+      "bitcol"
+    ]
+  },
+  "transport": {
+    "cloud": {
+      "protocol": "HTTP/3",
+      "alpn": "h3",
+      "encryption": "TLS 1.3 (QUIC)",
+      "payload_format": "ACTOWIRE v1"
+    },
+    "local_dev": {
+      "runtime": "LocalDevShim",
+      "ip_safe": true,
+      "description": "In-memory clean-room Python/NumPy local dev runtime with identical API and query semantics to the HTTP/3 cloud endpoint."
+    }
+  },
+  "ip_boundary": {
+    "public_surface": [
+      "actobase.cli (acto)",
+      "actobase.local_shim.LocalDevShim",
+      "actobase.bindings_gen (Python, TypeScript, C11)",
+      "actobase.wire (ACTOWIRE v1 codec)",
+      "actobase.client.ActoCloudClient"
+    ],
+    "cloud_service_surface": [
+      "POST /v1/schema",
+      "POST /v1/ingest/{table}",
+      "POST /v1/query",
+      "GET /ping"
+    ]
+  },
+  "error_contract": {
+    "type": "object",
+    "required": [
+      "status",
+      "error",
+      "code"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "const": "error"
+      },
+      "code": {
+        "type": "string"
+      },
+      "error": {
+        "type": "string"
+      },
+      "hint": {
+        "type": "string"
+      }
+    }
+  },
+  "mcp_tools": [
+    {
+      "name": "actobase_init",
+      "description": "Scaffold a ready-to-run Actobase project directory containing acto.schema.json, starter_query.sql, acto.bindings.json, sample_data.json, and sample_data.csv.",
+      "cli_command": "acto init <dir> --json",
+      "http_endpoint": null,
+      "idempotent": false,
+      "ip_safe": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "dir"
+        ],
+        "properties": {
+          "dir": {
+            "type": "string",
+            "description": "Target directory to scaffold."
+          },
+          "name": {
+            "type": "string",
+            "default": "ActoStarter",
+            "description": "Schema name."
+          },
+          "force": {
+            "type": "boolean",
+            "default": false,
+            "description": "Overwrite existing scaffold files."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "project_dir",
+          "schema_name",
+          "files"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "project_dir": {
+            "type": "string"
+          },
+          "schema_name": {
+            "type": "string"
+          },
+          "files": {
+            "type": "object"
+          },
+          "next_commands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_create_schema",
+      "description": "Register and validate a typed Actobase schema JSON against the HTTP/3 cloud endpoint or LocalDevShim.",
+      "cli_command": "acto init <dir> --json",
+      "http_endpoint": "POST /v1/schema",
+      "idempotent": true,
+      "ip_safe": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "name",
+          "tables"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "columns"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "pk": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "layout": {
+                  "type": "string",
+                  "enum": [
+                    "columnar",
+                    "slab"
+                  ],
+                  "default": "columnar"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "dtype"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "dtype": {
+                        "type": "string",
+                        "enum": [
+                          "i32",
+                          "i64",
+                          "u32",
+                          "u64",
+                          "f64",
+                          "bool",
+                          "date32",
+                          "dict_str",
+                          "rel",
+                          "bitcol"
+                        ]
+                      },
+                      "nullable": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "card_hint": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "schema",
+          "tables"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_codegen",
+      "description": "Generate IP-safe, zero-dependency public Python, TypeScript, and C11 typed client bindings for ACTOWIRE v1 from an acto.schema.json file.",
+      "cli_command": "acto codegen --schema <schema.json> --out <dir> --json",
+      "http_endpoint": null,
+      "idempotent": true,
+      "ip_safe": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "schema",
+          "out"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "description": "Path to acto.schema.json."
+          },
+          "out": {
+            "type": "string",
+            "description": "Directory for generated SDK files."
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "python",
+                "typescript",
+                "c11"
+              ]
+            },
+            "default": [
+              "python",
+              "typescript",
+              "c11"
+            ]
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "schema",
+          "out_dir",
+          "ip_safe",
+          "files"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "ip_safe": {
+            "type": "boolean",
+            "const": true
+          },
+          "wire_protocol": {
+            "type": "string",
+            "const": "ACTOWIRE v1"
+          },
+          "files": {
+            "type": "object"
+          },
+          "table_hashes": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_ingest_batch",
+      "description": "Encode typed columnar data into a 64-byte aligned ACTOWIRE v1 binary frame and ingest into a table over HTTP/3 or LocalDevShim.",
+      "cli_command": "acto cloud-query --schema <schema.json> --data <data.json> --sql <query> --json",
+      "http_endpoint": "POST /v1/ingest/{table}",
+      "idempotent": true,
+      "ip_safe": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "table",
+          "frame_bytes"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "description": "Destination table name in active schema."
+          },
+          "frame_bytes": {
+            "type": "string",
+            "format": "binary",
+            "description": "ACTOWIRE v1 (ACW1) columnar or row-struct frame."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "table",
+          "n_rows"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "table": {
+            "type": "string"
+          },
+          "n_rows": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_local_run",
+      "description": "Execute a SQL query locally against CSV or JSON data using the IP-safe LocalDevShim with zero cloud engine exposure.",
+      "cli_command": "acto local-run --schema <schema.json> --data <csv|json> --sql <query> --json",
+      "http_endpoint": null,
+      "idempotent": true,
+      "ip_safe": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "schema",
+          "data",
+          "sql"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "description": "Path to acto.schema.json."
+          },
+          "data": {
+            "type": "string",
+            "description": "Path to input CSV or JSON dataset."
+          },
+          "sql": {
+            "type": "string",
+            "description": "SQL query to execute."
+          },
+          "table": {
+            "type": "string",
+            "description": "Optional explicit table name (inferred from SQL FROM clause if omitted)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "mode",
+          "ip_safe",
+          "schema",
+          "table",
+          "ingested_rows",
+          "result"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "mode": {
+            "type": "string",
+            "const": "local_shim"
+          },
+          "ip_safe": {
+            "type": "boolean",
+            "const": true
+          },
+          "schema": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "data_format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "json"
+            ]
+          },
+          "ingested_rows": {
+            "type": "integer"
+          },
+          "sql": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object",
+            "required": [
+              "n_rows",
+              "total_groups",
+              "checksum_i64",
+              "checksum_f64",
+              "exec_ms",
+              "wall_ms"
+            ],
+            "properties": {
+              "n_rows": {
+                "type": "integer"
+              },
+              "total_groups": {
+                "type": "integer"
+              },
+              "checksum_i64": {
+                "type": "integer"
+              },
+              "checksum_f64": {
+                "type": "number"
+              },
+              "exec_ms": {
+                "type": "number"
+              },
+              "wall_ms": {
+                "type": "number"
+              },
+              "wire_bytes": {
+                "type": "integer"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rows": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_cloud_roundtrip",
+      "description": "Start an ephemeral loopback HTTP/3 server (ALPN h3), ingest data via ACTOWIRE v1, execute compiled cloud SQL, and verify exact checksum and row parity against LocalDevShim.",
+      "cli_command": "acto cloud-query --schema <schema.json> --data <json> --sql <query> --json",
+      "http_endpoint": "POST /v1/query",
+      "idempotent": true,
+      "ip_safe": false,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "schema",
+          "data",
+          "sql"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "description": "Path to acto.schema.json."
+          },
+          "data": {
+            "type": "string",
+            "description": "Path to input JSON (or CSV) dataset."
+          },
+          "sql": {
+            "type": "string",
+            "description": "SQL query to execute and verify."
+          },
+          "table": {
+            "type": "string",
+            "description": "Optional explicit table name."
+          },
+          "nthreads": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 4
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "mode",
+          "transport",
+          "cloud_result",
+          "local_shim_result",
+          "parity"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "mode": {
+            "type": "string",
+            "const": "cloud_roundtrip"
+          },
+          "transport": {
+            "type": "object",
+            "required": [
+              "protocol",
+              "alpn",
+              "wire_protocol"
+            ],
+            "properties": {
+              "protocol": {
+                "type": "string"
+              },
+              "alpn": {
+                "type": "string",
+                "const": "h3"
+              },
+              "server_alpn": {
+                "type": "string",
+                "const": "h3"
+              },
+              "wire_protocol": {
+                "type": "string",
+                "const": "ACTOWIRE v1"
+              },
+              "ingest_wire_bytes": {
+                "type": "integer"
+              },
+              "query_wire_bytes": {
+                "type": "integer"
+              }
+            }
+          },
+          "cloud_result": {
+            "type": "object"
+          },
+          "local_shim_result": {
+            "type": "object"
+          },
+          "parity": {
+            "type": "object",
+            "required": [
+              "passed",
+              "alpn_is_h3",
+              "n_rows_match",
+              "total_groups_match",
+              "checksum_i64_match",
+              "checksum_f64_match"
+            ],
+            "properties": {
+              "passed": {
+                "type": "boolean"
+              },
+              "alpn_is_h3": {
+                "type": "boolean"
+              },
+              "n_rows_match": {
+                "type": "boolean"
+              },
+              "total_groups_match": {
+                "type": "boolean"
+              },
+              "checksum_i64_match": {
+                "type": "boolean"
+              },
+              "checksum_f64_match": {
+                "type": "boolean"
+              },
+              "checksum_f64_abs_diff": {
+                "type": "number"
+              },
+              "rows_match": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "Actobase HTTP/3 Cloud OLAP API",
+      "version": "0.1.0",
+      "summary": "Typed columnar OLAP over HTTP/3 (ALPN h3) and ACTOWIRE v1 binary framing."
+    },
+    "paths": {
+      "/ping": {
+        "get": {
+          "operationId": "ping",
+          "summary": "Healthcheck and ALPN protocol probe",
+          "responses": {
+            "200": {
+              "description": "Server healthy",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "protocol",
+                      "alpn"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "protocol": {
+                        "type": "string"
+                      },
+                      "alpn": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/schema": {
+        "post": {
+          "operationId": "createSchema",
+          "summary": "Initialize or replace the active typed schema",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schema"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Schema initialized",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "schema",
+                      "tables"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "schema": {
+                        "type": "string"
+                      },
+                      "tables": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/ingest/{table}": {
+        "post": {
+          "operationId": "ingestTableWire",
+          "summary": "Ingest an ACTOWIRE v1 binary columnar batch into a table",
+          "parameters": [
+            {
+              "name": "table",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/x-actowire": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Batch ingested",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "status",
+                      "table",
+                      "n_rows"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "table": {
+                        "type": "string"
+                      },
+                      "n_rows": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/query": {
+        "post": {
+          "operationId": "executeQuery",
+          "summary": "Execute SQL query and receive an ACTOWIRE v1 binary response with QueryMeta",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/x-actowire-query": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sql"
+                  ],
+                  "properties": {
+                    "sql": {
+                      "type": "string"
+                    },
+                    "flags": {
+                      "type": "integer",
+                      "default": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "ACTOWIRE v1 binary query result with 64-byte QueryMeta header",
+              "content": {
+                "application/x-actowire": {
+                  "schema": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "Column": {
+          "type": "object",
+          "required": [
+            "name",
+            "dtype"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "dtype": {
+              "type": "string",
+              "enum": [
+                "i32",
+                "i64",
+                "u32",
+                "u64",
+                "f64",
+                "bool",
+                "date32",
+                "dict_str",
+                "rel",
+                "bitcol"
+              ]
+            },
+            "nullable": {
+              "type": "boolean",
+              "default": false
+            },
+            "card_hint": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        },
+        "Table": {
+          "type": "object",
+          "required": [
+            "name",
+            "columns"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "pk": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "layout": {
+              "type": "string",
+              "enum": [
+                "columnar",
+                "slab"
+              ],
+              "default": "columnar"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Column"
+              }
+            }
+          }
+        },
+        "Schema": {
+          "type": "object",
+          "required": [
+            "name",
+            "tables"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "tables": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Table"
+              }
+            }
+          }
+        }
+      }
+    },
+    "servers": [
+      {
+        "url": "https://api.actobase.com",
+        "description": "Actobase Cloud HTTP/3 (Private Beta)"
+      }
+    ]
+  },
+  "homepage": "https://actobase.com",
+  "repository": "https://github.com/actobase/actobase"
+}

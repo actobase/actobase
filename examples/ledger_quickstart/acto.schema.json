@@ -1,0 +1,35 @@
+{
+  "name": "LedgerQuickstart",
+  "tables": [
+    {
+      "name": "Ledger",
+      "pk": "id",
+      "layout": "columnar",
+      "columns": [
+        {
+          "name": "id",
+          "dtype": "u64"
+        },
+        {
+          "name": "tier",
+          "dtype": "u32",
+          "card_hint": 8
+        },
+        {
+          "name": "region",
+          "dtype": "dict_str",
+          "card_hint": 4
+        },
+        {
+          "name": "amount",
+          "dtype": "i64"
+        },
+        {
+          "name": "score",
+          "dtype": "f64"
+        }
+      ],
+      "indices": []
+    }
+  ]
+}

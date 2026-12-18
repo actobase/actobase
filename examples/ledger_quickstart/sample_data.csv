@@ -1,0 +1,13 @@
+id,tier,region,amount,score
+1,1,us-east,1200,91.5
+2,2,us-west,3400,88.25
+3,1,eu-west,-250,45.0
+4,3,us-east,5100,96.75
+5,2,ap-south,1800,79.5
+6,4,eu-west,950,82.0
+7,3,us-west,2700,93.25
+8,1,us-east,4100,90.0
+9,2,eu-west,-400,38.5
+10,4,ap-south,2250,85.5
+11,3,us-east,1900,94.0
+12,2,us-west,3100,87.75
