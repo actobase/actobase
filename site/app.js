@@ -242,9 +242,9 @@
     const archWire = document.getElementById("arch-wire-stats");
     if (archWire) {
       archWire.innerHTML = [
-        `ALPN: ${cw.transport_h3_vs_http1.alpn_negotiated}`,
+        `ALPN: ${d.native_h3 ? d.native_h3.alpn_negotiated : cw.transport_h3_vs_http1.alpn_negotiated}`,
         `1M decode: ${fmtNum(wf1m.actowire_v1.zerocopy_gbps, 2)} GB/s`,
-        `H3 /v1/query p50: ${fmtNum(cw.transport_h3_vs_http1.h3_actowire.query.p50_ms, 2)} ms`,
+        `Native H3 100K p50: ${fmtNum(d.native_h3 ? d.native_h3.query_100k.p50_ms : cw.transport_h3_vs_http1.h3_actowire.query.p50_ms, 3)} ms`,
       ]
         .map((t) => `<span class="pill pill-cyan">${esc(t)}</span>`)
         .join("");
@@ -983,7 +983,8 @@
   }
 
   function renderTabOltp(panel) {
-    const oltp = state.data.oltp;
+    const d = state.data;
+    const oltp = d.oltp;
     const tKey = state.oltpThreads;
     const td = oltp.threads[tKey];
     const t1 = oltp.threads["T=1"];

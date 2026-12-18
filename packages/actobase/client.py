@@ -243,7 +243,7 @@ class ActoCloudClient:
         )
         return self.ingest_wire(tbl.name, frame)
 
-    def query(self, sql: str, *, flags: int = 0) -> Dict[str, Any]:
+    def query(self, sql: str, flags: int = 0) -> Dict[str, Any]:
         t0 = time.perf_counter()
         _ = flags
         status, data, proto = self._request(

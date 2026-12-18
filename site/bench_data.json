@@ -1902,7 +1902,6 @@
       }
     ],
     "actotest": {
-      "runner": "src/test_runner/actotest.c (C11 mmap zero-copy + RFC1321 MD5 + pthreads work-stealing)",
       "note": "Harness self-check & native parallel throughput benchmark via C11 libsqlite3 (harness validation only, not Actobase SQL-JIT engine coverage)",
       "parse_only_all_10_files": {
         "mode": "parse-only",
