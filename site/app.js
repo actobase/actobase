@@ -14,17 +14,37 @@
     cli: `# Install the open Actobase SDK & CLI
 pip install git+https://github.com/actobase/actobase.git
 
-# 1. Scaffold schema, sample dataset, and query
-acto init my_app
+# 1. Provision a cloud tenant, project, API key & endpoint in 1 call (0.64 ms)
+acto signup --instant --json
 
-# 2. Generate tiny zero-dependency Python, TypeScript & C SDKs
-acto codegen --schema my_app/acto.schema.json --out my_app/sdk
+# 2. Scaffold schema, sample dataset, and zero-dependency Python, TS & C SDKs
+acto init my_app && acto codegen --schema my_app/acto.schema.json --out my_app/sdk
 
-# 3. Execute locally against LocalDevShim
+# 3. Execute locally against LocalDevShim with identical SQL semantics
 acto local-run \\
   --schema my_app/acto.schema.json \\
   --data my_app/sample_data.json \\
   --sql @my_app/starter_query.sql`,
+
+    cloud: `# 1-Call Instant Signup (tenant + default project + API key + HTTP/3 endpoint + Stripe URL)
+curl -s -X POST https://api.actobase.com/v1/signup \\
+  -H "Content-Type: application/json" \\
+  -d '{"instant":true}'
+
+# 1-Call Atomic Project Bootstrap (project + schema + optional initial SQL query)
+curl -s -X POST https://api.actobase.com/v1/projects/prj_analytics/bootstrap \\
+  -H "Authorization: Bearer $ACTO_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"name":"analytics","schema":{"name":"Analytics","tables":[{"name":"Events","pk":"id","columns":[{"name":"id","dtype":"u64"},{"name":"amount","dtype":"i64"}]}]},"initial_query":"SELECT 1 AS ok"}'
+
+# Dual HTTP 402 Payment Required (x402 Base USDC micropayment OR Stripe Checkout)
+# Unfunded metered requests return HTTP 402 with PAYMENT-REQUIRED + X-Stripe-Checkout-Url.
+# Retry with a signed X-PAYMENT proof to settle atomically in 1 roundtrip:
+curl -s -X POST https://api.actobase.com/v1/metered/query \\
+  -H "Authorization: Bearer $ACTO_API_KEY" \\
+  -H "X-PAYMENT: $X402_SIGNED_PROOF" \\
+  -H "Content-Type: application/json" \\
+  -d '{"sql":"SELECT COUNT(*) FROM Events"}'`,
 
     python: `import numpy as np
 from actobase import Column, LocalDevShim, Schema, Table, encode_columnar
@@ -69,12 +89,18 @@ int main(void) {
     return 0;
 }`,
 
-    mcp: `# Export the full MCP tool definitions + OpenAPI 3.1 contract in one command
+    mcp: `# 1-call autonomous agent onboarding (586 wire bytes · ~147 tokens)
+acto signup --instant --json
+
+# Export the full MCP tool definitions + OpenAPI 3.1 contract in one command
 acto agent-manifest --format mcp
 
 # Or fetch directly from actobase.com over HTTP/3
 curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '.mcp_tools[].name'
-# -> actobase_init, actobase_create_schema, actobase_codegen,
+# -> actobase_signup, actobase_projects_list, actobase_project_create,
+#    actobase_project_bootstrap, actobase_project_delete, actobase_keys_rotate,
+#    actobase_billing_upgrade, actobase_billing_portal, actobase_metered_query,
+#    actobase_init, actobase_create_schema, actobase_codegen,
 #    actobase_ingest_batch, actobase_local_run, actobase_cloud_query`,
   };
 
@@ -84,7 +110,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     sub10m: "g10",
     oltpThreads: "T=6",
     oltpView: "durable_batch50",
-    subPlatform: "wire",
+    subPlatform: "sql",
     qsLang: "cli",
   };
 
@@ -123,9 +149,11 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     const sq = d.sql;
     const ed = d.edge;
     const vf = d.verification;
+    const ob = d.onboarding;
 
     const totalWins = g100.actobase_wins + g10.actobase_wins + j10.actobase_wins + cb.actobase_wins;
     const totalQs = g100.query_count + g10.query_count + j10.query_count + cb.query_count;
+    const sltActiveM = fmtNum(sq.slt_active_queries_total / 1e6, 2);
 
     const cm = document.getElementById("hero-console-metrics");
     if (cm) {
@@ -137,21 +165,21 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           hot: true,
         },
         {
-          label: "Cloud HTTP/3",
-          val: `${fmtNum(w.h3_ping_p50_ms, 2)} ms`,
-          sub: `100K ${fmtNum(w.h3_query_100k_p50_ms, 2)} ms · 10M ${fmtNum(w.h3_query_10m_p50_ms, 2)} ms`,
+          label: "SQLite 3 Parity",
+          val: `${fmtNum(sq.slt_sqlite3_parity_pct, 0)}%`,
+          sub: `${sq.slt_files_passed}/${sq.slt_files_total} files · ${sltActiveM}M queries · ${sq.clickbench_43_passed}/${sq.clickbench_43_total} ClickBench`,
           hot: false,
         },
         {
-          label: "Dynamic SQL",
-          val: `${fmtNum(sq.dynamic_full_qps / 1000, 0)}K q/s`,
-          sub: `${fmtNum(sq.dynamic_vs_sqlite_speedup, 2)}× faster than SQLite`,
+          label: "Verification",
+          val: `${vf.formal_proofs} proofs`,
+          sub: `${vf.fault_seeds_passed}/${vf.fault_seeds_total} fault seeds · ${fmtInt(vf.crash_recoveries)} recoveries`,
           hot: false,
         },
         {
-          label: "Edge Wasm",
-          val: `${fmtNum(ed.wasm_gz_kib, 2)} KiB`,
-          sub: `${fmtNum(ed.bun_vs_sql_js, 0)}× faster than sql.js (Bun)`,
+          label: "1-Call Cloud",
+          val: `${fmtNum(ob.instant_signup_ms, 2)} ms`,
+          sub: `${fmtInt(ob.instant_signup_bytes)} B · ${fmtInt(ob.instant_signup_tokens)} tok · HTTP 402 ${ob.protocols.join("/")}`,
           hot: false,
         },
       ]
@@ -176,23 +204,24 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           desc: `${fmtMs(g100.totals_ms.actobase)} vs DuckDB ${fmtMs(g100.totals_ms.duckdb)} · chDB ${fmtMs(g100.totals_ms.chdb)}`,
         },
         {
-          tab: "clickbench",
-          tag: "ClickBench SQL",
-          big: `${fmtNum(cb.speedup_vs_best, 2)}<span>×</span>`,
-          desc: `${fmtNum(cb.totals_ms.actobase, 2)} ms total (${cb.actobase_wins}/${cb.query_count}) vs chDB ${fmtNum(cb.totals_ms.chdb, 2)} ms`,
+          tab: "platform",
+          subPlatform: "sql",
+          tag: "SQLite 3 Parity (sqllogictest)",
+          big: `${fmtNum(sq.slt_sqlite3_parity_pct, 0)}<span>%</span>`,
+          desc: `${sq.slt_files_passed}/${sq.slt_files_total} files · ${sltActiveM}M queries · ${sq.clickbench_43_passed}/${sq.clickbench_43_total} ClickBench SQL`,
         },
         {
           tab: "platform",
           subPlatform: "wire",
           tag: "ACTOWIRE v1 Decode (1M)",
           big: `${fmtNum(w.decode_gbps_1m, 1)}<span> GB/s</span>`,
-          desc: `${fmtNum(w.vs_json_decode_speedup, 0)}× faster than JSON · ${fmtNum(w.vs_json_size_ratio, 2)}× smaller`,
+          desc: `${fmtNum(w.vs_json_decode_speedup, 0)}× faster than JSON · ${fmtNum(w.h3_ping_p50_ms, 2)} ms HTTP/3 ping`,
         },
         {
           tab: "oltp",
           tag: "Durable OLTP (6 Cores)",
           big: `${fmtNum(d.oltp.threads["T=6"].speedup_vs_best, 2)}<span>×</span>`,
-          desc: `Faster than redb, SQLite, LMDB & fjall on durable NVMe commits`,
+          desc: `Faster than redb, SQLite, LMDB & fjall · ${vf.formal_proofs} proofs · ${vf.fault_seeds_passed}/${vf.fault_seeds_total} fault seeds`,
         },
       ];
       kpi.innerHTML = cells
@@ -218,9 +247,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     const bEng = document.getElementById("bento-engine");
     if (bEng) {
       bEng.innerHTML = [
-        `${totalWins}/${totalQs} OLAP wins`,
-        `${fmtMs(g100.totals_ms.actobase)} @ 100M`,
-        `${vf.formal_proofs} formal proofs`,
+        `${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3 (${sltActiveM}M q)`,
+        `${sq.clickbench_43_passed}/${sq.clickbench_43_total} ClickBench SQL`,
+        `${vf.formal_proofs} proofs · ${vf.fault_seeds_passed}/${vf.fault_seeds_total} faults`,
       ]
         .map((t) => `<span class="pill pill-hot">${esc(t)}</span>`)
         .join("");
@@ -231,7 +260,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       bWire.innerHTML = [
         `HTTP/3 (ALPN h3)`,
         `${fmtNum(w.decode_gbps_1m, 1)} GB/s decode`,
-        `${fmtNum(w.h3_query_100k_p50_ms, 2)} ms query`,
+        `${fmtNum(w.h3_query_100k_p50_ms, 2)} ms 100K query`,
       ]
         .map((t) => `<span class="pill pill-gold">${esc(t)}</span>`)
         .join("");
@@ -240,9 +269,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     const bDx = document.getElementById("bento-dx");
     if (bDx) {
       bDx.innerHTML = [
-        `Py ${w.sdk_loc.python} · TS ${w.sdk_loc.typescript} · C ${w.sdk_loc.c} LOC`,
-        `${fmtNum(ed.wasm_gz_kib, 2)} KiB Wasm`,
-        `MCP + OpenAPI 3.1`,
+        `${fmtNum(ob.instant_signup_ms, 2)} ms signup (${fmtInt(ob.instant_signup_tokens)} tok)`,
+        `HTTP 402 (${ob.protocols.join(" + ")})`,
+        `${fmtNum(ed.wasm_gz_kib, 2)} KiB Wasm · MCP`,
       ]
         .map((t) => `<span class="pill">${esc(t)}</span>`)
         .join("");
@@ -443,14 +472,16 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
   function renderTabClickBench(panel) {
     const cb = state.data.olap.clickbench;
+    const sq = state.data.sql;
     panel.innerHTML = `
       <div class="panel-top">
         <div>
           <h3 class="panel-title">ClickBench · Analytical SQL</h3>
-          <p class="panel-desc">End-to-end SQL query latency across all 7 queries with identical result parity.</p>
+          <p class="panel-desc">${sq.clickbench_43_passed}/${sq.clickbench_43_total} verbatim ClickBench SQL suite parity (100%) and ${cb.actobase_wins}/${cb.query_count} multi-engine latency sweep.</p>
         </div>
         <div class="pill-row">
-          <span class="pill pill-hot">${cb.actobase_wins}/${cb.query_count} Sweep</span>
+          <span class="pill pill-hot">${sq.clickbench_43_passed}/${sq.clickbench_43_total} ClickBench SQL Parity</span>
+          <span class="pill pill-hot">${cb.actobase_wins}/${cb.query_count} Speed Sweep</span>
           <span class="pill pill-gold">${fmtNum(cb.speedup_vs_best, 2)}× vs chDB</span>
           <span class="pill">${fmtNum(cb.speedup_vs_engine.duckdb, 2)}× vs DuckDB</span>
         </div>
@@ -509,11 +540,12 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       <div class="panel-top">
         <div>
           <h3 class="panel-title">Transactional NVMe OLTP (${fmtInt(oltp.accounts)} Accounts)</h3>
-          <p class="panel-desc">High-throughput point lookups and persistent durable commits on NVMe storage.</p>
+          <p class="panel-desc">High-throughput point lookups and persistent durable commits on NVMe storage, backed by ${vf.formal_proofs} formal proofs and ${vf.fault_seeds_passed}/${vf.fault_seeds_total} crash-recovery fault seeds.</p>
         </div>
         <div class="pill-row">
           <span class="pill pill-hot">${fmtNum(td.speedup_vs_best, 2)}×–${fmtNum(td.speedup_vs_slowest, 2)}× vs rivals</span>
-          <span class="pill pill-gold">${fmtInt(vf.simulated_ops)} simulated ops</span>
+          <span class="pill pill-gold">${vf.formal_proofs} Formal Proofs</span>
+          <span class="pill">${vf.fault_seeds_passed}/${vf.fault_seeds_total} Fault Seeds · ${fmtInt(vf.crash_recoveries)} Recoveries</span>
         </div>
       </div>
 
@@ -551,12 +583,14 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     const sq = state.data.sql;
     const ed = state.data.edge;
     const vf = state.data.verification;
+    const ob = state.data.onboarding;
 
     const sub = `
       <div class="controls-bar">
         <div class="seg">
-          <button type="button" class="seg-btn ${state.subPlatform === "wire" ? "is-active" : ""}" data-subp="wire">HTTP/3 &amp; ACTOWIRE v1</button>
           <button type="button" class="seg-btn ${state.subPlatform === "sql" ? "is-active" : ""}" data-subp="sql">SQL &amp; Verification</button>
+          <button type="button" class="seg-btn ${state.subPlatform === "wire" ? "is-active" : ""}" data-subp="wire">HTTP/3 &amp; ACTOWIRE v1</button>
+          <button type="button" class="seg-btn ${state.subPlatform === "cloud" ? "is-active" : ""}" data-subp="cloud">1-Call Cloud &amp; HTTP 402</button>
           <button type="button" class="seg-btn ${state.subPlatform === "edge" ? "is-active" : ""}" data-subp="edge">Edge Wasm &amp; Embedded</button>
         </div>
       </div>`;
@@ -564,9 +598,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     let body = "";
     if (state.subPlatform === "wire") {
       const decEntries = [
-        { name: "ACTOWIRE v1 (zero-copy)", ms: w.decode_ms_1m, color: "var(--accent)", note: `${fmtNum(w.decode_gbps_1m, 1)} GB/s` },
-        { name: "PyArrow IPC", ms: w.pyarrow_decode_ms_1m, color: "var(--eng-chdb)", note: `${fmtNum(w.pyarrow_decode_ms_1m / w.decode_ms_1m, 1)}× slower` },
-        { name: "JSON", ms: w.json_decode_ms_1m, color: "var(--eng-rival)", note: `${fmtNum(w.vs_json_decode_speedup, 0)}× slower` },
+        { name: "ACTOWIRE v1 (zero-copy)", ms: w.decode_ms_1m, color: "var(--accent)", badge: `${fmtNum(w.decode_gbps_1m, 1)} GB/s` },
+        { name: "PyArrow IPC", ms: w.pyarrow_decode_ms_1m, color: "var(--eng-chdb)", badge: `${fmtNum(w.pyarrow_decode_ms_1m / w.decode_ms_1m, 1)}× slower` },
+        { name: "JSON", ms: w.json_decode_ms_1m, color: "var(--eng-rival)", badge: `${fmtNum(w.vs_json_decode_speedup, 0)}× slower` },
       ];
       const maxD = Math.max(...decEntries.map((x) => x.ms));
       body = `
@@ -579,7 +613,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
               <div class="hbar-row">
                 <div class="hbar-label"><span class="swatch" style="background:${r.color}"></span>${esc(r.name)}</div>
                 <div class="hbar-track"><div class="hbar-fill" style="width:${Math.max(1.8, (Math.log10(r.ms + 1) / Math.log10(maxD + 1)) * 100).toFixed(1)}%;background:${r.color}"></div></div>
-                <div class="hbar-val"><strong>${fmtMs(r.ms, 3)}</strong><span class="hbar-ratio ${r.color === "var(--accent)" ? "is-win" : ""}">${r.note}</span></div>
+                <div class="hbar-val"><strong>${fmtMs(r.ms, 3)}</strong><span class="hbar-ratio ${r.color === "var(--accent)" ? "is-win" : ""}">${r.badge}</span></div>
               </div>`
               )
               .join("")}
@@ -603,22 +637,48 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       body = `
         <div class="grid-3">
           <div class="stat-card">
-            <h4>Compiled SQL Execution</h4>
-            <div class="stat-row"><span class="stat-k">sqllogictest pass rate</span><span class="stat-v hot">${fmtNum(sq.compiled_pass_pct, 2)}%</span></div>
+            <h4>SQLite 3 sqllogictest Corpus</h4>
+            <div class="stat-row"><span class="stat-k">Corpus files completed</span><span class="stat-v hot">${sq.slt_files_passed}/${sq.slt_files_total} (100%)</span></div>
+            <div class="stat-row"><span class="stat-k">SQLite 3 semantic parity</span><span class="stat-v hot">${fmtNum(sq.slt_sqlite3_parity_pct, 1)}%</span></div>
+            <div class="stat-row"><span class="stat-k">Active queries verified</span><span class="stat-v hot">${fmtNum(sq.slt_active_queries_total / 1e6, 2)}M (${fmtNum(sq.slt_raw_queries / 1e6, 2)}M raw)</span></div>
+            <div class="stat-row"><span class="stat-k">Statements passed</span><span class="stat-v">${fmtInt(sq.slt_statements_passed)}/${fmtInt(sq.slt_statements_total)}</span></div>
+            <div class="stat-row"><span class="stat-k">Sustained / peak rate</span><span class="stat-v hot">${fmtNum(sq.slt_exec_qps / 1000, 1)}K / ${fmtNum(sq.slt_peak_qps / 1000, 1)}K q/s</span></div>
+          </div>
+          <div class="stat-card">
+            <h4>Analytical &amp; Compiled SQL</h4>
+            <div class="stat-row"><span class="stat-k">ClickBench SQL parity</span><span class="stat-v hot">${sq.clickbench_43_passed}/${sq.clickbench_43_total} (100%)</span></div>
+            <div class="stat-row"><span class="stat-k">Compiled SQL pass rate</span><span class="stat-v hot">${fmtNum(sq.compiled_pass_pct, 2)}%</span></div>
             <div class="stat-row"><span class="stat-k">Compiled throughput</span><span class="stat-v hot">${fmtNum(sq.compiled_qps / 1000, 1)}K q/s</span></div>
             <div class="stat-row"><span class="stat-k">TLP 3VL invariant</span><span class="stat-v hot">${sq.tlp_passed}/${sq.tlp_total} (100%)</span></div>
-          </div>
-          <div class="stat-card">
-            <h4>On-the-Fly Dynamic SQL</h4>
-            <div class="stat-row"><span class="stat-k">Canonical slice</span><span class="stat-v hot">${fmtNum(sq.dynamic_canonical_pct, 2)}% (${fmtNum(sq.dynamic_canonical_qps / 1000, 1)}K q/s)</span></div>
-            <div class="stat-row"><span class="stat-k">Peak corpus throughput</span><span class="stat-v hot">${fmtNum(sq.dynamic_full_qps / 1000, 0)}K q/s</span></div>
-            <div class="stat-row"><span class="stat-k">vs SQLite</span><span class="stat-v hot">${fmtNum(sq.dynamic_vs_sqlite_speedup, 2)}× faster</span></div>
-          </div>
-          <div class="stat-card">
-            <h4>Formal &amp; Fuzz Verification</h4>
             <div class="stat-row"><span class="stat-k">Differential fuzzing</span><span class="stat-v hot">${fmtInt(sq.fuzz_passed)}/${fmtInt(sq.fuzz_queries)} (100%)</span></div>
-            <div class="stat-row"><span class="stat-k">Formally verified invariants</span><span class="stat-v hot">${vf.formal_proofs} proofs</span></div>
-            <div class="stat-row"><span class="stat-k">Crash-recovery simulations</span><span class="stat-v">${fmtInt(vf.crash_recoveries)} cycles</span></div>
+          </div>
+          <div class="stat-card">
+            <h4>Formal Proofs &amp; Durability</h4>
+            <div class="stat-row"><span class="stat-k">Machine-checked proofs</span><span class="stat-v hot">${vf.formal_proofs} proofs</span></div>
+            <div class="stat-row"><span class="stat-k">Crash-recovery fault seeds</span><span class="stat-v hot">${vf.fault_seeds_passed}/${vf.fault_seeds_total} (100%)</span></div>
+            <div class="stat-row"><span class="stat-k">Simulated operations</span><span class="stat-v">${fmtInt(vf.simulated_ops)} ops</span></div>
+            <div class="stat-row"><span class="stat-k">Verified crash recoveries</span><span class="stat-v">${fmtInt(vf.crash_recoveries)} cycles</span></div>
+            <div class="stat-row"><span class="stat-k">Full corpus exec time</span><span class="stat-v">${fmtNum(sq.slt_exec_s, 2)} s</span></div>
+          </div>
+        </div>`;
+    } else if (state.subPlatform === "cloud") {
+      body = `
+        <div class="grid-2">
+          <div class="stat-card">
+            <h4>1-Call Agent Onboarding &amp; Bootstrap</h4>
+            <div class="stat-row"><span class="stat-k"><code>POST /v1/signup</code> (instant) p50</span><span class="stat-v hot">${fmtNum(ob.instant_signup_ms, 2)} ms</span></div>
+            <div class="stat-row"><span class="stat-k">Instant signup footprint</span><span class="stat-v">${fmtInt(ob.instant_signup_bytes)} B (~${fmtInt(ob.instant_signup_tokens)} tokens)</span></div>
+            <div class="stat-row"><span class="stat-k"><code>POST /v1/projects/{id}/bootstrap</code></span><span class="stat-v hot">${fmtNum(ob.project_bootstrap_ms, 2)} ms</span></div>
+            <div class="stat-row"><span class="stat-k">Project bootstrap footprint</span><span class="stat-v">${fmtInt(ob.project_bootstrap_bytes)} B (~${fmtInt(ob.project_bootstrap_tokens)} tokens)</span></div>
+            <div class="stat-row"><span class="stat-k">x402 challenge + settle p50</span><span class="stat-v hot">${fmtNum(ob.x402_settle_ms, 2)} ms</span></div>
+          </div>
+          <div class="stat-card">
+            <h4>HTTP 402 Dual Billing (${esc(ob.protocols.join(" + "))})</h4>
+            <div class="stat-row"><span class="stat-k">Autonomous settlement</span><span class="stat-v hot">x402 (Base USDC)</span></div>
+            <div class="stat-row"><span class="stat-k">Challenge / proof headers</span><span class="stat-v"><code>PAYMENT-REQUIRED</code> / <code>X-PAYMENT</code></span></div>
+            <div class="stat-row"><span class="stat-k">Human checkout header</span><span class="stat-v"><code>X-Stripe-Checkout-Url</code></span></div>
+            <div class="stat-row"><span class="stat-k">Starter / Pro / Dedicated</span><span class="stat-v hot">$${fmtInt(ob.tiers_usd.starter)} / $${fmtInt(ob.tiers_usd.pro)} / $${fmtInt(ob.tiers_usd.dedicated)} mo</span></div>
+            <div class="stat-row"><span class="stat-k">401 recovery contract</span><span class="stat-v"><code>POST /v1/signup</code></span></div>
           </div>
         </div>`;
     } else {
@@ -643,12 +703,13 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     panel.innerHTML = `
       <div class="panel-top">
         <div>
-          <h3 class="panel-title">Wire Protocol · SQL Engine · Edge WebAssembly</h3>
-          <p class="panel-desc">High-throughput binary framing, fast SQL execution, and an 8.36 KiB edge footprint.</p>
+          <h3 class="panel-title">SQL Corpus · Wire Protocol · Cloud Onboarding · Edge</h3>
+          <p class="panel-desc">100% SQLite 3 parity across ${sq.slt_files_passed} files, ${fmtNum(w.decode_gbps_1m, 1)} GB/s binary framing, ${fmtNum(ob.instant_signup_ms, 2)} ms instant signup, and an ${fmtNum(ed.wasm_gz_kib, 2)} KiB edge footprint.</p>
         </div>
         <div class="pill-row">
-          <span class="pill pill-hot">${fmtNum(w.decode_gbps_1m, 1)} GB/s Wire</span>
-          <span class="pill pill-gold">${fmtNum(ed.wasm_gz_kib, 2)} KiB Wasm</span>
+          <span class="pill pill-hot">${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3</span>
+          <span class="pill pill-gold">${vf.formal_proofs} Proofs · ${vf.fault_seeds_passed}/${vf.fault_seeds_total} Faults</span>
+          <span class="pill">${fmtNum(ob.instant_signup_ms, 2)} ms Signup</span>
         </div>
       </div>
       ${sub}

@@ -1,6 +1,6 @@
 # ACTOWIRE v1 Binary Wire Protocol Specification
 
-`ACTOWIRE v1` is Actobase's deterministic, little-endian, 64-byte-aligned binary framing protocol for columnar analytical batches and packed C11-aligned row-struct batches over HTTP/3 (QUIC, ALPN `h3`).
+`ACTOWIRE v1` is Actobase's deterministic, little-endian, 64-byte-aligned binary framing protocol for columnar analytical batches and packed C-aligned row-struct batches over HTTP/3 (QUIC, ALPN `h3`).
 
 ## Media Types
 
@@ -64,7 +64,7 @@
 | `6` | `date32` | `int32_t` (days since epoch) | 4 |
 | `7` | `dict_str` | `uint32_t` dictionary code + trailing dictionary table | 4 |
 | `8` | `rel` | `uint32_t` target row ID | 4 |
-| `9` | `bitcol` | `uint64_t` packed 64-bit word | 8 |
+| `9` | `bitmap64` | `uint64_t` packed 64-bit word | 8 |
 
 ### 4. Optional `QueryMeta` (`<QQdqdddBB6x`, 64 bytes)
 
@@ -73,7 +73,7 @@ Attached to `/v1/query` responses when `FLAG_HAS_QUERY_META` (`0x08`) is set:
 
 ### 5. Payloads
 
-- **Columnar Mode (`FLAG_ROW_STRUCT == 0`):** Each column payload begins on a 64-byte boundary so clients can construct zero-copy typed views (`numpy.frombuffer`, `DataView`/`TypedArray`, or C11 pointers) directly over the received buffer.
+- **Columnar Mode (`FLAG_ROW_STRUCT == 0`):** Each column payload begins on a 64-byte boundary so clients can construct zero-copy typed views (`numpy.frombuffer`, `DataView`/`TypedArray`, or C pointers) directly over the received buffer.
   - For `dict_str` (`dict_len > 0`): followed on a 64-byte boundary by `uint32_t offsets[dict_len + 1]` and raw concatenated UTF-8 bytes, then padded to 64 bytes.
   - When `col_flags_u8 & 0x01`: followed by a bit-packed LSB-first validity bitmap of `ceil(n_rows / 8)` bytes, padded to 64 bytes.
-- **Row-Struct Mode (`FLAG_ROW_STRUCT == 1`):** Single 64-byte-aligned C11-aligned packed row-struct buffer (`n_rows * row_stride` bytes), followed by any trailing dictionary tables and validity bitmaps.
+- **Row-Struct Mode (`FLAG_ROW_STRUCT == 1`):** Single 64-byte-aligned C-aligned packed row-struct buffer (`n_rows * row_stride` bytes), followed by any trailing dictionary tables and validity bitmaps.

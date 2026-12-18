@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Actobase — The Compiled Cloud Database</title>
-  <meta name="description" content="Schema-compiled cloud database over HTTP/3 and a 74 GB/s binary wire protocol, with tiny open typed SDKs and an 8.36 KiB WebAssembly edge runtime.">
+  <meta name="description" content="Schema-compiled cloud database with 100% SQLite 3 parity (622 files, 5.73M queries), 43/43 ClickBench SQL, 50 formal proofs, HTTP/3 + 74 GB/s binary wire protocol, and 1-call instant agent onboarding.">
   <meta name="theme-color" content="#08080a">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -41,7 +41,7 @@
           <div>
             <div class="hero-kicker">
               <span class="pulse-dot" aria-hidden="true"></span>
-              <span>HTTP/3 · ACTOWIRE v1 · Compiled Cloud Execution</span>
+              <span>HTTP/3 · ACTOWIRE v1 · 100% SQLite 3 Parity · Instant Agent Cloud</span>
             </div>
 
             <h1 class="hero-title">
@@ -51,8 +51,8 @@
 
             <p class="hero-lead">
               Define your schema once, query with standard SQL or typed clients, and execute at hardware speed
-              over encrypted HTTP/3 and a 74&nbsp;GB/s binary wire format. Ship lightweight open SDKs and test
-              locally with zero friction.
+              over encrypted HTTP/3 and a 74&nbsp;GB/s binary wire format. Provision in one API call, verify
+              locally with zero friction, and settle metered workloads over HTTP&nbsp;402 via x402 or Stripe.
             </p>
 
             <div class="hero-cta">
@@ -69,6 +69,7 @@
             </div>
             <div class="console-body">
               <pre class="console-cmd"><code><span class="cmd-p">$</span> pip install git+https://github.com/actobase/actobase.git
+<span class="cmd-p">$</span> acto signup --instant --json
 <span class="cmd-p">$</span> acto init ledger &amp;&amp; acto codegen --schema ledger/acto.schema.json --out ledger/sdk
 <span class="cmd-p">$</span> acto local-run --schema ledger/acto.schema.json --data ledger/sample_data.json \
     --sql <span class="cmd-s">"SELECT tier, SUM(amount) FROM Ledger GROUP BY tier ORDER BY 2 DESC"</span></code></pre>
@@ -88,10 +89,10 @@
         <div class="section-head">
           <div>
             <div class="eyebrow">Performance</div>
-            <h2 class="section-title">32 / 32 OLAP sweep. Sub-millisecond cloud.</h2>
+            <h2 class="section-title">32 / 32 OLAP sweep. 100% SQLite 3 parity.</h2>
           </div>
           <p class="section-sub">
-            Analytical, transactional, wire, and edge workloads compared side-by-side against leading databases.
+            Analytical, transactional, SQL corpus, wire, edge, and cloud onboarding benchmarks verified side-by-side.
           </p>
         </div>
 
@@ -103,13 +104,13 @@
             10M GroupBy &amp; Joins <span class="tab-pill">15/15</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="clickbench" type="button">
-            ClickBench <span class="tab-pill">7/7</span>
+            ClickBench <span class="tab-pill">7/7 · 43/43</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="oltp" type="button">
-            Transactional OLTP
+            Transactional OLTP <span class="tab-pill">120/120</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="platform" type="button">
-            Wire · SQL · Edge
+            SQL · Wire · Cloud · Edge <span class="tab-pill">622/622</span>
           </button>
         </div>
 
@@ -133,11 +134,12 @@
         <div class="grid-3">
           <article class="bento-card">
             <div>
-              <div class="bento-num">01 // EXECUTION</div>
-              <h3>Compiled Cloud Engine</h3>
+              <div class="bento-num">01 // EXECUTION &amp; PARITY</div>
+              <h3>Compiled SQL &amp; Verification</h3>
               <p>
-                Every schema and SQL query runs as specialized native execution in the cloud—delivering
-                multi-core analytical scans, joins, and durable transactional commits at hardware speed.
+                Every schema and SQL query runs as specialized native execution—delivering 32/32 OLAP wins,
+                100% SQLite 3 semantic parity across 622 corpus files, 43/43 ClickBench SQL parity, and
+                crash-safe NVMe durability.
               </p>
             </div>
             <div id="bento-engine" class="bento-chips"></div>
@@ -157,11 +159,12 @@
 
           <article class="bento-card">
             <div>
-              <div class="bento-num">03 // SDK &amp; EDGE</div>
-              <h3>Tiny Open Clients + Local Shim</h3>
+              <div class="bento-num">03 // CLOUD &amp; AGENTS</div>
+              <h3>1-Call Cloud + HTTP 402</h3>
               <p>
-                Generate compact typed clients in Python, TypeScript, and C alongside an identical in-memory
-                local runtime, single-call AI agent manifest, and an 8.36&nbsp;KiB WebAssembly edge target.
+                Provision a tenant, project, API key, and HTTP/3 endpoint in a single sub-millisecond call.
+                Settle metered workloads over HTTP&nbsp;402 via x402 or Stripe, paired with tiny open SDKs
+                and an 8.36&nbsp;KiB WebAssembly edge runtime.
               </p>
             </div>
             <div id="bento-dx" class="bento-chips"></div>
@@ -176,10 +179,11 @@
         <div class="section-head">
           <div>
             <div class="eyebrow">Quickstart</div>
-            <h2 class="section-title">From schema to typed SDK in seconds.</h2>
+            <h2 class="section-title">From 1-call signup to typed SQL in seconds.</h2>
           </div>
           <p class="section-sub">
-            Develop locally with zero dependencies, then point the exact same client at Actobase Cloud over HTTP/3.
+            Provision an instant cloud tenant in 0.64&nbsp;ms, settle metered queries via HTTP&nbsp;402 (x402 or Stripe),
+            or develop locally with zero dependencies.
           </p>
         </div>
 
@@ -187,6 +191,7 @@
           <div class="qs-head">
             <div id="qs-tabs" class="seg" role="tablist" aria-label="Quickstart language">
               <button class="seg-btn is-active" type="button" data-qs="cli">CLI</button>
+              <button class="seg-btn" type="button" data-qs="cloud">Cloud &amp; HTTP 402</button>
               <button class="seg-btn" type="button" data-qs="python">Python</button>
               <button class="seg-btn" type="button" data-qs="typescript">TypeScript</button>
               <button class="seg-btn" type="button" data-qs="c">C</button>

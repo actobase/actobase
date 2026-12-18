@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "name": "actobase-agent-api",
-  "version": "0.1.0",
-  "description": "Actobase CLI & Agent AX/DX manifest exposing MCP-compatible tools and OpenAPI 3.1 HTTP/3 endpoints for 1-call schema creation, IP-safe typed bindings codegen, ACTOWIRE v1 binary ingest, local dev execution, and HTTP/3 cloud roundtrip verification.",
+  "version": "1.0.0",
+  "description": "Actobase CLI and Agent manifest exposing MCP-compatible tools and OpenAPI 3.1 HTTP/3 endpoints for 1-call instant signup, atomic project bootstrap, dual HTTP 402 (x402 + Stripe) settlement, typed SDK codegen, ACTOWIRE v1 binary ingest, local dev execution, and SQLite 3 / ClickBench parity SQL.",
   "cli_entrypoint": "acto",
   "wire_protocol": {
     "name": "ACTOWIRE",
@@ -20,8 +20,7 @@
       "bool",
       "date32",
       "dict_str",
-      "rel",
-      "bitcol"
+      "rel"
     ]
   },
   "transport": {
@@ -29,27 +28,72 @@
       "protocol": "HTTP/3",
       "alpn": "h3",
       "encryption": "TLS 1.3 (QUIC)",
-      "payload_format": "ACTOWIRE v1"
+      "payload_format": "ACTOWIRE v1",
+      "base_url": "https://api.actobase.com"
     },
     "local_dev": {
       "runtime": "LocalDevShim",
-      "ip_safe": true,
-      "description": "In-memory clean-room Python/NumPy local dev runtime with identical API and query semantics to the HTTP/3 cloud endpoint."
+      "description": "In-memory Python/NumPy local dev runtime with identical API and query semantics to Actobase Cloud."
     }
   },
-  "ip_boundary": {
-    "public_surface": [
+  "auth_and_billing": {
+    "auth_scheme": "Bearer acto_live_*",
+    "unauthorized_401_recovery": {
+      "header": "WWW-Authenticate: Bearer realm=\"actobase\"",
+      "cli": "acto signup --instant --json",
+      "endpoint": "POST /v1/signup"
+    },
+    "payment_required_402": {
+      "protocols": [
+        "x402",
+        "stripe"
+      ],
+      "scope": "Metered endpoints (POST /v1/metered/query) and billed plan upgrade flows.",
+      "x402": {
+        "version": 1,
+        "network": "base",
+        "asset": "USDC",
+        "scheme": "exact",
+        "challenge_header": "PAYMENT-REQUIRED",
+        "proof_header": "X-PAYMENT",
+        "receipt_header": "X-PAYMENT-RESPONSE",
+        "settle_roundtrips": 1
+      },
+      "stripe": {
+        "checkout_header": "X-Stripe-Checkout-Url",
+        "checkout_endpoint": "POST /v1/billing/checkout",
+        "portal_endpoint": "POST /v1/billing/portal",
+        "tiers_usd_monthly": {
+          "starter": 29,
+          "pro": 149,
+          "dedicated": 699
+        }
+      }
+    }
+  },
+  "api_surface": {
+    "sdk_modules": [
       "actobase.cli (acto)",
       "actobase.local_shim.LocalDevShim",
-      "actobase.bindings_gen (Python, TypeScript, C11)",
+      "actobase.bindings_gen (Python, TypeScript, C)",
       "actobase.wire (ACTOWIRE v1 codec)",
-      "actobase.client.ActoCloudClient"
+      "actobase.client.ActoCloudClient",
+      "actobase.client.ActoControlClient"
     ],
-    "cloud_service_surface": [
+    "cloud_endpoints": [
+      "GET /ping",
+      "POST /v1/signup",
+      "GET /v1/projects",
+      "POST /v1/projects",
+      "POST /v1/projects/{id}/bootstrap",
+      "DELETE /v1/projects/{id}",
+      "POST /v1/keys/rotate",
+      "POST /v1/billing/checkout",
+      "POST /v1/billing/portal",
       "POST /v1/schema",
       "POST /v1/ingest/{table}",
       "POST /v1/query",
-      "GET /ping"
+      "POST /v1/metered/query"
     ]
   },
   "error_contract": {
@@ -77,12 +121,517 @@
   },
   "mcp_tools": [
     {
+      "name": "actobase_signup",
+      "description": "Provision an unpaid Free Sandbox tenant, default project, bearer API key, HTTP/3 endpoint, and Stripe checkout URL in one roundtrip (0.64 ms p50, 586 wire bytes).",
+      "cli_command": "acto signup --instant --json",
+      "http_endpoint": "POST /v1/signup",
+      "http_402_protocols": [
+        "x402",
+        "stripe"
+      ],
+      "idempotent": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instant": {
+            "type": "boolean",
+            "default": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "org_name": {
+            "type": "string"
+          },
+          "project_name": {
+            "type": "string",
+            "default": "default"
+          },
+          "region": {
+            "type": "string",
+            "default": "eu-central"
+          },
+          "plan_tier": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "pro",
+              "dedicated"
+            ],
+            "default": "starter"
+          },
+          "save": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "tenant_id",
+          "project_id",
+          "api_key",
+          "key_prefix",
+          "endpoint",
+          "plan",
+          "billing_state",
+          "requested_plan_tier",
+          "instant",
+          "stripe_checkout_url"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "api_key": {
+            "type": "string"
+          },
+          "key_prefix": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string",
+            "const": "free"
+          },
+          "billing_state": {
+            "type": "string",
+            "enum": [
+              "unpaid",
+              "subscribed",
+              "past_due",
+              "suspended",
+              "canceled"
+            ]
+          },
+          "requested_plan_tier": {
+            "type": "string",
+            "enum": [
+              "free",
+              "starter",
+              "pro",
+              "dedicated"
+            ]
+          },
+          "quota": {
+            "type": "object"
+          },
+          "instant": {
+            "type": "boolean"
+          },
+          "stripe_checkout_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_projects_list",
+      "description": "List all Actobase Cloud projects owned by the authenticated tenant.",
+      "cli_command": "acto project list --json",
+      "http_endpoint": "GET /v1/projects",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "projects",
+          "count"
+        ],
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_project_create",
+      "description": "Create a new database project under the authenticated tenant.",
+      "cli_command": "acto project create --name <name> --json",
+      "http_endpoint": "POST /v1/projects",
+      "idempotent": false,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string",
+            "default": "eu-central"
+          },
+          "schema": {
+            "type": "object"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "tenant_id",
+          "name",
+          "region"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_project_bootstrap",
+      "description": "Atomically create or update a project, register its typed JSON schema, and optionally run an initial SQL query in one HTTP roundtrip (1.24 ms p50).",
+      "cli_command": "acto project bootstrap --project-id <id> --schema <schema.json> --json",
+      "http_endpoint": "POST /v1/projects/{id}/bootstrap",
+      "http_402_protocols": [
+        "x402",
+        "stripe"
+      ],
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "Project identifier."
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string",
+            "default": "eu-central"
+          },
+          "schema": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "initial_query": {
+            "type": "string"
+          },
+          "seed_rows": {
+            "type": "object"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "created",
+          "schema_version",
+          "endpoint"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "schema_version": {
+            "type": "integer"
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "query_result": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_project_delete",
+      "description": "Delete a project owned by the authenticated tenant.",
+      "cli_command": "acto project delete --project-id <id> --json",
+      "http_endpoint": "DELETE /v1/projects/{id}",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "deleted",
+          "project_id"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "project_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_keys_rotate",
+      "description": "Mint a fresh tenant bearer API key and immediately revoke prior keys.",
+      "cli_command": "acto key rotate --json",
+      "http_endpoint": "POST /v1/keys/rotate",
+      "idempotent": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "save": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "tenant_id",
+          "key_id",
+          "key_prefix",
+          "api_key"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "key_prefix": {
+            "type": "string"
+          },
+          "api_key": {
+            "type": "string"
+          },
+          "endpoint_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_billing_upgrade",
+      "description": "Create a Stripe Checkout upgrade session for Starter ($29/mo), Pro ($149/mo), or Dedicated ($699/mo), or settle an HTTP 402 metered challenge in 1 roundtrip via a signed x402 Base USDC X-PAYMENT proof.",
+      "cli_command": "acto billing upgrade --plan <tier> --json",
+      "http_endpoint": "POST /v1/billing/checkout",
+      "http_402_protocols": [
+        "x402",
+        "stripe"
+      ],
+      "idempotent": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "pro",
+              "dedicated"
+            ],
+            "default": "starter"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "org_name": {
+            "type": "string"
+          },
+          "x402_payment": {
+            "type": "string",
+            "description": "Optional base64-encoded x402 v1 X-PAYMENT proof for 1-roundtrip settlement."
+          },
+          "query": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "plan_tier": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "billed_via": {
+            "type": "string"
+          },
+          "tx_hash": {
+            "type": "string"
+          },
+          "payment_receipt": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_billing_portal",
+      "description": "Create a Stripe Billing Portal session to manage subscriptions, invoices, and payment methods.",
+      "cli_command": "acto billing portal --json",
+      "http_endpoint": "POST /v1/billing/portal",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string"
+          },
+          "return_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "id",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_metered_query",
+      "description": "Execute a metered SQL query with server-enforced tariff and dual HTTP 402 (x402 Base USDC + Stripe) settlement.",
+      "cli_command": "acto billing query --sql <query> --json",
+      "http_endpoint": "POST /v1/metered/query",
+      "http_402_protocols": [
+        "x402",
+        "stripe"
+      ],
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "sql"
+        ],
+        "properties": {
+          "sql": {
+            "type": "string"
+          },
+          "schema": {
+            "type": [
+              "object",
+              "string"
+            ]
+          },
+          "x402_payment": {
+            "type": "string",
+            "description": "Optional signed x402 v1 X-PAYMENT proof resolving an HTTP 402 challenge."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "billed_via",
+          "query_result"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "billed_via": {
+            "type": "string",
+            "enum": [
+              "subscription",
+              "credits",
+              "x402"
+            ]
+          },
+          "tx_hash": {
+            "type": "string"
+          },
+          "payment_receipt": {
+            "type": "object"
+          },
+          "query_result": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
       "name": "actobase_init",
       "description": "Scaffold a ready-to-run Actobase project directory containing acto.schema.json, starter_query.sql, acto.bindings.json, sample_data.json, and sample_data.csv.",
       "cli_command": "acto init <dir> --json",
       "http_endpoint": null,
       "idempotent": false,
-      "ip_safe": true,
       "inputSchema": {
         "type": "object",
         "required": [
@@ -139,10 +688,9 @@
     {
       "name": "actobase_create_schema",
       "description": "Register and validate a typed Actobase schema JSON against the HTTP/3 cloud endpoint or LocalDevShim.",
-      "cli_command": "acto init <dir> --json",
+      "cli_command": "acto project bootstrap --project-id <id> --schema <schema.json> --json",
       "http_endpoint": "POST /v1/schema",
       "idempotent": true,
-      "ip_safe": true,
       "inputSchema": {
         "type": "object",
         "required": [
@@ -175,7 +723,7 @@
                   "type": "string",
                   "enum": [
                     "columnar",
-                    "slab"
+                    "row"
                   ],
                   "default": "columnar"
                 },
@@ -202,8 +750,7 @@
                           "bool",
                           "date32",
                           "dict_str",
-                          "rel",
-                          "bitcol"
+                          "rel"
                         ]
                       },
                       "nullable": {
@@ -249,11 +796,10 @@
     },
     {
       "name": "actobase_codegen",
-      "description": "Generate IP-safe, zero-dependency public Python, TypeScript, and C11 typed client bindings for ACTOWIRE v1 from an acto.schema.json file.",
+      "description": "Generate zero-dependency Python, TypeScript, and C typed client bindings for ACTOWIRE v1 from an acto.schema.json file.",
       "cli_command": "acto codegen --schema <schema.json> --out <dir> --json",
       "http_endpoint": null,
       "idempotent": true,
-      "ip_safe": true,
       "inputSchema": {
         "type": "object",
         "required": [
@@ -276,13 +822,13 @@
               "enum": [
                 "python",
                 "typescript",
-                "c11"
+                "c"
               ]
             },
             "default": [
               "python",
               "typescript",
-              "c11"
+              "c"
             ]
           }
         }
@@ -293,7 +839,6 @@
           "status",
           "schema",
           "out_dir",
-          "ip_safe",
           "files"
         ],
         "properties": {
@@ -306,10 +851,6 @@
           },
           "out_dir": {
             "type": "string"
-          },
-          "ip_safe": {
-            "type": "boolean",
-            "const": true
           },
           "wire_protocol": {
             "type": "string",
@@ -330,7 +871,6 @@
       "cli_command": "acto cloud-query --schema <schema.json> --data <data.json> --sql <query> --json",
       "http_endpoint": "POST /v1/ingest/{table}",
       "idempotent": true,
-      "ip_safe": true,
       "inputSchema": {
         "type": "object",
         "required": [
@@ -373,11 +913,10 @@
     },
     {
       "name": "actobase_local_run",
-      "description": "Execute a SQL query locally against CSV or JSON data using the IP-safe LocalDevShim with zero cloud engine exposure.",
+      "description": "Execute a SQL query locally against CSV or JSON data using LocalDevShim with identical semantics to Actobase Cloud.",
       "cli_command": "acto local-run --schema <schema.json> --data <csv|json> --sql <query> --json",
       "http_endpoint": null,
       "idempotent": true,
-      "ip_safe": true,
       "inputSchema": {
         "type": "object",
         "required": [
@@ -409,7 +948,6 @@
         "required": [
           "status",
           "mode",
-          "ip_safe",
           "schema",
           "table",
           "ingested_rows",
@@ -423,10 +961,6 @@
           "mode": {
             "type": "string",
             "const": "local_shim"
-          },
-          "ip_safe": {
-            "type": "boolean",
-            "const": true
           },
           "schema": {
             "type": "string"
@@ -495,11 +1029,10 @@
     },
     {
       "name": "actobase_cloud_query",
-      "description": "Register schema, ingest ACTOWIRE v1 binary batch, and execute SQL against a remote Actobase Cloud HTTP/3 endpoint (with optional LocalDevShim parity verification).",
+      "description": "Register schema, ingest ACTOWIRE v1 binary batch, and execute SQL against an authenticated Actobase Cloud HTTP/3 endpoint (with optional LocalDevShim parity verification).",
       "cli_command": "acto cloud-query --endpoint <url> --schema <schema.json> --data <json> --sql <query> --json",
       "http_endpoint": "POST /v1/query",
       "idempotent": true,
-      "ip_safe": true,
       "inputSchema": {
         "type": "object",
         "required": [
@@ -515,7 +1048,7 @@
           },
           "api_key": {
             "type": "string",
-            "description": "Optional bearer API key."
+            "description": "Bearer API key (acto_live_*)."
           },
           "transport": {
             "type": "string",
@@ -617,10 +1150,16 @@
   "openapi": {
     "openapi": "3.1.0",
     "info": {
-      "title": "Actobase HTTP/3 Cloud OLAP API",
-      "version": "0.1.0",
-      "summary": "Typed columnar OLAP over HTTP/3 (ALPN h3) and ACTOWIRE v1 binary framing."
+      "title": "Actobase Cloud & HTTP/3 SQL API",
+      "version": "1.0.0",
+      "summary": "Schema-compiled cloud database over HTTP/3 (ALPN h3) and ACTOWIRE v1 binary framing with 1-call instant onboarding, atomic project bootstrap, and dual HTTP 402 (x402 + Stripe) billing."
     },
+    "servers": [
+      {
+        "url": "https://api.actobase.com",
+        "description": "Actobase Cloud HTTP/3"
+      }
+    ],
     "paths": {
       "/ping": {
         "get": {
@@ -656,10 +1195,372 @@
           }
         }
       },
+      "/v1/signup": {
+        "post": {
+          "operationId": "signup",
+          "summary": "1-call instant or email signup provisioning an unpaid Free Sandbox tenant, default project, bearer API key, HTTP/3 endpoint, and Stripe checkout URL",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupRequest"
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Tenant, project, and API key provisioned in one roundtrip",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SignupResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/projects": {
+        "get": {
+          "operationId": "listProjects",
+          "summary": "List projects owned by the authenticated tenant",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Tenant projects",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "projects",
+                      "count"
+                    ],
+                    "properties": {
+                      "projects": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Project"
+                        }
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            }
+          }
+        },
+        "post": {
+          "operationId": "createProject",
+          "summary": "Create a new database project for the authenticated tenant",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "region": {
+                      "type": "string",
+                      "default": "us-east-1"
+                    },
+                    "schema": {
+                      "$ref": "#/components/schemas/Schema"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Project created",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Project"
+                  }
+                }
+              }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            }
+          }
+        }
+      },
+      "/v1/projects/{id}": {
+        "delete": {
+          "operationId": "deleteProject",
+          "summary": "Delete a project owned by the authenticated tenant",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Project deleted",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "deleted",
+                      "project_id"
+                    ],
+                    "properties": {
+                      "deleted": {
+                        "type": "boolean"
+                      },
+                      "project_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            }
+          }
+        }
+      },
+      "/v1/projects/{id}/bootstrap": {
+        "post": {
+          "operationId": "bootstrapProject",
+          "summary": "1-call atomic project create/upsert, typed schema registration, and optional initial SQL query",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBootstrapRequest"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Project bootstrapped",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "project_id",
+                      "created",
+                      "schema_version",
+                      "endpoint"
+                    ],
+                    "properties": {
+                      "project_id": {
+                        "type": "string"
+                      },
+                      "created": {
+                        "type": "boolean"
+                      },
+                      "schema_version": {
+                        "type": "integer"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      },
+                      "query_result": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            }
+          }
+        }
+      },
+      "/v1/keys/rotate": {
+        "post": {
+          "operationId": "rotateApiKey",
+          "summary": "Rotate the active tenant bearer API key and revoke prior credentials",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "New bearer API key minted",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/KeyRotateResponse"
+                  }
+                }
+              }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            }
+          }
+        }
+      },
+      "/v1/billing/checkout": {
+        "post": {
+          "operationId": "createBillingCheckout",
+          "summary": "Create a Stripe Checkout session for Starter ($29/mo), Pro ($149/mo), or Dedicated ($699/mo)",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCheckoutRequest"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Stripe Checkout session created",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "url",
+                      "plan_tier"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "plan_tier": {
+                        "type": "string",
+                        "enum": [
+                          "starter",
+                          "pro",
+                          "dedicated"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/billing/portal": {
+        "post": {
+          "operationId": "createBillingPortal",
+          "summary": "Create a Stripe Billing Portal session for subscription management",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "requestBody": {
+            "required": false,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPortalRequest"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Stripe Billing Portal session created",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "url"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            }
+          }
+        }
+      },
       "/v1/schema": {
         "post": {
           "operationId": "createSchema",
           "summary": "Initialize or replace the active typed schema",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
           "requestBody": {
             "required": true,
             "content": {
@@ -699,6 +1600,9 @@
                   }
                 }
               }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
             }
           }
         }
@@ -707,6 +1611,11 @@
         "post": {
           "operationId": "ingestTableWire",
           "summary": "Ingest an ACTOWIRE v1 binary columnar batch into a table",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
           "parameters": [
             {
               "name": "table",
@@ -754,6 +1663,9 @@
                   }
                 }
               }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
             }
           }
         }
@@ -761,7 +1673,12 @@
       "/v1/query": {
         "post": {
           "operationId": "executeQuery",
-          "summary": "Execute SQL query and receive an ACTOWIRE v1 binary response with QueryMeta",
+          "summary": "Execute SQL query on the authenticated tenant data plane and receive an ACTOWIRE v1 binary response with QueryMeta",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
           "requestBody": {
             "required": true,
             "content": {
@@ -801,13 +1718,497 @@
                   }
                 }
               }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            }
+          }
+        }
+      },
+      "/v1/metered/query": {
+        "post": {
+          "operationId": "executeMeteredQuery",
+          "summary": "Execute a metered SQL query with server-enforced tariff and dual HTTP 402 (x402 Base USDC + Stripe) settlement",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "X-PAYMENT",
+              "in": "header",
+              "required": false,
+              "description": "Signed x402 v1 payment proof resolving an HTTP 402 PAYMENT-REQUIRED challenge in one retry roundtrip.",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sql"
+                  ],
+                  "properties": {
+                    "sql": {
+                      "type": "string"
+                    },
+                    "schema": {
+                      "$ref": "#/components/schemas/Schema"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Metered query executed and settled",
+              "headers": {
+                "X-PAYMENT-RESPONSE": {
+                  "description": "Base64-encoded x402 settlement receipt when billed via x402",
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              },
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "ok",
+                      "billed_via",
+                      "query_result"
+                    ],
+                    "properties": {
+                      "ok": {
+                        "type": "boolean"
+                      },
+                      "billed_via": {
+                        "type": "string",
+                        "enum": [
+                          "subscription",
+                          "credits",
+                          "x402"
+                        ]
+                      },
+                      "tx_hash": {
+                        "type": "string"
+                      },
+                      "query_result": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized401"
+            },
+            "402": {
+              "$ref": "#/components/responses/PaymentRequired402"
             }
           }
         }
       }
     },
     "components": {
+      "securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "acto_live_*"
+        }
+      },
+      "responses": {
+        "Unauthorized401": {
+          "description": "Missing or invalid bearer API key with machine-actionable 1-call signup recovery",
+          "headers": {
+            "WWW-Authenticate": {
+              "description": "Bearer realm=\"actobase\"",
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnauthorizedResponse"
+              }
+            }
+          }
+        },
+        "PaymentRequired402": {
+          "description": "Payment required on metered endpoints (POST /v1/metered/query) and billed plan upgrades \u2014 resolve autonomously via x402 (PAYMENT-REQUIRED / X-PAYMENT) or via Stripe Checkout (X-Stripe-Checkout-Url)",
+          "headers": {
+            "PAYMENT-REQUIRED": {
+              "description": "Base64-encoded x402 v1 payment requirement payload (Base USDC exact scheme)",
+              "schema": {
+                "type": "string"
+              }
+            },
+            "X-Stripe-Checkout-Url": {
+              "description": "Direct Stripe Checkout URL for human or enterprise subscription activation",
+              "schema": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequiredResponse"
+              }
+            }
+          }
+        }
+      },
       "schemas": {
+        "SignupRequest": {
+          "type": "object",
+          "properties": {
+            "instant": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set true for zero-email 1-call autonomous agent onboarding."
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "org_name": {
+              "type": "string"
+            },
+            "project_name": {
+              "type": "string",
+              "default": "default"
+            },
+            "region": {
+              "type": "string",
+              "default": "us-east-1"
+            },
+            "plan_tier": {
+              "type": "string",
+              "enum": [
+                "starter",
+                "pro",
+                "dedicated"
+              ],
+              "default": "starter"
+            }
+          }
+        },
+        "SignupResponse": {
+          "type": "object",
+          "required": [
+            "tenant_id",
+            "project_id",
+            "api_key",
+            "key_prefix",
+            "endpoint",
+            "plan",
+            "billing_state",
+            "requested_plan_tier",
+            "instant",
+            "stripe_checkout_url"
+          ],
+          "properties": {
+            "tenant_id": {
+              "type": "string"
+            },
+            "project_id": {
+              "type": "string"
+            },
+            "api_key": {
+              "type": "string"
+            },
+            "key_prefix": {
+              "type": "string"
+            },
+            "endpoint": {
+              "type": "string",
+              "format": "uri"
+            },
+            "plan": {
+              "type": "string",
+              "const": "free",
+              "description": "Bounded Free Sandbox tier assigned immediately on unauthenticated signup; paid tiers activate exclusively after verified Stripe checkout."
+            },
+            "billing_state": {
+              "type": "string",
+              "enum": [
+                "unpaid",
+                "subscribed",
+                "past_due",
+                "suspended",
+                "canceled"
+              ],
+              "description": "Billing state (`unpaid` on instant or email signup until checkout completion)."
+            },
+            "requested_plan_tier": {
+              "type": "string",
+              "enum": [
+                "free",
+                "starter",
+                "pro",
+                "dedicated"
+              ],
+              "description": "Requested paid tier carried into Stripe Checkout metadata."
+            },
+            "quota": {
+              "type": "object",
+              "description": "Optional active Free Sandbox quota summary (also returned by GET /v1/auth/verify)."
+            },
+            "instant": {
+              "type": "boolean"
+            },
+            "stripe_checkout_url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "Project": {
+          "type": "object",
+          "required": [
+            "project_id",
+            "tenant_id",
+            "name",
+            "region"
+          ],
+          "properties": {
+            "project_id": {
+              "type": "string"
+            },
+            "tenant_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            },
+            "schema_version": {
+              "type": "integer"
+            },
+            "endpoint": {
+              "type": "string"
+            }
+          }
+        },
+        "ProjectBootstrapRequest": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string",
+              "default": "us-east-1"
+            },
+            "schema": {
+              "$ref": "#/components/schemas/Schema"
+            },
+            "initial_query": {
+              "type": "string"
+            },
+            "seed_rows": {
+              "type": "object"
+            }
+          }
+        },
+        "KeyRotateResponse": {
+          "type": "object",
+          "required": [
+            "status",
+            "tenant_id",
+            "key_id",
+            "key_prefix",
+            "api_key"
+          ],
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "tenant_id": {
+              "type": "string"
+            },
+            "key_id": {
+              "type": "string"
+            },
+            "key_prefix": {
+              "type": "string"
+            },
+            "api_key": {
+              "type": "string"
+            },
+            "endpoint_url": {
+              "type": "string"
+            }
+          }
+        },
+        "BillingCheckoutRequest": {
+          "type": "object",
+          "required": [
+            "email"
+          ],
+          "properties": {
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "org_name": {
+              "type": "string"
+            },
+            "plan_tier": {
+              "type": "string",
+              "enum": [
+                "starter",
+                "pro",
+                "dedicated"
+              ],
+              "default": "starter"
+            },
+            "success_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "cancel_url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "BillingPortalRequest": {
+          "type": "object",
+          "properties": {
+            "tenant_id": {
+              "type": "string"
+            },
+            "return_url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "UnauthorizedResponse": {
+          "type": "object",
+          "required": [
+            "error",
+            "recovery"
+          ],
+          "properties": {
+            "error": {
+              "type": "string"
+            },
+            "recovery": {
+              "type": "object",
+              "required": [
+                "cli",
+                "endpoint"
+              ],
+              "properties": {
+                "cli": {
+                  "type": "string",
+                  "const": "acto signup --instant --json"
+                },
+                "endpoint": {
+                  "type": "string",
+                  "const": "POST /v1/signup"
+                }
+              }
+            }
+          }
+        },
+        "PaymentRequiredResponse": {
+          "type": "object",
+          "required": [
+            "x402Version",
+            "error",
+            "accepts",
+            "stripe"
+          ],
+          "properties": {
+            "x402Version": {
+              "type": "integer",
+              "const": 1
+            },
+            "error": {
+              "type": "string"
+            },
+            "accepts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "scheme",
+                  "network",
+                  "asset",
+                  "maxAmountRequired",
+                  "payTo",
+                  "resource",
+                  "mimeType",
+                  "maxTimeoutSeconds"
+                ],
+                "properties": {
+                  "scheme": {
+                    "type": "string",
+                    "const": "exact"
+                  },
+                  "network": {
+                    "type": "string",
+                    "const": "base"
+                  },
+                  "asset": {
+                    "type": "string",
+                    "const": "USDC"
+                  },
+                  "maxAmountRequired": {
+                    "type": "string"
+                  },
+                  "payTo": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "type": "string"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "maxTimeoutSeconds": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "stripe": {
+              "type": "object",
+              "required": [
+                "checkout_url",
+                "cli"
+              ],
+              "properties": {
+                "checkout_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "cli": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
         "Column": {
           "type": "object",
           "required": [
@@ -829,8 +2230,7 @@
                 "bool",
                 "date32",
                 "dict_str",
-                "rel",
-                "bitcol"
+                "rel"
               ]
             },
             "nullable": {
@@ -863,7 +2263,7 @@
               "type": "string",
               "enum": [
                 "columnar",
-                "slab"
+                "row"
               ],
               "default": "columnar"
             },
@@ -894,13 +2294,7 @@
           }
         }
       }
-    },
-    "servers": [
-      {
-        "url": "https://api.actobase.com",
-        "description": "Actobase Cloud HTTP/3 (Private Beta)"
-      }
-    ]
+    }
   },
   "homepage": "https://actobase.com",
   "repository": "https://github.com/actobase/actobase"

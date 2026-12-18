@@ -4,10 +4,9 @@
   "targets": [
     "python",
     "typescript",
-    "c11"
+    "c"
   ],
   "wire_protocol": "ACTOWIRE v1",
-  "ip_safe": true,
   "default_query": "starter_query.sql",
   "sample_data": {
     "json": "sample_data.json",

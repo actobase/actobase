@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "actobase"
-version = "0.1.0"
-description = "Public IP-safe SDK, ACTOWIRE v1 binary columnar codec, tiny typed bindings generator (Python/TypeScript/C11), LocalDevShim, and CLI for Actobase Cloud."
+version = "1.0.0"
+description = "Public open SDK, ACTOWIRE v1 binary columnar codec, tiny typed bindings generator (Python/TypeScript/C), LocalDevShim, and CLI for Actobase Cloud."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

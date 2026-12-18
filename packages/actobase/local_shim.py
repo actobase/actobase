@@ -1,11 +1,9 @@
-"""Minimal Public Local Dev Runtime (IP-Safe).
+"""Minimal Public Local Dev Runtime.
 
-Clean-room in-memory Python/NumPy local dev shim implementing the exact same
-client interface (create_schema, ingest_columns, ingest_wire, query) as
-ActoCloudClient so developers can test schemas & SQL queries locally with identical
-semantics and deploy seamlessly to Cloud HTTP/3.
-
-Clean-room public dev implementation using standard Python and NumPy only.
+In-memory Python/NumPy local dev shim implementing the same client interface
+(create_schema, ingest_columns, ingest_wire, query) as ActoCloudClient so
+developers can test schemas & SQL queries locally with identical semantics
+and deploy seamlessly to Actobase Cloud over HTTP/3.
 """
 
 from __future__ import annotations
@@ -120,7 +118,7 @@ def _parse_select_items(sel_clause: str) -> List[Tuple[str, Optional[str], str]]
 
 
 class LocalDevShim:
-    """In-memory clean-room Python/NumPy local dev shim matching ActoCloudClient API."""
+    """In-memory Python/NumPy local dev runtime matching the ActoCloudClient API."""
 
     def __init__(self) -> None:
         self.schema: Optional[Schema] = None
@@ -148,7 +146,7 @@ class LocalDevShim:
                             dtype=c["dtype"],
                             nullable=c.get("nullable", False),
                             target=c.get("target"),
-                            bitcol_nonzero=c.get("bitcol_nonzero", False),
+                            bitmap_hint=c.get("bitmap_hint", False),
                             card_hint=c.get("card_hint", 0),
                         )
                         for c in td["columns"]

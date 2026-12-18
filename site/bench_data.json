@@ -488,7 +488,7 @@
           "win": true
         },
         {
-          "id": "Q7",
+          "id": "Q4",
           "description": "COUNT(DISTINCT UserID)",
           "ms": {
             "actobase": 0.506,
@@ -501,8 +501,8 @@
           "win": true
         },
         {
-          "id": "Q8",
-          "description": "GROUP BY RegionID ORDER BY SUM(AdvEngineID) DESC LIMIT 10",
+          "id": "R1",
+          "description": "RegionID Rollup: GROUP BY RegionID ORDER BY SUM(AdvEngineID) DESC LIMIT 10",
           "ms": {
             "actobase": 1.0674,
             "duckdb": 3.4352,
@@ -514,7 +514,7 @@
           "win": true
         },
         {
-          "id": "Q21",
+          "id": "Q12",
           "description": "SearchPhrase <> '' GROUP BY SearchPhrase ORDER BY COUNT(*) DESC LIMIT 10",
           "ms": {
             "actobase": 0.8335,
@@ -738,6 +738,19 @@
     }
   },
   "sql": {
+    "slt_files_passed": 622,
+    "slt_files_total": 622,
+    "slt_statements_passed": 210786,
+    "slt_statements_total": 210786,
+    "slt_active_queries_passed": 5729092,
+    "slt_active_queries_total": 5729093,
+    "slt_raw_queries": 7195342,
+    "slt_sqlite3_parity_pct": 100.0,
+    "slt_exec_qps": 79256.4,
+    "slt_peak_qps": 580372.8,
+    "slt_exec_s": 72.29,
+    "clickbench_43_passed": 43,
+    "clickbench_43_total": 43,
     "compiled_pass_pct": 99.87,
     "compiled_qps": 96158.1,
     "dynamic_canonical_pct": 99.38,
@@ -765,8 +778,28 @@
     "rollup_vs_sqlite": 667.56
   },
   "verification": {
-    "formal_proofs": 30,
+    "formal_proofs": 50,
+    "fault_seeds_passed": 120,
+    "fault_seeds_total": 120,
     "simulated_ops": 180000,
     "crash_recoveries": 600
+  },
+  "onboarding": {
+    "instant_signup_ms": 0.64,
+    "instant_signup_bytes": 586,
+    "instant_signup_tokens": 147,
+    "project_bootstrap_ms": 1.24,
+    "project_bootstrap_bytes": 672,
+    "project_bootstrap_tokens": 168,
+    "x402_settle_ms": 1.77,
+    "protocols": [
+      "x402",
+      "Stripe"
+    ],
+    "tiers_usd": {
+      "starter": 29,
+      "pro": 149,
+      "dedicated": 699
+    }
   }
 }

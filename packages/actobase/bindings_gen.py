@@ -1,11 +1,9 @@
-"""Tiny Open Typed Bindings Generator (Public IP-Safe).
+"""Tiny Open Typed Bindings Generator.
 
-Generates clean, zero-dependency, IP-safe public client SDKs from any Schema:
+Generates zero-dependency public client SDKs from any Schema:
   - Python typed dataclasses + ActoClient speaking ACTOWIRE v1 over HTTP/3 or LocalDevShim
   - TypeScript typed interfaces + compact ACTOWIRE v1 DataView codec
-  - C11 packed/aligned plain struct header + ACTOWIRE v1 wire helpers
-
-Clean-room public SDK generator using standard typed interfaces and ACTOWIRE v1.
+  - C packed/aligned plain struct header + ACTOWIRE v1 wire helpers
 """
 
 from __future__ import annotations
@@ -26,7 +24,6 @@ _PY_TYPES = {
     "dict_str": "str",
     "str": "str",
     "rel": "int",
-    "bitcol": "int",
 }
 
 _TS_TYPES = {
@@ -40,7 +37,6 @@ _TS_TYPES = {
     "dict_str": "string",
     "str": "string",
     "rel": "number",
-    "bitcol": "bigint",
 }
 
 _TS_BATCH_TYPES = {
@@ -54,10 +50,9 @@ _TS_BATCH_TYPES = {
     "dict_str": "string[]",
     "str": "string[]",
     "rel": "Uint32Array",
-    "bitcol": "BigUint64Array",
 }
 
-_C11_TYPES = {
+_C_TYPES = {
     "i32": "int32_t",
     "i64": "int64_t",
     "u32": "uint32_t",
@@ -68,7 +63,6 @@ _C11_TYPES = {
     "dict_str": "uint32_t",
     "str": "uint32_t",
     "rel": "uint32_t",
-    "bitcol": "uint64_t",
 }
 
 _WIRE_DTYPE_IDS = {
@@ -81,7 +75,6 @@ _WIRE_DTYPE_IDS = {
     "date32": 6,
     "dict_str": 7,
     "rel": 8,
-    "bitcol": 9,
 }
 
 
@@ -194,7 +187,7 @@ def emit_typescript_bindings(schema: Schema) -> str:
         "",
         "export enum ActoDtype {",
         "  i32 = 0, i64 = 1, u32 = 2, u64 = 3, f64 = 4,",
-        "  bool = 5, date32 = 6, dict_str = 7, rel = 8, bitcol = 9,",
+        "  bool = 5, date32 = 6, dict_str = 7, rel = 8,",
         "}",
         "",
     ]
@@ -277,7 +270,7 @@ def emit_typescript_bindings(schema: Schema) -> str:
         "      columns[m.name] = new BigInt64Array(buf, off, nRows);",
         "    } else if (m.dtype === ActoDtype.u32 || m.dtype === ActoDtype.rel || m.dtype === ActoDtype.dict_str) {",
         "      columns[m.name] = new Uint32Array(buf, off, nRows);",
-        "    } else if (m.dtype === ActoDtype.u64 || m.dtype === ActoDtype.bitcol) {",
+        "    } else if (m.dtype === ActoDtype.u64) {",
         "      columns[m.name] = new BigUint64Array(buf, off, nRows);",
         "    } else if (m.dtype === ActoDtype.f64) {",
         "      columns[m.name] = new Float64Array(buf, off, nRows);",
@@ -307,14 +300,14 @@ def emit_typescript_bindings(schema: Schema) -> str:
     return "\n".join(lines) + "\n"
 
 
-def emit_c11_bindings(schema: Schema) -> str:
-    """Emit public C11 packed/aligned plain struct header + ACTOWIRE v1 wire helper."""
+def emit_c_bindings(schema: Schema) -> str:
+    """Emit public C packed/aligned plain struct header + ACTOWIRE v1 wire helper."""
     guard = f"ACTO_PUBLIC_{schema.name.upper()}_H"
     lines = [
         f"#ifndef {guard}",
         f"#define {guard}",
         "",
-        "/* Auto-generated public IP-safe C11 header for ACTOWIRE v1 client payloads. */",
+        "/* Auto-generated public C header for ACTOWIRE v1 client payloads. */",
         "#include <stdbool.h>",
         "#include <stddef.h>",
         "#include <stdint.h>",
@@ -338,8 +331,7 @@ def emit_c11_bindings(schema: Schema) -> str:
         "    ACTO_DTYPE_BOOL = 5,",
         "    ACTO_DTYPE_DATE32 = 6,",
         "    ACTO_DTYPE_DICT_STR = 7,",
-        "    ACTO_DTYPE_REL = 8,",
-        "    ACTO_DTYPE_BITCOL = 9",
+        "    ACTO_DTYPE_REL = 8",
         "} ActoWireDtype;",
         "",
         "typedef struct {",
@@ -378,7 +370,7 @@ def emit_c11_bindings(schema: Schema) -> str:
     for tbl in schema.tables:
         lines.append("typedef struct {")
         for col in tbl.columns:
-            ct = _C11_TYPES.get(col.dtype, "int64_t")
+            ct = _C_TYPES.get(col.dtype, "int64_t")
             lines.append(f"    {ct} {col.name};")
         lines.append(f"}} {tbl.name}_Row;")
         lines.append("")
@@ -394,9 +386,9 @@ def emit_c11_bindings(schema: Schema) -> str:
 
 
 def generate_all_bindings(schema: Schema) -> Dict[str, str]:
-    """Generate Python, TypeScript, and C11 public bindings for a Schema."""
+    """Generate Python, TypeScript, and C public bindings for a Schema."""
     return {
         "python": emit_python_bindings(schema),
         "typescript": emit_typescript_bindings(schema),
-        "c11": emit_c11_bindings(schema),
+        "c": emit_c_bindings(schema),
     }

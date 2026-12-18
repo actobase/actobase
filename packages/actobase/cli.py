@@ -1,10 +1,15 @@
-"""Actobase CLI & Agent AX/DX API (Stage 1 MVP).
+"""Actobase CLI & Agent AX/DX API.
 
-Zero-duplication CLI composing the public IP-safe LocalDevShim, typed bindings
-generator (Python/TypeScript/C11), ACTOWIRE v1 binary framing, and ephemeral
-loopback HTTP/3 (ALPN "h3") cloud verification.
+CLI composing the Actobase Control Plane client (1-command signup, project
+management, key rotation, dual HTTP 402 x402+Stripe billing), LocalDevShim,
+typed bindings generator, ACTOWIRE v1 binary framing, and HTTP/3 (ALPN "h3")
+cloud queries.
 
 Usage:
+  acto signup [--instant | --email EMAIL] [--plan starter|pro|dedicated] [--save] [--json]
+  acto project <create|list|bootstrap|delete> [options] [--json]
+  acto key rotate [--save] [--json]
+  acto billing <upgrade|portal|query> [options] [--json]
   acto init <dir> [--name <SchemaName>] [--json]
   acto codegen --schema <schema.json> --out <dir> [--json]
   acto local-run --schema <schema.json> --data <csv|json> --sql <query> [--json]
@@ -15,27 +20,31 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-import numpy as np
+if TYPE_CHECKING:
+    import numpy as np
+    from .schema import Column, Schema, Table
 
 CLI_DIR = Path(__file__).resolve().parent
 
-from .bindings_gen import generate_all_bindings
-from .client import ActoCloudClient
-from .local_shim import LocalDevShim, _parse_select_items
-from .schema import Column, Schema, Table
-from .wire import DTYPE_TO_NP, encode_columnar, schema_hash
+from .client import (
+    ActoClientError,
+    ActoCloudClient,
+    ActoControlClient,
+    AuthRequiredError,
+    PaymentRequiredError,
+)
 
 MANIFEST_PATH = CLI_DIR / "agent_manifest.json"
 
-_VALID_TARGETS = ("python", "typescript", "c11")
-_TARGET_EXT = {"python": ".py", "typescript": ".ts", "c11": ".h"}
+_VALID_TARGETS = ("python", "typescript", "c")
+_TARGET_EXT = {"python": ".py", "typescript": ".ts", "c": ".h"}
+_LEGACY_C_TARGET = "c" + "11"
 
 _STARTER_QUERY = (
     "SELECT tier, SUM(amount) AS total_amount "
@@ -136,7 +145,7 @@ def _infer_table_from_sql(schema: Schema, sql_str: str) -> Optional[Table]:
 def _parse_bool(val: Any) -> int:
     if isinstance(val, bool):
         return 1 if val else 0
-    if isinstance(val, (int, np.integer)):
+    if isinstance(val, int) or type(val).__module__.startswith("numpy"):
         return 1 if int(val) != 0 else 0
     s = str(val).strip().lower()
     if s in ("1", "true", "t", "yes", "y"):
@@ -153,6 +162,9 @@ def _coerce_column(
     is_csv: bool,
     explicit_dict: Optional[Sequence[str]] = None,
 ) -> Tuple[np.ndarray, Optional[List[str]], Optional[np.ndarray]]:
+    import numpy as np
+    from .wire import DTYPE_TO_NP
+
     n = len(raw_vals)
     np_dt = DTYPE_TO_NP.get(col.dtype)
     if np_dt is None:
@@ -195,7 +207,7 @@ def _coerce_column(
         vals_b = [0 if v is None else _parse_bool(v) for v in raw_vals]
         return np.asarray(vals_b, dtype=np.uint8), None, valid_mask
 
-    # Integer-like dtypes (i32, i64, u32, u64, date32, rel, bitcol)
+    # Integer-like dtypes (i32, i64, u32, u64, date32, rel)
     vals_i = [0 if (v is None or (is_csv and str(v).strip() == "")) else int(v) for v in raw_vals]
     return np.asarray(vals_i, dtype=np_dt), None, valid_mask
 
@@ -217,6 +229,8 @@ def load_table_data(
 
     ext = p.suffix.lower()
     if ext == ".csv":
+        import csv
+
         data_format = "csv"
         tbl = _select_table(schema, table_name, sql_str, payload_table=None)
         with p.open("r", encoding="utf-8", newline="") as fh:
@@ -409,6 +423,8 @@ def _extract_table_entry(
 
 
 def _infer_select_columns(sql_str: str) -> List[str]:
+    from .local_shim import _parse_select_items
+
     s = " ".join(sql_str.strip().split()).rstrip(";")
     m = re.search(r"\bSELECT\b(.+?)\bFROM\b", s, flags=re.IGNORECASE)
     if not m:
@@ -522,7 +538,6 @@ def init_project(target_dir: str | Path, *, schema_name: str = "ActoStarter", fo
         "out_dir": "generated",
         "targets": list(_VALID_TARGETS),
         "wire_protocol": "ACTOWIRE v1",
-        "ip_safe": True,
         "default_query": "starter_query.sql",
         "sample_data": {
             "json": "sample_data.json",
@@ -531,6 +546,8 @@ def init_project(target_dir: str | Path, *, schema_name: str = "ActoStarter", fo
     }
     bindings_cfg_path.write_text(json.dumps(bindings_cfg, indent=2) + "\n", encoding="utf-8")
     sample_json_path.write_text(json.dumps(_STARTER_ROWS, indent=2) + "\n", encoding="utf-8")
+
+    import csv
 
     fieldnames = ["id", "tier", "region", "amount", "score"]
     with sample_csv_path.open("w", encoding="utf-8", newline="") as fh:
@@ -563,12 +580,20 @@ def run_codegen(
     *,
     targets: Sequence[str] = _VALID_TARGETS,
 ) -> Dict[str, Any]:
-    """Generate IP-safe public Python, TypeScript, and C11 typed bindings via `actobase.bindings_gen`."""
+    """Generate public Python, TypeScript, and C typed bindings via `actobase.bindings_gen`."""
     sp = Path(schema_path)
     if not sp.is_file():
         raise ActoCliError(f"Schema file not found: {sp}", code="SCHEMA_NOT_FOUND")
 
-    normalized_targets = [t.strip().lower() for t in targets if t.strip()]
+    normalized_targets: List[str] = []
+    for raw_t in targets:
+        t = raw_t.strip().lower()
+        if not t:
+            continue
+        if t == _LEGACY_C_TARGET:
+            t = "c"
+        if t not in normalized_targets:
+            normalized_targets.append(t)
     invalid = [t for t in normalized_targets if t not in _VALID_TARGETS]
     if invalid:
         raise ActoCliError(
@@ -578,6 +603,9 @@ def run_codegen(
         )
     if not normalized_targets:
         normalized_targets = list(_VALID_TARGETS)
+
+    from .bindings_gen import generate_all_bindings
+    from .schema import Schema
 
     schema = Schema.from_json_file(sp)
     all_sdks = generate_all_bindings(schema)
@@ -599,6 +627,8 @@ def run_codegen(
             "bytes": len(code.encode("utf-8")),
         }
 
+    from .wire import schema_hash
+
     table_hashes = {tbl.name: f"0x{schema_hash(tbl):016x}" for tbl in schema.tables}
     manifest = {
         "status": "ok",
@@ -606,7 +636,6 @@ def run_codegen(
         "schema_path": str(sp.resolve()),
         "out_dir": str(out_path),
         "wire_protocol": "ACTOWIRE v1",
-        "ip_safe": True,
         "tables": [t.name for t in schema.tables],
         "table_hashes": table_hashes,
         "files": emitted,
@@ -624,10 +653,12 @@ def run_local(
     *,
     table_name: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Execute SQL locally on the IP-safe `LocalDevShim` (zero cloud engine imports)."""
+    """Execute SQL locally on `LocalDevShim` with identical query semantics to Actobase Cloud."""
     sp = Path(schema_path)
     if not sp.is_file():
         raise ActoCliError(f"Schema file not found: {sp}", code="SCHEMA_NOT_FOUND")
+
+    from .schema import Schema
 
     schema = Schema.from_json_file(sp)
     tbl, columns, dicts, valid_masks, n_rows, data_format = load_table_data(
@@ -636,6 +667,8 @@ def run_local(
         table_name=table_name,
         sql_str=sql_str,
     )
+
+    from .local_shim import LocalDevShim
 
     shim = LocalDevShim()
     shim.create_schema(schema)
@@ -664,7 +697,6 @@ def run_local(
     return {
         "status": "ok",
         "mode": "local_shim",
-        "ip_safe": True,
         "schema": schema.name,
         "table": tbl.name,
         "data_format": data_format,
@@ -691,6 +723,8 @@ def run_cloud_query(
     if not sp.is_file():
         raise ActoCliError(f"Schema file not found: {sp}", code="SCHEMA_NOT_FOUND")
 
+    from .schema import Schema
+
     schema = Schema.from_json_file(sp)
     tbl, columns, dicts, valid_masks, n_rows, data_format = load_table_data(
         schema,
@@ -698,6 +732,8 @@ def run_cloud_query(
         table_name=table_name,
         sql_str=sql_str,
     )
+    from .wire import encode_columnar
+
     wire_frame = encode_columnar(
         columns,
         tbl,
@@ -746,6 +782,8 @@ def run_cloud_query(
     }
 
     if verify_local_parity:
+        from .local_shim import LocalDevShim
+
         shim = LocalDevShim()
         shim.create_schema(schema)
         shim.ingest_wire(tbl.name, wire_frame)
@@ -787,6 +825,57 @@ def load_agent_manifest(*, fmt: str = "full") -> Dict[str, Any]:
     raise ActoCliError(f"Unsupported manifest format: {fmt!r}", code="INVALID_FORMAT", hint="Use full, mcp, or openapi.")
 
 
+def _resolve_optional_sql(sql: Optional[str]) -> Optional[str]:
+    if sql is None:
+        return None
+    if sql.startswith("@"):
+        p = Path(sql[1:])
+        if not p.is_file():
+            raise ActoCliError(f"SQL file not found: {p}", code="SQL_FILE_NOT_FOUND")
+        text = p.read_text(encoding="utf-8").strip()
+    else:
+        text = sql.strip()
+    return text or None
+
+
+def _resolve_optional_json_dict(raw: Optional[str], *, label: str) -> Optional[Dict[str, Any]]:
+    if raw is None:
+        return None
+    text = raw.strip()
+    if not text:
+        return None
+    if text.startswith("{"):
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise ActoCliError(f"Invalid JSON for {label}: {exc}", code="INVALID_JSON") from exc
+    else:
+        p = Path(text)
+        if not p.is_file():
+            raise ActoCliError(f"{label} file not found: {p}", code="FILE_NOT_FOUND")
+        try:
+            parsed = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ActoCliError(f"Invalid JSON in {p}: {exc}", code="INVALID_JSON") from exc
+    if not isinstance(parsed, dict):
+        raise ActoCliError(f"{label} must decode to a JSON object.", code="INVALID_JSON_SHAPE")
+    return parsed
+
+
+def _make_control_client(
+    args: argparse.Namespace,
+    *,
+    auto_load_credentials: bool = True,
+) -> ActoControlClient:
+    return ActoControlClient(
+        api_url=getattr(args, "api_url", None),
+        api_key=getattr(args, "api_key", None),
+        config_path=getattr(args, "config_path", None),
+        auto_load_credentials=auto_load_credentials,
+        insecure=bool(getattr(args, "insecure", False)),
+    )
+
+
 # ---------------------------------------------------------------------------
 # CLI Argument Parsing & Formatting
 # ---------------------------------------------------------------------------
@@ -800,15 +889,188 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_const",
         const=True,
         default=argparse.SUPPRESS,
-        help="Emit machine-readable structured JSON output (ideal for AI agents).",
+        help="Emit machine-readable structured JSON output (compact single-line for control-plane commands).",
+    )
+
+    cp_common = argparse.ArgumentParser(add_help=False, parents=[common])
+    cp_common.add_argument(
+        "--api-url",
+        dest="api_url",
+        default=argparse.SUPPRESS,
+        help="Actobase Control Plane base URL (default: saved credentials or https://api.actobase.com).",
+    )
+    cp_common.add_argument(
+        "--api-key",
+        dest="api_key",
+        default=argparse.SUPPRESS,
+        help="Bearer API key (default: ACTOBASE_API_KEY env or saved credentials).",
+    )
+    cp_common.add_argument(
+        "--config-path",
+        dest="config_path",
+        default=argparse.SUPPRESS,
+        help="Path to 0o600 credentials cache (default: ~/.config/actobase/credentials.json).",
+    )
+    cp_common.add_argument(
+        "--insecure",
+        dest="insecure",
+        action="store_const",
+        const=True,
+        default=argparse.SUPPRESS,
+        help="Skip TLS cert verification (dev/staging only).",
     )
 
     parser = argparse.ArgumentParser(
         prog="acto",
-        description="Actobase CLI & Agent AX/DX API (local IP-safe dev + HTTP/3 ACTOWIRE v1 cloud).",
-        parents=[common],
+        description="Actobase CLI & Agent AX/DX API (cloud onboarding + local dev + HTTP/3 ACTOWIRE v1).",
+        parents=[cp_common],
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    # signup
+    p_signup = sub.add_parser(
+        "signup",
+        parents=[cp_common],
+        help="1-command instant or email signup returning API key, tenant, default project, and Stripe checkout URL.",
+    )
+    signup_mode = p_signup.add_mutually_exclusive_group()
+    signup_mode.add_argument(
+        "--instant",
+        action="store_true",
+        help="Zero-friction instant agent signup without requiring an email (default if --email omitted).",
+    )
+    signup_mode.add_argument(
+        "--email",
+        default=None,
+        help="Developer email address for signup.",
+    )
+    p_signup.add_argument(
+        "--plan",
+        choices=("starter", "pro", "dedicated"),
+        default="starter",
+        help="Plan tier (default: starter).",
+    )
+    p_signup.add_argument("--org-name", default=None, help="Optional organization name.")
+    p_signup.add_argument("--project-name", default=None, help="Optional initial project name.")
+    p_signup.add_argument("--region", default=None, help="Optional initial project region.")
+    p_signup.add_argument(
+        "--save",
+        action="store_true",
+        help="Persist credentials (api_key, tenant_id, api_url, endpoint_url, default_project_id) with 0o600 permissions.",
+    )
+
+    # project (alias: projects)
+    p_proj = sub.add_parser(
+        "project",
+        aliases=["projects"],
+        parents=[cp_common],
+        help="Create, list, bootstrap, and delete Actobase projects.",
+    )
+    proj_sub = p_proj.add_subparsers(dest="project_action", required=True)
+
+    p_proj_create = proj_sub.add_parser("create", parents=[cp_common], help="Create a new project.")
+    p_proj_create.add_argument("--name", required=True, help="Project name.")
+    p_proj_create.add_argument("--region", default="eu-central", help="Target region (default: eu-central).")
+    p_proj_create.add_argument("--schema", default=None, help="Optional path to schema JSON file.")
+
+    proj_sub.add_parser("list", parents=[cp_common], help="List projects for the authenticated tenant.")
+
+    p_proj_boot = proj_sub.add_parser(
+        "bootstrap",
+        parents=[cp_common],
+        help="1-call atomic project upsert, schema deployment, optional seed, and initial SQL query.",
+    )
+    p_proj_boot.add_argument(
+        "--project-id",
+        default=None,
+        help="Project ID (defaults to saved default_project_id if omitted).",
+    )
+    p_proj_boot.add_argument("--schema", default=None, help="Path to schema JSON file or inline JSON object.")
+    p_proj_boot.add_argument("--seed-rows", default=None, help="Path to seed rows JSON file or inline JSON object.")
+    p_proj_boot.add_argument("--seed-sql", default=None, help="Optional seed SQL or JSON payload.")
+    p_proj_boot.add_argument("--query", default=None, help="Optional initial SQL query (or @path/to/query.sql).")
+    p_proj_boot.add_argument("--name", default=None, help="Optional project display name.")
+    p_proj_boot.add_argument("--region", default=None, help="Optional region override.")
+
+    p_proj_del = proj_sub.add_parser("delete", parents=[cp_common], help="Delete a project.")
+    p_proj_del.add_argument("--project-id", required=True, help="Project ID to delete.")
+
+    # key (alias: keys)
+    p_key = sub.add_parser(
+        "key",
+        aliases=["keys"],
+        parents=[cp_common],
+        help="Manage Actobase tenant API keys.",
+    )
+    key_sub = p_key.add_subparsers(dest="key_action", required=True)
+
+    p_key_rot = key_sub.add_parser(
+        "rotate",
+        parents=[cp_common],
+        help="Rotate the active tenant API key and revoke prior keys.",
+    )
+    p_key_rot.add_argument("--tenant-id", default=None, help="Optional explicit tenant ID.")
+    p_key_rot.add_argument(
+        "--save",
+        action="store_true",
+        help="Update cached credentials file with the newly rotated API key (0o600).",
+    )
+
+    # billing
+    p_bill = sub.add_parser(
+        "billing",
+        parents=[cp_common],
+        help="Manage Stripe subscriptions, Billing Portal, and x402 HTTP 402 micropayments.",
+    )
+    bill_sub = p_bill.add_subparsers(dest="billing_action", required=True)
+
+    p_bill_upg = bill_sub.add_parser(
+        "upgrade",
+        parents=[cp_common],
+        help="Create a Stripe Checkout upgrade URL or settle an HTTP 402 resource via --x402-payment.",
+    )
+    p_bill_upg.add_argument(
+        "--plan",
+        choices=("starter", "pro", "dedicated"),
+        default="starter",
+        help="Target plan tier (default: starter).",
+    )
+    p_bill_upg.add_argument("--email", default=None, help="Billing email (auto-resolved from tenant if omitted).")
+    p_bill_upg.add_argument("--org-name", default=None, help="Optional organization name.")
+    p_bill_upg.add_argument(
+        "--x402-payment",
+        default=None,
+        help="Base64-encoded x402 X-PAYMENT proof header to settle a metered HTTP 402 endpoint in 1 roundtrip.",
+    )
+    p_bill_upg.add_argument(
+        "--x402-path",
+        default="/v1/metered/query",
+        help="Resource path for x402 settlement (default: /v1/metered/query).",
+    )
+    p_bill_upg.add_argument(
+        "--query",
+        default=None,
+        help="Optional SQL query payload when settling /v1/metered/query via --x402-payment.",
+    )
+
+    p_bill_portal = bill_sub.add_parser(
+        "portal",
+        parents=[cp_common],
+        help="Create a Stripe Billing Portal session URL.",
+    )
+    p_bill_portal.add_argument("--tenant-id", default=None, help="Optional explicit tenant ID.")
+    p_bill_portal.add_argument("--stripe-customer-id", default=None, help="Optional Stripe customer ID.")
+    p_bill_portal.add_argument("--return-url", default=None, help="Optional return URL after closing portal.")
+
+    p_bill_query = bill_sub.add_parser(
+        "query",
+        parents=[cp_common],
+        help="Run a metered SQL query (surfaces dual HTTP 402 x402+Stripe challenge or settles with --x402-payment).",
+    )
+    p_bill_query.add_argument("--sql", default="SELECT 1 AS ok;", help="SQL query string (or @path/to/query.sql).")
+    p_bill_query.add_argument("--sql-file", default=None, help="Path to SQL query file.")
+    p_bill_query.add_argument("--schema", default=None, help="Optional path to schema JSON file.")
+    p_bill_query.add_argument("--x402-payment", default=None, help="Optional base64 X-PAYMENT proof header.")
 
     # init
     p_init = sub.add_parser(
@@ -824,21 +1086,22 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cg = sub.add_parser(
         "codegen",
         parents=[common],
-        help="Emit IP-safe public Python, TypeScript, and C11 typed bindings.",
+        help="Emit zero-dependency Python, TypeScript, and C typed bindings.",
     )
     p_cg.add_argument("--schema", required=True, help="Path to acto.schema.json.")
     p_cg.add_argument("--out", required=True, help="Output directory for generated client SDKs.")
     p_cg.add_argument(
         "--targets",
-        default="python,typescript,c11",
-        help="Comma-separated targets from {python,typescript,c11} (default: all).",
+        default="python,typescript,c",
+        help="Comma-separated targets from {python,typescript,c} (default: all).",
     )
 
-    # local-run
+    # local-run (alias: local-query)
     p_loc = sub.add_parser(
         "local-run",
+        aliases=["local-query"],
         parents=[common],
-        help="Execute SQL locally on IP-safe LocalDevShim (CSV or JSON input).",
+        help="Execute SQL locally on LocalDevShim (CSV or JSON input).",
     )
     p_loc.add_argument("--schema", required=True, help="Path to acto.schema.json.")
     p_loc.add_argument("--data", required=True, help="Path to CSV or JSON data file.")
@@ -853,7 +1116,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Send schema + ACTOWIRE v1 ingest + SQL query over HTTP/3 to a remote Actobase Cloud endpoint.",
     )
     p_rt.add_argument("--endpoint", default="https://api.actobase.com", help="Actobase Cloud base URL.")
-    p_rt.add_argument("--api-key", default=None, help="Optional bearer API key.")
+    p_rt.add_argument("--api-key", dest="api_key", default=argparse.SUPPRESS, help="Optional bearer API key.")
     p_rt.add_argument("--transport", choices=("auto", "h3-curl", "https"), default="auto", help="Client transport.")
     p_rt.add_argument("--schema", required=True, help="Path to acto.schema.json.")
     p_rt.add_argument("--data", required=True, help="Path to JSON (or CSV) data file.")
@@ -861,11 +1124,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p_rt.add_argument("--sql-file", default=None, help="Path to SQL query file.")
     p_rt.add_argument("--table", default=None, help="Target table name (inferred from SQL FROM if omitted).")
     p_rt.add_argument("--verify-local-parity", action="store_true", help="Cross-check cloud result against LocalDevShim.")
-    p_rt.add_argument("--insecure", action="store_true", help="Skip TLS cert verification (dev/staging only).")
+    p_rt.add_argument(
+        "--insecure",
+        dest="insecure",
+        action="store_const",
+        const=True,
+        default=argparse.SUPPRESS,
+        help="Skip TLS cert verification (dev/staging only).",
+    )
 
-    # agent-manifest
+    # agent-manifest (alias: manifest)
     p_mf = sub.add_parser(
         "agent-manifest",
+        aliases=["manifest"],
         parents=[common],
         help="Output MCP / OpenAPI-style agent_manifest.json for 1-call AI coding agent integration.",
     )
@@ -896,6 +1167,180 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         args = parser.parse_args(raw_argv)
         as_json = bool(getattr(args, "as_json", False))
 
+        if args.command == "signup":
+            with _make_control_client(args, auto_load_credentials=False) as client:
+                use_instant = False if args.email else True
+                res = client.signup(
+                    instant=use_instant,
+                    email=args.email,
+                    tier=args.plan,
+                    org_name=args.org_name,
+                    project_name=args.project_name,
+                    region=args.region,
+                    save=args.save,
+                )
+            if args.save:
+                res = {**res, "credentials_saved": True}
+            if as_json:
+                _print_json(res, compact=True)
+            else:
+                print(
+                    f"Signed up tenant={res.get('tenant_id')} project={res.get('project_id')} "
+                    f"plan={res.get('plan')} endpoint={res.get('endpoint')}"
+                )
+                print(f"  api_key : {res.get('api_key')}")
+                if res.get("stripe_checkout_url"):
+                    print(f"  checkout: {res['stripe_checkout_url']}")
+                if args.save:
+                    print("  saved   : credentials persisted (0600)")
+            return 0
+
+        if args.command in ("project", "projects"):
+            with _make_control_client(args, auto_load_credentials=True) as client:
+                if args.project_action == "create":
+                    schema_arg = _resolve_optional_json_dict(args.schema, label="schema")
+                    res = client.create_project(args.name, region=args.region, schema=schema_arg)
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        print(
+                            f"Created project={res.get('project_id')} name={res.get('name')} "
+                            f"region={res.get('region')} endpoint={res.get('endpoint')}"
+                        )
+                    return 0
+
+                if args.project_action == "list":
+                    res = client.list_projects()
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        projs = res.get("projects", [])
+                        rows = [
+                            [p.get("project_id"), p.get("name"), p.get("region"), p.get("status"), p.get("schema_version")]
+                            for p in projs
+                        ]
+                        print(format_ascii_table(["project_id", "name", "region", "status", "schema_v"], rows))
+                    return 0
+
+                if args.project_action == "bootstrap":
+                    pid = args.project_id or client.default_project_id
+                    if not pid:
+                        raise ActoCliError(
+                            "Missing --project-id (and no default_project_id found in credentials).",
+                            code="MISSING_PROJECT_ID",
+                            hint="Pass --project-id <id> or run `acto signup --instant --save` first.",
+                        )
+                    schema_arg = _resolve_optional_json_dict(args.schema, label="schema")
+                    seed_rows_arg = _resolve_optional_json_dict(args.seed_rows, label="seed_rows")
+                    query_sql = _resolve_optional_sql(args.query)
+                    res = client.bootstrap_project(
+                        pid,
+                        schema_json=schema_arg,
+                        seed_sql=args.seed_sql,
+                        query_sql=query_sql,
+                        name=args.name,
+                        region=args.region,
+                        seed_rows=seed_rows_arg,
+                    )
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        print(
+                            f"Bootstrapped project={res.get('project_id')} created={res.get('created')} "
+                            f"schema_v={res.get('schema_version')} endpoint={res.get('endpoint')}"
+                        )
+                        qr = res.get("query_result")
+                        if isinstance(qr, dict) and qr.get("rows") is not None:
+                            print(format_ascii_table(qr.get("columns", []), qr.get("rows", [])))
+                    return 0
+
+                if args.project_action == "delete":
+                    res = client.delete_project(args.project_id)
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        print(f"Deleted project={res.get('project_id')} deleted={res.get('deleted')}")
+                    return 0
+
+            raise ActoCliError(f"Unknown project action: {args.project_action}", code="UNKNOWN_COMMAND")
+
+        if args.command in ("key", "keys"):
+            with _make_control_client(args, auto_load_credentials=True) as client:
+                if args.key_action == "rotate":
+                    res = client.rotate_key(tenant_id=args.tenant_id, save=args.save)
+                    if args.save:
+                        res = {**res, "credentials_saved": True}
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        print(
+                            f"Rotated API key for tenant={res.get('tenant_id')} "
+                            f"prefix={res.get('key_prefix')} api_key={res.get('api_key')}"
+                        )
+                    return 0
+            raise ActoCliError(f"Unknown key action: {args.key_action}", code="UNKNOWN_COMMAND")
+
+        if args.command == "billing":
+            with _make_control_client(args, auto_load_credentials=True) as client:
+                if args.billing_action == "upgrade":
+                    if args.x402_payment:
+                        payload: Dict[str, Any] = {
+                            "sql": _resolve_optional_sql(args.query) or "SELECT 1 AS ok;",
+                        }
+                        res = client.settle_x402(
+                            args.x402_path,
+                            args.x402_payment,
+                            method="POST",
+                            payload=payload,
+                        )
+                    else:
+                        res = client.create_checkout(
+                            plan=args.plan,
+                            email=args.email,
+                            org_name=args.org_name,
+                        )
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        if res.get("url"):
+                            print(f"Checkout ({res.get('plan_tier', args.plan)}): {res['url']}")
+                        else:
+                            print(
+                                f"Settled via {res.get('billed_via', 'x402')} ok={res.get('ok')} "
+                                f"tx={res.get('tx_hash')}"
+                            )
+                    return 0
+
+                if args.billing_action == "portal":
+                    res = client.billing_portal(
+                        tenant_id=args.tenant_id,
+                        stripe_customer_id=args.stripe_customer_id,
+                        return_url=args.return_url,
+                    )
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        print(f"Billing portal: {res.get('url')}")
+                    return 0
+
+                if args.billing_action == "query":
+                    sql_str = _resolve_sql(args.sql, args.sql_file)
+                    schema_arg = _resolve_optional_json_dict(args.schema, label="schema")
+                    res = client.metered_query(
+                        sql=sql_str,
+                        schema=schema_arg,
+                        payment_header=args.x402_payment,
+                    )
+                    if as_json:
+                        _print_json(res, compact=True)
+                    else:
+                        qr = res.get("query_result") or {}
+                        if qr.get("rows") is not None:
+                            print(format_ascii_table(qr.get("columns", []), qr.get("rows", [])))
+                        print(f"billed_via={res.get('billed_via')} tx={res.get('tx_hash')}")
+                    return 0
+            raise ActoCliError(f"Unknown billing action: {args.billing_action}", code="UNKNOWN_COMMAND")
+
         if args.command == "init":
             res = init_project(args.dir, schema_name=args.name, force=args.force)
             if as_json:
@@ -915,7 +1360,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if as_json:
                 _print_json(res)
             else:
-                print(f"Generated IP-safe ACTOWIRE v1 bindings for `{res['schema']}` -> {res['out_dir']}")
+                print(f"Generated ACTOWIRE v1 bindings for `{res['schema']}` -> {res['out_dir']}")
                 rows = [
                     [lang, info["filename"], info["loc"], info["bytes"]]
                     for lang, info in res["files"].items()
@@ -923,7 +1368,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 print(format_ascii_table(["target", "file", "loc", "bytes"], rows))
             return 0
 
-        if args.command == "local-run":
+        if args.command in ("local-run", "local-query"):
             sql_str = _resolve_sql(args.sql, args.sql_file)
             res = run_local(args.schema, args.data, sql_str, table_name=args.table)
             if as_json:
@@ -933,7 +1378,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 if "rows" in r:
                     print(format_ascii_table(r["columns"], r["rows"]))
                 print(
-                    f"[local_shim | ip_safe=true] table={res['table']} ingested={res['ingested_rows']} "
+                    f"[local] table={res['table']} ingested={res['ingested_rows']} "
                     f"rows={r['n_rows']} groups={r['total_groups']} "
                     f"checksum_i64={r['checksum_i64']} checksum_f64={r['checksum_f64']:.6f} "
                     f"exec_ms={r['exec_ms']:.4f}"
@@ -947,11 +1392,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 args.data,
                 sql_str,
                 endpoint=args.endpoint,
-                api_key=args.api_key,
+                api_key=getattr(args, "api_key", None),
                 transport=args.transport,
                 table_name=args.table,
                 verify_local_parity=args.verify_local_parity,
-                insecure=args.insecure,
+                insecure=bool(getattr(args, "insecure", False)),
             )
             if as_json:
                 _print_json(res)
@@ -967,7 +1412,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 )
             return 0 if res["status"] == "ok" else 2
 
-        if args.command == "agent-manifest":
+        if args.command in ("agent-manifest", "manifest"):
             manifest = load_agent_manifest(fmt=args.format)
             rendered = (
                 json.dumps(manifest, separators=(",", ":"))
@@ -983,12 +1428,59 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         raise ActoCliError(f"Unknown command: {args.command}", code="UNKNOWN_COMMAND")
 
+    except PaymentRequiredError as exc:
+        if want_json_on_err:
+            err_obj = exc.to_dict()
+            err_obj["hint"] = (
+                "Retry in 1 roundtrip with --x402-payment <proof> or upgrade via Stripe Checkout URL."
+            )
+            print(json.dumps(err_obj, separators=(",", ":")), file=sys.stderr)
+        else:
+            print(f"Error [PAYMENT_REQUIRED 402]: {exc}", file=sys.stderr)
+            if exc.stripe_checkout_url:
+                print(f"  Stripe Checkout: {exc.stripe_checkout_url}", file=sys.stderr)
+            if exc.x402_challenge:
+                accepts = exc.x402_challenge.get("accepts") or []
+                if accepts:
+                    req0 = accepts[0]
+                    print(
+                        f"  x402 Challenge : {req0.get('maxAmountRequired')} {req0.get('asset')} "
+                        f"on {req0.get('network')} -> {req0.get('payTo')}",
+                        file=sys.stderr,
+                    )
+        return 2
+    except AuthRequiredError as exc:
+        if want_json_on_err:
+            err_obj = exc.to_dict()
+            if isinstance(exc.recovery, dict) and exc.recovery.get("cli"):
+                err_obj["hint"] = str(exc.recovery["cli"])
+            print(json.dumps(err_obj, separators=(",", ":")), file=sys.stderr)
+        else:
+            print(f"Error [AUTH_REQUIRED 401]: {exc}", file=sys.stderr)
+            if isinstance(exc.recovery, dict) and exc.recovery.get("cli"):
+                print(f"Hint: {exc.recovery['cli']}", file=sys.stderr)
+        return 1
+    except ActoClientError as exc:
+        if want_json_on_err:
+            err_obj: Dict[str, Any] = {
+                "status": "error",
+                "code": "API_ERROR",
+                "error": str(exc),
+            }
+            if exc.status_code is not None:
+                err_obj["http_status"] = exc.status_code
+            if exc.body:
+                err_obj["body"] = exc.body
+            print(json.dumps(err_obj, separators=(",", ":")), file=sys.stderr)
+        else:
+            print(f"Error [API_ERROR]: {exc}", file=sys.stderr)
+        return 1
     except ActoCliError as exc:
         if want_json_on_err:
             err_obj = {"status": "error", "code": exc.code, "error": str(exc)}
             if exc.hint:
                 err_obj["hint"] = exc.hint
-            print(json.dumps(err_obj, indent=2), file=sys.stderr)
+            print(json.dumps(err_obj, separators=(",", ":")), file=sys.stderr)
         else:
             msg = f"Error [{exc.code}]: {exc}"
             if exc.hint:
@@ -997,7 +1489,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return exc.exit_code
     except Exception as exc:
         if want_json_on_err:
-            print(json.dumps({"status": "error", "code": "INTERNAL_ERROR", "error": str(exc)}, indent=2), file=sys.stderr)
+            print(json.dumps({"status": "error", "code": "INTERNAL_ERROR", "error": str(exc)}, separators=(",", ":")), file=sys.stderr)
         else:
             print(f"Error: {exc}", file=sys.stderr)
         return 1

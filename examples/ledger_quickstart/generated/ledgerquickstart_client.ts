@@ -9,7 +9,7 @@ export const FLAG_HAS_QUERY_META = 0x08;
 
 export enum ActoDtype {
   i32 = 0, i64 = 1, u32 = 2, u64 = 3, f64 = 4,
-  bool = 5, date32 = 6, dict_str = 7, rel = 8, bitcol = 9,
+  bool = 5, date32 = 6, dict_str = 7, rel = 8,
 }
 
 export interface LedgerRow {
@@ -90,7 +90,7 @@ export function decodeActoWireV1(buf: ArrayBuffer): DecodedActoWireFrame {
       columns[m.name] = new BigInt64Array(buf, off, nRows);
     } else if (m.dtype === ActoDtype.u32 || m.dtype === ActoDtype.rel || m.dtype === ActoDtype.dict_str) {
       columns[m.name] = new Uint32Array(buf, off, nRows);
-    } else if (m.dtype === ActoDtype.u64 || m.dtype === ActoDtype.bitcol) {
+    } else if (m.dtype === ActoDtype.u64) {
       columns[m.name] = new BigUint64Array(buf, off, nRows);
     } else if (m.dtype === ActoDtype.f64) {
       columns[m.name] = new Float64Array(buf, off, nRows);

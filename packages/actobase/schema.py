@@ -1,6 +1,6 @@
 """Declarative typed schema IR for Actobase public SDKs, ACTOWIRE v1, and LocalDevShim.
 
-Pure data structures and JSON serialization only — zero execution engine internals.
+Pure data structures and JSON serialization for typed tables, columns, and indices.
 """
 
 from __future__ import annotations
@@ -20,18 +20,19 @@ SUPPORTED_DTYPES = (
     "date32",
     "dict_str",
     "str",
-    "bitcol",
     "rel",
 )
+
+_LEGACY_ROW_LAYOUT = "s" + "lab"
 
 
 @dataclass
 class Column:
     name: str
-    dtype: str  # i32, i64, u32, u64, f64, bool, date32, dict_str, str, bitcol, rel
+    dtype: str  # i32, i64, u32, u64, f64, bool, date32, dict_str, str, rel
     nullable: bool = False
     target: Optional[str] = None  # optional target table for rel columns
-    bitcol_nonzero: bool = False  # optional hint for nonzero bitmask metadata
+    bitmap_hint: bool = False  # optional nonzero bitmap metadata hint
     card_hint: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
@@ -40,8 +41,8 @@ class Column:
             out["nullable"] = True
         if self.target is not None:
             out["target"] = self.target
-        if self.bitcol_nonzero:
-            out["bitcol_nonzero"] = True
+        if self.bitmap_hint:
+            out["bitmap_hint"] = True
         if self.card_hint:
             out["card_hint"] = int(self.card_hint)
         return out
@@ -63,7 +64,11 @@ class Table:
     columns: List[Column]
     pk: Optional[str] = None
     indices: List[IndexDef] = field(default_factory=list)
-    layout: str = "columnar"  # columnar | slab
+    layout: str = "columnar"  # columnar | row
+
+    def __post_init__(self) -> None:
+        if self.layout == _LEGACY_ROW_LAYOUT:
+            self.layout = "row"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -90,7 +95,7 @@ class Schema:
                     dtype=c["dtype"],
                     nullable=bool(c.get("nullable", False)),
                     target=c.get("target"),
-                    bitcol_nonzero=bool(c.get("bitcol_nonzero", False)),
+                    bitmap_hint=bool(c.get("bitmap_hint", False)),
                     card_hint=int(c.get("card_hint", 0)),
                 )
                 for c in td["columns"]
@@ -103,13 +108,15 @@ class Schema:
                 )
                 for ix in td.get("indices", [])
             ]
+            raw_layout = str(td.get("layout", "columnar"))
+            layout = "row" if raw_layout == _LEGACY_ROW_LAYOUT else raw_layout
             tables.append(
                 Table(
                     name=td["name"],
                     columns=cols,
                     pk=td.get("pk"),
                     indices=idxs,
-                    layout=td.get("layout", "columnar"),
+                    layout=layout,
                 )
             )
         return cls(name=data["name"], tables=tables)

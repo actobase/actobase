@@ -1,7 +1,7 @@
 #ifndef ACTO_PUBLIC_LEDGERQUICKSTART_H
 #define ACTO_PUBLIC_LEDGERQUICKSTART_H
 
-/* Auto-generated public IP-safe C11 header for ACTOWIRE v1 client payloads. */
+/* Auto-generated public C header for ACTOWIRE v1 client payloads. */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -25,8 +25,7 @@ typedef enum {
     ACTO_DTYPE_BOOL = 5,
     ACTO_DTYPE_DATE32 = 6,
     ACTO_DTYPE_DICT_STR = 7,
-    ACTO_DTYPE_REL = 8,
-    ACTO_DTYPE_BITCOL = 9
+    ACTO_DTYPE_REL = 8
 } ActoWireDtype;
 
 typedef struct {

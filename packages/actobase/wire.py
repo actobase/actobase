@@ -12,7 +12,7 @@ Frame Layout (all fields little-endian):
     - meta_len_u32:    u32  size of optional binary QueryMeta (0 or 64)
 
   [Column Metadata Table: n_cols * 16 bytes]
-    - dtype_u8:        u8   (0=i32, 1=i64, 2=u32, 3=u64, 4=f64, 5=bool, 6=date32, 7=dict_str, 8=rel, 9=bitcol)
+    - dtype_u8:        u8   (0=i32, 1=i64, 2=u32, 3=u64, 4=f64, 5=bool, 6=date32, 7=dict_str, 8=rel, 9=bitmap64)
     - col_flags_u8:    u8   (bit0=has_validity_bitmap)
     - name_len_u16:    u16  UTF-8 byte length of column name (0 if FLAG_HAS_COL_NAMES unset)
     - dict_len_u32:    u32  dictionary cardinality (>0 for dict_str)
@@ -32,7 +32,7 @@ Frame Layout (all fields little-endian):
             bit-packed validity bitmap ((n_rows + 7) // 8 bytes, little bitorder)
 
     Row-struct mode (FLAG_ROW_STRUCT == 1):
-      - single 64B-aligned C11-aligned packed row-struct buffer (n_rows * row_stride bytes)
+      - single 64B-aligned C-aligned packed row-struct buffer (n_rows * row_stride bytes)
       - trailing dict_str dictionary tables & optional validity bitmaps per column
 """
 
@@ -75,7 +75,7 @@ DTYPE_TO_ID: Dict[str, int] = {
     "date32": 6,
     "dict_str": 7,
     "rel": 8,
-    "bitcol": 9,
+    "bitmap64": 9,
 }
 
 ID_TO_DTYPE: Dict[int, str] = {v: k for k, v in DTYPE_TO_ID.items()}
@@ -90,7 +90,7 @@ DTYPE_TO_NP: Dict[str, np.dtype] = {
     "date32": np.dtype("<i4"),
     "dict_str": np.dtype("<u4"),
     "rel": np.dtype("<u4"),
-    "bitcol": np.dtype("<u8"),
+    "bitmap64": np.dtype("<u8"),
 }
 
 
@@ -331,10 +331,7 @@ def encode_columnar(
             arr = np.ascontiguousarray(raw, dtype=np_dt)
             dict_len = 0
 
-        if dt == "bitcol":
-            col_rows = arr.shape[0]
-        else:
-            col_rows = int(arr.shape[0])
+        col_rows = int(arr.shape[0])
 
         if n_rows is None:
             n_rows = col_rows
@@ -509,7 +506,7 @@ def decode_columnar(buf: Union[bytes, bytearray, memoryview], copy: bool = False
 
 
 def build_row_struct_dtype(specs: Sequence[Tuple[str, str]]) -> np.dtype:
-    """Build C11-aligned NumPy structured dtype for packed row-struct batches."""
+    """Build C-aligned NumPy structured dtype for packed row-struct batches."""
     fields = [(name, DTYPE_TO_NP[dt]) for name, dt in specs]
     return np.dtype(fields, align=True)
 
@@ -523,7 +520,7 @@ def encode_row_structs(
     include_col_names: bool = True,
     schema_id: Optional[int] = None,
 ) -> bytes:
-    """Encode packed C11-aligned row-struct batches into ACTOWIRE v1."""
+    """Encode packed C-aligned row-struct batches into ACTOWIRE v1."""
     dicts = dicts or {}
     valid_masks = valid_masks or {}
     specs = _normalize_col_specs(table_or_specs, {})

@@ -1,6 +1,6 @@
 # Actobase (https://actobase.com)
 
-> The compiled cloud database over HTTP/3 and ACTOWIRE v1 — with tiny open typed SDKs, an identical LocalDevShim, and an 8.36 KiB edge WebAssembly runtime.
+> The compiled cloud database with 100% SQLite 3 semantic parity (622 files, 5.73M active queries), 43/43 ClickBench SQL parity, 50 machine-checked formal proofs, 120/120 crash-recovery fault seeds, HTTP/3 + 74.3 GB/s ACTOWIRE v1 binary framing, 1-call instant agent onboarding, dual HTTP 402 (x402 + Stripe) billing, and an 8.36 KiB WebAssembly edge runtime.
 
 ## Links
 - Website: https://actobase.com
@@ -9,27 +9,49 @@
 - MCP + OpenAPI Agent Manifest: https://actobase.com/.well-known/agent-manifest.json
 - Open SDK, Wire Spec & CLI: https://github.com/actobase/actobase
 
-## Quickstart
+## 1-Call Agent Onboarding & Quickstart
 ```bash
 pip install git+https://github.com/actobase/actobase.git
+acto signup --instant --json
 acto init my_app --json
 acto codegen --schema my_app/acto.schema.json --out my_app/sdk --json
 acto local-run --schema my_app/acto.schema.json --data my_app/sample_data.json --sql @my_app/starter_query.sql --json
 acto agent-manifest --format mcp
 ```
 
-## HTTP/3 + ACTOWIRE v1 API Surface
+## Cloud Onboarding, Projects, Keys & Billing API (`https://api.actobase.com`)
+- `POST /v1/signup` — 1-call instant (`{"instant":true}`) or email signup provisioning an unpaid Free Sandbox tenant (`plan: "free"`, `billing_state: "unpaid"`, `requested_plan_tier`) with `tenant_id`, `project_id`, `api_key`, `endpoint`, and `stripe_checkout_url` (0.64 ms p50 · 586 wire bytes · ~147 tokens); paid tiers activate exclusively after verified Stripe checkout
+- `POST /v1/projects` — Create a project under the authenticated tenant (`Authorization: Bearer <api_key>`)
+- `GET /v1/projects` — List projects owned by the authenticated tenant
+- `POST /v1/projects/{id}/bootstrap` — 1-call atomic project create/upsert, typed schema registration, and optional initial SQL query (1.24 ms p50 · 672 wire bytes · ~168 tokens)
+- `DELETE /v1/projects/{id}` — Delete a tenant project
+- `POST /v1/keys/rotate` — Mint a new bearer API key and revoke prior credentials
+- `POST /v1/billing/checkout` — Create a Stripe Checkout session (Starter $29/mo, Pro $149/mo, Dedicated $699/mo)
+- `POST /v1/billing/portal` — Create a Stripe Billing Portal session
+
+## HTTP 401 Recovery & Dual HTTP 402 Payment Required (`x402` + Stripe)
+- **HTTP 401 Unauthorized**: Returns `WWW-Authenticate: Bearer realm="actobase"` and `{"recovery":{"cli":"acto signup --instant --json","endpoint":"POST /v1/signup"}}` for 1-call autonomous recovery.
+- **HTTP 402 Payment Required**: Served on metered endpoints (`POST /v1/metered/query`) and billed plan upgrade flows (non-metered data-plane endpoints `POST /v1/query` and `POST /v1/ingest/{table}` require an authenticated tenant key and do not emit HTTP 402 unless routed through a metered endpoint). Each HTTP 402 response returns both:
+  - `PAYMENT-REQUIRED` header + `accepts[]` (`x402Version: 1`, Base USDC `exact` scheme, server-enforced tariff): retry with a signed `X-PAYMENT` header to settle atomically in 1 roundtrip (1.77 ms p50) and receive an `X-PAYMENT-RESPONSE` receipt.
+  - `X-Stripe-Checkout-Url` header + `stripe.checkout_url` / `stripe.cli`: direct human or team subscription activation via Stripe.
+
+## HTTP/3 + ACTOWIRE v1 Data Plane
 - `GET /ping` — Health and negotiated protocol (`ALPN h3`)
 - `POST /v1/schema` — Register typed schema (`application/json`)
 - `POST /v1/ingest/{table}` — Ingest 64-byte-aligned `ACTOWIRE v1` batch (`application/x-actowire`)
-- `POST /v1/query` — Execute SQL (`application/x-actowire-query`) and receive an `ACTOWIRE v1` binary response
+- `POST /v1/query` — Execute SQL (`application/x-actowire-query` or `application/json`) and receive an `ACTOWIRE v1` binary response
+- `POST /v1/metered/query` — Execute metered SQL with native HTTP 402 (`x402` + Stripe) settlement
 
-## Headline Benchmarks
+## Verified Benchmarks
+- SQLite 3 sqllogictest corpus: 622/622 files, 210,786/210,786 statements, 5,729,092/5,729,093 active queries (7.20M raw), 100.0% SQLite 3 semantic parity in 72.29 s (79.3K q/s sustained, 580.4K q/s peak)
+- Analytical SQL parity: 43/43 verbatim ClickBench SQL queries (100% parity); compiled SQL 99.87% pass at 96.2K q/s; 1,000/1,000 differential fuzzing; 150/150 TLP 3VL invariant
+- Formal proofs & crash durability: 50 machine-checked formal proofs, 120/120 deterministic crash-recovery fault seeds, 180,000 simulated ops, 600 crash recoveries, 0 data-safety failures
 - 100M GroupBy (Q1–Q10): 4.45 s (10/10 wins, 5.37× vs DuckDB, 5.81× vs chDB, 8.18× vs DataFusion, 14.54× vs Polars)
 - 10M GroupBy (Q1–Q10): 453 ms (10/10 wins, 4.91× vs chDB)
 - 10M Joins (J1–J5): 321 ms (5/5 wins, 1.90× vs chDB)
-- ClickBench SQL (7 queries): 3.38 ms (7/7 sweep, 9.95× vs chDB, 11.98× vs DataFusion, 12.19× vs DuckDB, 13.17× vs Polars)
-- Durable NVMe OLTP (6 cores): 2.53× vs redb, 3.52× vs SQLite WAL, 3.77× vs LMDB, 4.39× vs fjall
+- ClickBench SQL speed sweep (7 queries): 3.38 ms (7/7 sweep, 9.95× vs chDB, 11.98× vs DataFusion, 12.19× vs DuckDB, 13.17× vs Polars)
+- Durable NVMe OLTP (6 cores): 2.53× vs redb, 3.52× vs SQLite (WAL), 3.77× vs LMDB, 4.39× vs fjall
 - ACTOWIRE v1 (1M rows): 74.3 GB/s zero-copy decode (2,687× faster than JSON, 2.31× smaller)
 - Cloud HTTP/3 latency: 0.257 ms ping, 0.698 ms 100K query, 5.68 ms 10M query
+- Onboarding lifecycle: 0.64 ms instant signup (586 B, 147 tokens), 1.24 ms 1-call project bootstrap (672 B, 168 tokens), 1.77 ms x402 challenge + settle
 - Edge WebAssembly: 8.36 KiB gzipped (12.7× vs sql.js on Node, 108.2× on Bun)

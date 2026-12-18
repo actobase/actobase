@@ -4,7 +4,6 @@
   "schema_path": "../acto.schema.json",
   "out_dir": ".",
   "wire_protocol": "ACTOWIRE v1",
-  "ip_safe": true,
   "tables": [
     "Ledger"
   ],
@@ -22,13 +21,13 @@
       "path": "ledgerquickstart_client.ts",
       "filename": "ledgerquickstart_client.ts",
       "loc": 118,
-      "bytes": 4016
+      "bytes": 3972
     },
-    "c11": {
+    "c": {
       "path": "ledgerquickstart_client.h",
       "filename": "ledgerquickstart_client.h",
-      "loc": 75,
-      "bytes": 1850
+      "loc": 74,
+      "bytes": 1813
     }
   }
 }
