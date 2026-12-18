@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Actobase — The Compiled Database</title>
-  <meta name="description" content="Actobase compiles schemas and SQL directly to native SIMD machine code over HTTP/3 and a 74 GB/s zero-copy binary wire protocol.">
+  <title>Actobase — The Compiled Cloud Database</title>
+  <meta name="description" content="Schema-compiled cloud database over HTTP/3 and a 74 GB/s binary wire protocol, with tiny open typed SDKs and an 8.36 KiB WebAssembly edge runtime.">
   <meta name="theme-color" content="#08080a">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -21,7 +21,7 @@
 
       <nav class="topnav" aria-label="Navigation">
         <a href="#benchmarks">Benchmarks</a>
-        <a href="#architecture">Architecture</a>
+        <a href="#platform">Platform</a>
         <a href="#quickstart">Quickstart</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
       </nav>
@@ -41,7 +41,7 @@
           <div>
             <div class="hero-kicker">
               <span class="pulse-dot" aria-hidden="true"></span>
-              <span>HTTP/3 · ACTOWIRE v1 · Native SIMD Execution</span>
+              <span>HTTP/3 · ACTOWIRE v1 · Compiled Cloud Execution</span>
             </div>
 
             <h1 class="hero-title">
@@ -50,9 +50,9 @@
             </h1>
 
             <p class="hero-lead">
-              Actobase compiles schemas and SQL directly into native machine code running over
-              zero-allocation memory arenas, raw Linux <code>io_uring</code>, and a 74&nbsp;GB/s
-              zero-copy binary wire format. Ship tiny open typed SDKs in Python, TypeScript, and C11.
+              Define your schema once, query with standard SQL or typed clients, and execute at hardware speed
+              over encrypted HTTP/3 and a 74&nbsp;GB/s binary wire format. Ship lightweight open SDKs and test
+              locally with zero friction.
             </p>
 
             <div class="hero-cta">
@@ -62,7 +62,7 @@
             </div>
           </div>
 
-          <div class="hero-console" aria-label="Actobase CLI and live performance telemetry">
+          <div class="hero-console" aria-label="Actobase CLI and performance highlights">
             <div class="console-bar">
               <div class="console-dots"><span></span><span></span><span></span></div>
               <span>acto · HTTP/3 + ACTOWIRE v1</span>
@@ -91,7 +91,7 @@
             <h2 class="section-title">32 / 32 OLAP sweep. Sub-millisecond cloud.</h2>
           </div>
           <p class="section-sub">
-            Head-to-head against DuckDB, ClickHouse chDB, Apache DataFusion, Polars, SQLite, LMDB, redb, and fjall on pinned 6-core NVMe hardware.
+            Analytical, transactional, wire, and edge workloads compared side-by-side against leading databases.
           </p>
         </div>
 
@@ -103,13 +103,13 @@
             10M GroupBy &amp; Joins <span class="tab-pill">15/15</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="clickbench" type="button">
-            ClickBench 1M <span class="tab-pill">7/7</span>
+            ClickBench <span class="tab-pill">7/7</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="oltp" type="button">
-            NVMe OLTP <span class="tab-pill">io_uring</span>
+            Transactional OLTP
           </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="systems" type="button">
-            Wire · SQL · Edge · Proofs
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="platform" type="button">
+            Wire · SQL · Edge
           </button>
         </div>
 
@@ -117,27 +117,27 @@
       </div>
     </section>
 
-    <!-- ARCHITECTURE -->
-    <section id="architecture" class="section">
+    <!-- PLATFORM -->
+    <section id="platform" class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="eyebrow">Architecture</div>
-            <h2 class="section-title">Zero syscalls on the hot path.</h2>
+            <div class="eyebrow">Platform</div>
+            <h2 class="section-title">Open developer ergonomics. Managed cloud speed.</h2>
           </div>
           <p class="section-sub">
-            Compiled native execution in the cloud paired with open, zero-dependency typed clients and a clean-room local runtime.
+            Zero-dependency typed clients and an identical local dev runtime paired with compiled cloud execution.
           </p>
         </div>
 
         <div class="grid-3">
           <article class="bento-card">
             <div>
-              <div class="bento-num">01 // ENGINE</div>
-              <h3>Schema &amp; SQL-to-Native Core</h3>
+              <div class="bento-num">01 // EXECUTION</div>
+              <h3>Compiled Cloud Engine</h3>
               <p>
-                Schemas and SQL lower directly into AVX2/SIMD native kernels over pre-allocated
-                <code>mmap</code> arenas, pinned shared-nothing cores, and raw Linux <code>io_uring</code> WALs.
+                Every schema and SQL query runs as specialized native execution in the cloud—delivering
+                multi-core analytical scans, joins, and durable transactional commits at hardware speed.
               </p>
             </div>
             <div id="bento-engine" class="bento-chips"></div>
@@ -145,11 +145,11 @@
 
           <article class="bento-card">
             <div>
-              <div class="bento-num">02 // TRANSPORT</div>
+              <div class="bento-num">02 // PROTOCOL</div>
               <h3>HTTP/3 + ACTOWIRE v1</h3>
               <p>
-                Encrypted TLS 1.3 QUIC streams carrying 64-byte-aligned columnar and packed row-struct
-                frames directly into native typed arrays—eliminating JSON and protobuf deserialization.
+                Encrypted QUIC transport carrying 64-byte-aligned columnar and row-struct binary frames
+                directly into native typed arrays with zero JSON parsing overhead.
               </p>
             </div>
             <div id="bento-wire" class="bento-chips"></div>
@@ -157,11 +157,11 @@
 
           <article class="bento-card">
             <div>
-              <div class="bento-num">03 // DX &amp; AX</div>
-              <h3>Tiny Open SDKs + Local Shim</h3>
+              <div class="bento-num">03 // SDK &amp; EDGE</div>
+              <h3>Tiny Open Clients + Local Shim</h3>
               <p>
-                Generate ~75-line plain-struct clients for Python, TypeScript, and C11 alongside an
-                identical in-memory <code>LocalDevShim</code> and single-call MCP / OpenAPI agent manifest.
+                Generate compact typed clients in Python, TypeScript, and C alongside an identical in-memory
+                local runtime, single-call AI agent manifest, and an 8.36&nbsp;KiB WebAssembly edge target.
               </p>
             </div>
             <div id="bento-dx" class="bento-chips"></div>
@@ -179,7 +179,7 @@
             <h2 class="section-title">From schema to typed SDK in seconds.</h2>
           </div>
           <p class="section-sub">
-            Develop locally with zero dependencies, then point the exact same typed client at Actobase Cloud over HTTP/3.
+            Develop locally with zero dependencies, then point the exact same client at Actobase Cloud over HTTP/3.
           </p>
         </div>
 
@@ -189,7 +189,7 @@
               <button class="seg-btn is-active" type="button" data-qs="cli">CLI</button>
               <button class="seg-btn" type="button" data-qs="python">Python</button>
               <button class="seg-btn" type="button" data-qs="typescript">TypeScript</button>
-              <button class="seg-btn" type="button" data-qs="c11">C11</button>
+              <button class="seg-btn" type="button" data-qs="c">C</button>
               <button class="seg-btn" type="button" data-qs="mcp">AI Agents (MCP)</button>
             </div>
             <button id="qs-copy" class="btn btn-ghost btn-sm" type="button">Copy</button>
@@ -207,7 +207,7 @@
       </div>
       <div class="footer-links">
         <a href="#benchmarks">Benchmarks</a>
-        <a href="#architecture">Architecture</a>
+        <a href="#platform">Platform</a>
         <a href="#quickstart">Quickstart</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
         <a href="./openapi.json" target="_blank" rel="noopener">OpenAPI</a>
