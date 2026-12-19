@@ -21,7 +21,8 @@ actobase init
 actobase sql "SELECT 42 AS answer"
 ```
 
-- **Instant offline sandbox:** `actobase init --local` -> `actobase load data.csv --table items` -> `actobase sql "SELECT COUNT(*) FROM items"`
+- **Instant PATH & polite `act` alias:** Automatically links into an already-on-`$PATH` user-writable bin directory (such as `~/.local/bin`) with no manual `export PATH`, and adds a short `act` alias only when no existing `act` is on `$PATH` (opt out with `ACTOBASE_NO_ALIAS=1` or `ACTOBASE_NO_MODIFY_PATH=1`).
+- **Instant offline sandbox:** `actobase init --local` -> `actobase load data.csv --table items` -> `actobase sql "SELECT COUNT(*) FROM items"` (or `act ...`)
 - **Health & lifecycle:** `actobase status` · `actobase doctor` · `actobase upgrade pro` · `actobase logout`
 - **Clean uninstall:** `curl -fsSL https://actobase.com/install.sh | sh -s -- --uninstall`
 

@@ -17,6 +17,7 @@ curl -fsSL https://actobase.com/install.sh | sh
 actobase init
 actobase sql "SELECT 42 AS answer"
 ```
+Installs to `~/.actobase/bin/actobase` (SHA256 verified), auto-links into an already-on-`$PATH` user-writable bin dir (e.g. `~/.local/bin`) with zero prompts, and optionally creates a polite short `act` alias only if no existing `act` is on `$PATH` (flags: `ACTOBASE_NO_ALIAS=1`, `ACTOBASE_NO_MODIFY_PATH=1`).
 
 ### Offline Sandbox, Data Loading & Diagnostics
 ```sh

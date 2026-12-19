@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from urllib.parse import quote, urlparse
 
-CLI_VERSION = "1.2.0"
+CLI_VERSION = "1.4.1"
 DEFAULT_API_URL = "https://api.actobase.com"
 
 # ---------------------------------------------------------------------------
@@ -1344,7 +1344,15 @@ def _resolve_sql(sql: Optional[str], sql_file: Optional[str]) -> str:
     return text
 
 
+def _resolve_prog_name() -> str:
+    raw = Path(sys.argv[0]).name if sys.argv else ""
+    if raw in ("act", "acto", "actobase"):
+        return raw
+    return "actobase"
+
+
 def _build_parser() -> argparse.ArgumentParser:
+    prog_name = _resolve_prog_name()
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", dest="as_json", action="store_const", const=True, default=argparse.SUPPRESS, help="Emit compact JSON output.")
     common.add_argument("--api-url", dest="api_url", default=argparse.SUPPRESS, help="Override Actobase Cloud API URL.")
@@ -1353,7 +1361,7 @@ def _build_parser() -> argparse.ArgumentParser:
     common.add_argument("--insecure", dest="insecure", action="store_const", const=True, default=argparse.SUPPRESS, help="Skip TLS verification.")
 
     parser = argparse.ArgumentParser(
-        prog="actobase",
+        prog=prog_name,
         description="Actobase CLI — 1-command database onboarding, SQL, data loading, and HTTP/3 cloud control.",
         parents=[common],
     )
@@ -1555,10 +1563,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if as_json:
                 _print_json(res)
             else:
+                prog_name = _resolve_prog_name()
                 print(f"Endpoint    : {res['endpoint']}")
                 print(f"Credentials : {res['credentials_path']} ({res['credentials_mode']}, plan={res['plan']})")
                 print(f"Latency     : {res['latency_ms']:.2f} ms (SELECT 1 verified)")
-                print('Try         : actobase sql "SELECT 42 AS answer"')
+                print(f'Try         : {prog_name} sql "SELECT 42 AS answer"')
             return 0
 
         if args.command in ("sql", "query"):

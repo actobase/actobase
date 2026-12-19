@@ -47,7 +47,7 @@ from .client import (
     save_credentials,
 )
 
-CLI_VERSION = "1.4.0"
+CLI_VERSION = "1.4.1"
 MANIFEST_PATH = CLI_DIR / "agent_manifest.json"
 
 _VALID_TARGETS = ("python", "typescript", "c")
@@ -1756,7 +1756,15 @@ def _run_logout(args: argparse.Namespace) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def _resolve_prog_name() -> str:
+    raw = Path(sys.argv[0]).name if sys.argv else ""
+    if raw in ("act", "acto", "actobase"):
+        return raw
+    return "actobase"
+
+
 def _build_parser() -> argparse.ArgumentParser:
+    prog_name = _resolve_prog_name()
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
         "--json",
@@ -1796,7 +1804,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     parser = argparse.ArgumentParser(
-        prog="actobase",
+        prog=prog_name,
         description="Actobase CLI — 1-command database onboarding, SQL, data loading, and HTTP/3 SDK.",
         parents=[cp_common],
     )
@@ -2310,10 +2318,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if as_json:
                 _print_json(res, compact=True)
             else:
+                prog_name = _resolve_prog_name()
                 print(f"Endpoint    : {res['endpoint']}")
                 print(f"Credentials : {res['credentials_path']} ({res['credentials_mode']}, plan={res['plan']})")
                 print(f"Latency     : {res['latency_ms']:.2f} ms (SELECT 1 verified)")
-                print('Try         : actobase sql "SELECT 42 AS answer"')
+                print(f'Try         : {prog_name} sql "SELECT 42 AS answer"')
             return 0
 
         if args.command in ("sql", "query"):

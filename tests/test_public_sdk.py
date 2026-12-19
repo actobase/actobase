@@ -614,7 +614,7 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     mf = json.loads(pkg_mf_path.read_text(encoding="utf-8"))
     openapi = json.loads(site_openapi_path.read_text(encoding="utf-8"))
     assert mf["openapi"] == openapi, "Canonical manifest['openapi'] must equal site/openapi.json"
-    assert mf["version"] == "1.4.0" and openapi["info"]["version"] == "1.4.0"
+    assert mf["version"] == "1.4.1" and openapi["info"]["version"] == "1.4.1"
     assert "/v1/pricing/comparisons" in openapi["paths"] and "/v1/pricing/estimate" in openapi["paths"]
 
     # Every cli_command in the canonical manifest must parse cleanly against cli._build_parser()
@@ -1277,9 +1277,14 @@ def test_posix_installer_and_standalone_cli_e2e() -> None:
             fake_home.mkdir()
             cfg_dir = tmp / "cfg"
 
+            ro_sys_path = ":".join(
+                d for d in ("/usr/bin", "/bin") if os.path.isdir(d) and not os.access(d, os.W_OK)
+            ) or os.environ.get("PATH", "/usr/bin:/bin")
+
             base_env = {
-                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "PATH": ro_sys_path,
                 "HOME": str(fake_home),
+                "SHELL": "/bin/sh",
                 "ACTOBASE_INSTALL_BASE_URL": site_url,
                 "ACTOBASE_CONFIG_DIR": str(cfg_dir),
             }
@@ -1304,7 +1309,7 @@ def test_posix_installer_and_standalone_cli_e2e() -> None:
             assert installed_alias.is_symlink()
 
             p_ver = subprocess.run([str(installed_bin), "--version"], capture_output=True, text=True, env=base_env, check=False)
-            assert p_ver.returncode == 0 and p_ver.stdout.strip() == "actobase 1.2.0"
+            assert p_ver.returncode == 0 and p_ver.stdout.strip() == "actobase 1.4.1"
 
             # (a2) Tampered SHA256 must fail closed without installing
             bad_site = tmp / "tampered_site"
@@ -1808,6 +1813,15 @@ def test_cli_installer_and_csv_edge_cases() -> None:
         check=False,
     )
     assert p_emptydir.returncode != 0
+    for bad_env_key in ("ACTOBASE_BASE_URL", "ACTOBASE_INSTALL_BASE_URL"):
+        p_http = subprocess.run(
+            ["sh", str(install_sh)],
+            capture_output=True,
+            text=True,
+            env={**clean_env, "HOME": "/tmp/actobase-nonhttps-check", bad_env_key: "http://evil.example.com"},
+            check=False,
+        )
+        assert p_http.returncode != 0 and "HTTPS" in p_http.stderr, f"Non-HTTPS {bad_env_key} must fail closed: {p_http.stderr}"
 
     class _QuietSiteHandler(SimpleHTTPRequestHandler):
         def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A002
@@ -1963,6 +1977,354 @@ def test_cli_installer_and_csv_edge_cases() -> None:
     assert 'db.default_project_id or "default"' in app_js_text
 
 
+def test_installer_instant_path_and_polite_act_alias() -> None:
+    import functools
+    from http.server import SimpleHTTPRequestHandler
+
+    install_sh = REPO_ROOT / "site" / "install.sh"
+    site_dir = REPO_ROOT / "site"
+    ro_sys = ":".join(
+        d for d in ("/usr/bin", "/bin") if os.path.isdir(d) and not os.access(d, os.W_OK)
+    )
+    assert ro_sys, "Expected standard read-only system PATH (/usr/bin:/bin)"
+
+    class _QuietSiteHandler(SimpleHTTPRequestHandler):
+        def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A002
+            _ = (fmt, args)
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_QuietSiteHandler, directory=str(site_dir)))
+    httpd.daemon_threads = True
+    site_url = f"http://127.0.0.1:{httpd.server_address[1]}"
+    thread = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+    thread.start()
+
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+
+            # Mode 1: Writable $HOME/.local/bin already in $PATH, no 'act' collision
+            h1 = tmp / "m1_home"
+            lb1 = h1 / ".local" / "bin"
+            lb1.mkdir(parents=True)
+            env1 = {
+                "PATH": f"{lb1}:{ro_sys}",
+                "HOME": str(h1),
+                "SHELL": "/bin/bash",
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+                "ACTOBASE_CONFIG_DIR": str(tmp / "m1_cfg"),
+                "PYTHONDONTWRITEBYTECODE": "1",
+            }
+            p1 = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env1, timeout=15, check=False)
+            assert p1.returncode == 0, f"Mode 1 install failed: {p1.stderr}\n{p1.stdout}"
+            assert "Ready now:" in p1.stdout and "(alias: act)" in p1.stdout
+            assert "export PATH=" not in p1.stdout, f"Should not prompt export PATH when linked on PATH: {p1.stdout}"
+            assert not (h1 / ".bashrc").exists(), "Should not touch .bashrc when linked directly on PATH"
+            assert (lb1 / "actobase").is_symlink() and (lb1 / "act").is_symlink()
+
+            # Both `actobase` and `act` run IMMEDIATELY in the exact same shell with zero PATH edits
+            v_main = subprocess.run(["sh", "-c", "actobase --version"], capture_output=True, text=True, env=env1, check=False)
+            v_act = subprocess.run(["sh", "-c", "act --version"], capture_output=True, text=True, env=env1, check=False)
+            assert v_main.returncode == 0 and v_main.stdout.strip() == "actobase 1.4.1"
+            assert v_act.returncode == 0 and v_act.stdout.strip() == "actobase 1.4.1"
+
+            # argv[0] polish: `act --help`, `act init --local`, `act load`, `act sql`
+            h_act = subprocess.run(["sh", "-c", "act --help"], capture_output=True, text=True, env=env1, check=False)
+            assert h_act.returncode == 0 and h_act.stdout.startswith("usage: act ")
+            csv1 = tmp / "m1.csv"
+            csv1.write_text("id,val\n1,10\n2,32\n", encoding="utf-8")
+            r_act_flow = subprocess.run(
+                [
+                    "sh",
+                    "-c",
+                    f'act init --local --json >/dev/null && act load "{csv1}" --table nums --json >/dev/null && act sql "SELECT SUM(val) AS total FROM nums" --json',
+                ],
+                capture_output=True,
+                text=True,
+                env=env1,
+                check=False,
+            )
+            assert r_act_flow.returncode == 0, r_act_flow.stderr
+            assert json.loads(r_act_flow.stdout)["rows"] == [[42]]
+
+            # Re-running installer is idempotent and keeps both symlinks
+            p1_re = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env1, timeout=15, check=False)
+            assert p1_re.returncode == 0 and "(alias: act)" in p1_re.stdout and "Kept existing" not in p1_re.stdout
+
+            # Uninstall cleanly removes both ~/.actobase/bin and our ~/.local/bin symlinks
+            p1_un = subprocess.run(["sh", str(install_sh), "--uninstall"], capture_output=True, text=True, env=env1, check=False)
+            assert p1_un.returncode == 0
+            assert not (lb1 / "actobase").exists() and not (lb1 / "act").exists()
+            assert not (h1 / ".actobase" / "bin" / "actobase").exists()
+
+            # Mode 2: Writable $HOME/.local/bin in $PATH + pre-existing unrelated 'act' (both earlier & later on PATH!)
+            for order in ("earlier", "later"):
+                h2 = tmp / f"m2_{order}_home"
+                lb2 = h2 / ".local" / "bin"
+                other2 = h2 / "other_bin"
+                lb2.mkdir(parents=True)
+                other2.mkdir(parents=True)
+                foreign_act = other2 / "act"
+                foreign_act.write_text("#!/bin/sh\necho FOREIGN_ACT_UNTOUCHED\n", encoding="utf-8")
+                os.chmod(foreign_act, 0o755)
+                path2 = f"{other2}:{lb2}:{ro_sys}" if order == "earlier" else f"{lb2}:{other2}:{ro_sys}"
+                env2 = {
+                    "PATH": path2,
+                    "HOME": str(h2),
+                    "SHELL": "/bin/bash",
+                    "ACTOBASE_INSTALL_BASE_URL": site_url,
+                }
+                p2 = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env2, timeout=15, check=False)
+                assert p2.returncode == 0, f"Mode 2 ({order}) failed: {p2.stderr}\n{p2.stdout}"
+                assert "Kept existing 'act'" in p2.stdout and str(foreign_act) in p2.stdout
+                assert "Ready now:" in p2.stdout and "(alias: act)" not in p2.stdout
+                assert (lb2 / "actobase").is_symlink()
+                assert not (lb2 / "act").exists() and not (lb2 / "act").is_symlink()
+                v2 = subprocess.run(["sh", "-c", "actobase --version"], capture_output=True, text=True, env=env2, check=False)
+                assert v2.returncode == 0 and v2.stdout.strip() == "actobase 1.4.1"
+                f2 = subprocess.run(["sh", "-c", "act"], capture_output=True, text=True, env=env2, check=False)
+                assert f2.returncode == 0 and f2.stdout.strip() == "FOREIGN_ACT_UNTOUCHED"
+                # Uninstall must never touch unrelated 'act'
+                subprocess.run(["sh", str(install_sh), "--uninstall"], capture_output=True, text=True, env=env2, check=False)
+                assert foreign_act.is_file() and "FOREIGN_ACT_UNTOUCHED" in foreign_act.read_text(encoding="utf-8")
+
+            # Priority 2 writable custom dir under $HOME/ (ignoring /tmp)
+            h2p = tmp / "m2p_home"
+            custom_bin = h2p / "custom_tools" / "bin"
+            custom_bin.mkdir(parents=True)
+            env2p = {
+                "PATH": f"/tmp:{custom_bin}:{ro_sys}",
+                "HOME": str(h2p),
+                "SHELL": "/bin/sh",
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+            }
+            p2p = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env2p, timeout=15, check=False)
+            assert p2p.returncode == 0, p2p.stderr
+            assert (custom_bin / "actobase").is_symlink() and not Path("/tmp/actobase").exists()
+
+            # Mode 3: Read-only $PATH -> idempotent shell rc update (bash + fish) + prints export PATH hint
+            h3 = tmp / "m3_home"
+            h3.mkdir()
+            env3 = {
+                "PATH": ro_sys,
+                "HOME": str(h3),
+                "SHELL": "/bin/bash",
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+            }
+            p3a = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env3, timeout=15, check=False)
+            assert p3a.returncode == 0, p3a.stderr
+            assert "export PATH=" in p3a.stdout
+            bashrc = h3 / ".bashrc"
+            assert bashrc.is_file()
+            rc_once = bashrc.read_text(encoding="utf-8")
+            assert rc_once.count("# Actobase CLI") == 1 and rc_once.count(".actobase/bin") == 1
+
+            # Re-running installer writes the PATH block strictly ONCE
+            p3b = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env3, timeout=15, check=False)
+            assert p3b.returncode == 0, p3b.stderr
+            rc_twice = bashrc.read_text(encoding="utf-8")
+            assert rc_twice == rc_once and rc_twice.count("# Actobase CLI") == 1
+
+            # Fish shell idempotency
+            h3f = tmp / "m3_fish_home"
+            h3f.mkdir()
+            env3f = {
+                "PATH": ro_sys,
+                "HOME": str(h3f),
+                "SHELL": "/usr/bin/fish",
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+            }
+            assert subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env3f, check=False).returncode == 0
+            assert subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env3f, check=False).returncode == 0
+            fish_rc = h3f / ".config" / "fish" / "conf.d" / "actobase.fish"
+            assert fish_rc.is_file() and fish_rc.read_text(encoding="utf-8").count("# Actobase CLI") == 1
+
+            # Mode 4a: ACTOBASE_NO_MODIFY_PATH=1 leaves rc files completely untouched
+            h4a = tmp / "m4a_home"
+            h4a.mkdir()
+            env4a = {
+                "PATH": ro_sys,
+                "HOME": str(h4a),
+                "SHELL": "/bin/bash",
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+                "ACTOBASE_NO_MODIFY_PATH": "1",
+            }
+            p4a = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env4a, timeout=15, check=False)
+            assert p4a.returncode == 0, p4a.stderr
+            assert "export PATH=" in p4a.stdout
+            assert not (h4a / ".bashrc").exists() and not (h4a / ".profile").exists() and not (h4a / ".zshrc").exists()
+
+            # Mode 4b: ACTOBASE_NO_ALIAS=1 skips creating 'act' symlink everywhere
+            h4b = tmp / "m4b_home"
+            lb4b = h4b / ".local" / "bin"
+            lb4b.mkdir(parents=True)
+            env4b = {
+                "PATH": f"{lb4b}:{ro_sys}",
+                "HOME": str(h4b),
+                "SHELL": "/bin/bash",
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+                "ACTOBASE_NO_ALIAS": "1",
+            }
+            p4b = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=env4b, timeout=15, check=False)
+            assert p4b.returncode == 0, p4b.stderr
+            assert (lb4b / "actobase").is_symlink()
+            assert not (lb4b / "act").exists() and not (lb4b / "act").is_symlink()
+            assert not (h4b / ".actobase" / "bin" / "act").exists() and not (h4b / ".actobase" / "bin" / "act").is_symlink()
+            assert "(alias: act)" not in p4b.stdout
+
+            # Shell-safety & edge-case regressions under dash (or POSIX sh)
+            posix_sh = shutil.which("dash") or "sh"
+
+            # 1) Metacharacter injection in ACTOBASE_INSTALL_DIR (RCE-proof RC quoting + fail-closed \n / \r / :)
+            h_rce = tmp / "m5_rce_home"
+            h_rce.mkdir()
+            pwn_marker = tmp / "PWNED_RCE"
+            tricky_dir = tmp / f'dir "q" \'sq\' $(touch {pwn_marker})'
+            env_rce = {
+                "PATH": ro_sys,
+                "HOME": str(h_rce),
+                "SHELL": "/bin/bash",
+                "ACTOBASE_INSTALL_DIR": str(tricky_dir),
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+            }
+            p_rce = subprocess.run([posix_sh, str(install_sh)], capture_output=True, text=True, env=env_rce, timeout=15, check=False)
+            assert p_rce.returncode == 0, f"Metacharacter INSTALL_DIR failed: {p_rce.stderr}\n{p_rce.stdout}"
+            rc_rce = h_rce / ".bashrc"
+            assert rc_rce.is_file()
+            bash_bin = shutil.which("bash")
+            if bash_bin:
+                p_bn = subprocess.run([bash_bin, "-n", str(rc_rce)], capture_output=True, text=True, check=False)
+                assert p_bn.returncode == 0, f"bash -n failed on generated .bashrc: {p_bn.stderr}\n{rc_rce.read_text()}"
+                p_src = subprocess.run(
+                    [bash_bin, "-c", f'. "{rc_rce}" && actobase --version'],
+                    capture_output=True,
+                    text=True,
+                    env={"PATH": ro_sys, "HOME": str(h_rce)},
+                    check=False,
+                )
+                assert p_src.returncode == 0 and p_src.stdout.strip() == "actobase 1.4.1", p_src.stderr
+            p_dash_src = subprocess.run(
+                [posix_sh, "-c", f'. "{rc_rce}" && actobase --version'],
+                capture_output=True,
+                text=True,
+                env={"PATH": ro_sys, "HOME": str(h_rce)},
+                check=False,
+            )
+            assert p_dash_src.returncode == 0 and p_dash_src.stdout.strip() == "actobase 1.4.1", p_dash_src.stderr
+            assert not pwn_marker.exists(), "Sourcing generated .bashrc must never execute command substitution!"
+
+            # Reject newline, CR, and ':' fail-closed in ACTOBASE_INSTALL_DIR
+            for bad_dir in (f"{tmp}/bad\ninject", f"{tmp}/bad\rinject", f"{tmp}/bad:colon"):
+                env_bad = {
+                    "PATH": ro_sys,
+                    "HOME": str(h_rce),
+                    "SHELL": "/bin/bash",
+                    "ACTOBASE_INSTALL_DIR": bad_dir,
+                    "ACTOBASE_INSTALL_BASE_URL": site_url,
+                }
+                p_bad = subprocess.run([posix_sh, str(install_sh)], capture_output=True, text=True, env=env_bad, timeout=10, check=False)
+                assert p_bad.returncode != 0, f"Unsafe INSTALL_DIR {bad_dir!r} must fail closed"
+
+            # 2) Pre-existing foreign 'act' and 'acto' directly inside ACTOBASE_INSTALL_DIR survive install & --uninstall
+            h_same = tmp / "m6_same_dir_home"
+            lb_same = h_same / ".local" / "bin"
+            lb_same.mkdir(parents=True)
+            nektos_same = lb_same / "act"
+            nektos_same.write_text("#!/bin/sh\necho NEKTOS_ACT_SAME_DIR\n", encoding="utf-8")
+            os.chmod(nektos_same, 0o755)
+            foreign_acto = lb_same / "acto"
+            foreign_acto.write_text("#!/bin/sh\necho FOREIGN_ACTO_FILE\n", encoding="utf-8")
+            os.chmod(foreign_acto, 0o755)
+            env_same = {
+                "PATH": f"{lb_same}:{ro_sys}",
+                "HOME": str(h_same),
+                "SHELL": "/bin/bash",
+                "ACTOBASE_INSTALL_DIR": str(lb_same),
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+            }
+            p_same = subprocess.run([posix_sh, str(install_sh)], capture_output=True, text=True, env=env_same, timeout=15, check=False)
+            assert p_same.returncode == 0, f"Same-dir install failed: {p_same.stderr}\n{p_same.stdout}"
+            assert "Kept existing 'act'" in p_same.stdout
+            assert nektos_same.is_file() and not nektos_same.is_symlink()
+            assert "NEKTOS_ACT_SAME_DIR" in nektos_same.read_text(encoding="utf-8")
+            assert foreign_acto.is_file() and not foreign_acto.is_symlink()
+            assert "FOREIGN_ACTO_FILE" in foreign_acto.read_text(encoding="utf-8")
+            p_same_un = subprocess.run([posix_sh, str(install_sh), "--uninstall"], capture_output=True, text=True, env=env_same, timeout=15, check=False)
+            assert p_same_un.returncode == 0, p_same_un.stderr
+            assert not (lb_same / "actobase").exists()
+            assert nektos_same.is_file() and "NEKTOS_ACT_SAME_DIR" in nektos_same.read_text(encoding="utf-8")
+            assert foreign_acto.is_file() and "FOREIGN_ACTO_FILE" in foreign_acto.read_text(encoding="utf-8")
+
+            # 3) Read-only $PATH containing pre-existing 'act' -> Step C fallback must NOT create ~/.actobase/bin/act
+            h_ro_act = tmp / "m7_ro_act_home"
+            ro_act_dir = tmp / "m7_ro_act_bin"
+            h_ro_act.mkdir()
+            ro_act_dir.mkdir()
+            nektos_ro = ro_act_dir / "act"
+            nektos_ro.write_text("#!/bin/sh\necho NEKTOS_ACT_RO_PATH\n", encoding="utf-8")
+            os.chmod(nektos_ro, 0o755)
+            os.chmod(ro_act_dir, 0o555)
+            try:
+                env_ro_act = {
+                    "PATH": f"{ro_act_dir}:{ro_sys}",
+                    "HOME": str(h_ro_act),
+                    "SHELL": "/bin/bash",
+                    "ACTOBASE_INSTALL_BASE_URL": site_url,
+                }
+                p_ro_act = subprocess.run([posix_sh, str(install_sh)], capture_output=True, text=True, env=env_ro_act, timeout=15, check=False)
+                assert p_ro_act.returncode == 0, f"RO-PATH + foreign act failed: {p_ro_act.stderr}\n{p_ro_act.stdout}"
+                assert "Kept existing 'act'" in p_ro_act.stdout
+                assert not (h_ro_act / ".actobase" / "bin" / "act").exists()
+                assert not (h_ro_act / ".actobase" / "bin" / "act").is_symlink()
+                rc_ro = h_ro_act / ".bashrc"
+                assert rc_ro.is_file()
+                p_check_ro = subprocess.run(
+                    [posix_sh, "-c", f'. "{rc_ro}" && command -v act && act && actobase --version'],
+                    capture_output=True,
+                    text=True,
+                    env=env_ro_act,
+                    check=False,
+                )
+                assert p_check_ro.returncode == 0, p_check_ro.stderr
+                out_lines = [ln.strip() for ln in p_check_ro.stdout.splitlines() if ln.strip()]
+                assert out_lines[0] == str(nektos_ro), f"act was shadowed: {out_lines}"
+                assert out_lines[1] == "NEKTOS_ACT_RO_PATH", out_lines
+                assert out_lines[2] == "actobase 1.4.1", out_lines
+            finally:
+                os.chmod(ro_act_dir, 0o755)
+
+            # 4) Relative ACTOBASE_INSTALL_DIR="./relbin" -> canonicalized absolute symlink target
+            h_rel = tmp / "m8_rel_home"
+            lb_rel = h_rel / ".local" / "bin"
+            rel_cwd = tmp / "m8_work"
+            lb_rel.mkdir(parents=True)
+            rel_cwd.mkdir()
+            env_rel = {
+                "PATH": f"{lb_rel}:{ro_sys}",
+                "HOME": str(h_rel),
+                "SHELL": "/bin/bash",
+                "ACTOBASE_INSTALL_DIR": "./relbin",
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+            }
+            p_rel = subprocess.run([posix_sh, str(install_sh)], cwd=str(rel_cwd), capture_output=True, text=True, env=env_rel, timeout=15, check=False)
+            assert p_rel.returncode == 0, f"Relative INSTALL_DIR failed: {p_rel.stderr}\n{p_rel.stdout}"
+            link_rel = lb_rel / "actobase"
+            assert link_rel.is_symlink()
+            raw_target = os.readlink(link_rel)
+            assert os.path.isabs(raw_target), f"Symlink target must be absolute, got {raw_target!r}"
+            assert Path(raw_target).resolve() == (rel_cwd / "relbin" / "actobase").resolve()
+            # Must execute cleanly even from a completely different cwd!
+            p_rel_run = subprocess.run([posix_sh, "-c", "actobase --version"], cwd=str(tmp), capture_output=True, text=True, env=env_rel, check=False)
+            assert p_rel_run.returncode == 0 and p_rel_run.stdout.strip() == "actobase 1.4.1", p_rel_run.stderr
+            # Uninstalling with the same relative ACTOBASE_INSTALL_DIR cleanly removes the ~/.local/bin symlink too
+            p_rel_un = subprocess.run([posix_sh, str(install_sh), "--uninstall"], cwd=str(rel_cwd), capture_output=True, text=True, env=env_rel, check=False)
+            assert p_rel_un.returncode == 0, p_rel_un.stderr
+            assert not link_rel.exists() and not link_rel.is_symlink()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5.0)
+
+
 def test_pricing_calculator_data_and_js_parity() -> None:
     comp_path = REPO_ROOT / "site" / "data" / "platform_cost_comparisons.json"
     calc_js = REPO_ROOT / "site" / "pricing-calc.js"
@@ -2032,6 +2394,7 @@ if __name__ == "__main__":
     test_benchmarks_repro_kit()
     test_posix_installer_and_standalone_cli_e2e()
     test_cli_installer_and_csv_edge_cases()
+    test_installer_instant_path_and_polite_act_alias()
     test_pricing_calculator_data_and_js_parity()
     test_no_local_paths_in_public_repo()
     print("PUBLIC_SDK_TESTS_OK")
