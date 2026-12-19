@@ -23,6 +23,7 @@ acto signup --instant --save --json
 python3 benchmarks/repro.py --local-smoke
 
 # 4. Run any standalone developer example immediately
+python3 examples/declarative_app_quickstart/run_demo.py
 python3 examples/realtime_analytics/run_analytics.py
 python3 examples/fintech_ledger_oltp/run_ledger.py
 python3 examples/ai_agent_rag_graph/run_rag_graph.py
@@ -40,14 +41,15 @@ Every metric below is backed by verified runs with full result materialization a
 | **H2O `db-benchmark` 100M (`Q1–Q10`)** | **4.45 s** (`10/10`) | DuckDB `23.90 s` · chDB `25.83 s` · DataFusion `36.37 s` · Polars `64.66 s` | **5.37×** vs DuckDB · `5.81×` vs chDB · `8.18×` vs DataFusion · `14.54×` vs Polars |
 | **H2O `db-benchmark` 10M (`Q1–Q10`) vs 2026 Rivals** | **453 ms** (idle) / **1,132 ms** (same-run) | RayforceDB v3.6.0 `1,442 ms` · DuckDB v2.0.1 `2,385 ms` · DataFusion `3,379 ms` · chDB `3,849 ms` · Polars `4,772 ms` | **1.27×** vs RayforceDB v3.6.0 · **2.11×** vs DuckDB v2.0.1 · **4.22×** vs Polars (`100%` parity, max rel diff `7.23e-15`) |
 | **10M Selective/Rollup (`G1–G9`)** | **56.95 ms** (ad-hoc) / **8.20 ms** (optimized) | RayforceDB v3.6.0 `237.38 ms` · DuckDB v2.0.1 `223.76 ms` | **4.17×** ad-hoc / **28.96×** workload-optimized vs RayforceDB v3.6.0 |
-| **ClickBench 1M (`Q0–Q4`, `R1`, `Q12`)** | **3.38 ms** (`7/7`) | chDB `33.57 ms` · DataFusion `40.42 ms` · DuckDB `41.14 ms` · Polars `44.44 ms` | **9.95×** vs chDB · **12.19×** vs DuckDB + **`43 / 43`** verbatim SQL parity |
+| **ClickBench Full Suite (`43 / 43`, `500K × 105` cols)** | **164.26 ms** wall (`132.76 ms` kernel) · **`0` fallback** | DuckDB v2.0.1 `592.58 ms` | **3.61×** total wall (**4.46×** kernel, **3.89×** geomean wall, **5.65×** geomean kernel) · `Q28` **20.0×**, `Q39` **2.49×**, `Q27` **1.59×** · **`43 / 43`** exact parity |
+| **ClickBench 1M Multi-Engine Sweep (`7` queries)** | **3.38 ms** (`7/7`) | chDB `33.57 ms` · DataFusion `40.42 ms` · DuckDB `41.14 ms` · Polars `44.44 ms` | **9.95×** vs chDB · **12.19×** vs DuckDB · **13.17×** vs Polars |
 | **Graph Analytics (`100K` nodes, `2M` edges)** | **0.019 ms** 2-hop · **0.024 ms** shortest path | Kuzu v0.11.3 `36.48 ms` / `21.96 ms` · DuckDB v2.0.1 `3.64 ms` / `41.52 ms` | **1,900×** (2-hop) & **932×** (shortest path) vs Kuzu v0.11.3 (`100%` exact parity) |
 | **Vector Search (`100K × 768d`, Top-10)** | **13,188 QPS** CPU ANN (`99.86%`) · **42,709 QPS** (`b=1000`) / **47,440 QPS** (`b=256`) GPU exact (`100%`) | USearch v2.26.6 FP32 `9,083 QPS` · FAISS v1.16.1 CPU ANN `14,207 QPS` / Flat `1,737 QPS` · DuckDB `198 ms` cosine / `220 ms` dot | **1.45×** CPU ANN vs USearch FP32 · **24.6×** GPU exact (`b=1000`) vs FAISS Flat · **58.6×** filtered (`9,521 QPS`) vs DuckDB |
 | **Durable NVMe OLTP (`300K` accounts, `T=6`)** | **478.3 ms** (`batch=50`) · **7.99 ms** PK lookup | redb `1,208 ms` · SQLite (WAL) `1,682 ms` · LMDB `1,804 ms` · fjall `2,101 ms` | **2.53×** durable writes vs redb · **10.2×** PK lookups vs LMDB (`81.9 ms`) |
 | **MVCC/SSI OLTP (`Hermitage 7/7`, `100K` accts)** | **2,289 TPS** durable NVMe · **765.9K TPS** RAM | LMDB `340 TPS` durable · SQLite (WAL) `126 TPS` durable | **6.73×** vs LMDB · **18.12×** vs SQLite (`0` anomalies across `2,000` write-skew rounds) |
 | **Zero-Downtime DDL & Adaptive Layout (`1M` rows)** | **2.37 µs** `ADD FIELD` · **1.51 µs** layout switch | Static row vs static columnar tradeoffs | `21.7M ops/s` live during migration · **18.81×** vs static row on scans · `0` flaps |
 | **Multi-Tenant RLS + Reactive Fanout** | **10 / 10** attacks blocked · **186 µs** fanout p50 | `100` live subscribers · `52,000` ordered deltas | `0` cross-tenant leaks · `0` phantom alerts · **`1.27 ms`** 1-call hybrid OLTP+Vector+Graph |
-| **SQL Parity & Formal Safety** | **622 / 622** `sqllogictest` · **50** formal proofs | SQLite 3 oracle · `120 / 120` crash-recovery fault seeds | **`100.0%`** semantic parity (`5.73M` active queries) · `180,000` ops / `600` recoveries / `0` failures |
+| **SQL Parity & Formal Verification** | **113 / 113** formal proofs · **622 / 622** `sqllogictest` | `6` verified core pillars (`0` unproved assumptions) · `120 / 120` crash fault seeds | **`100.0%`** SQLite 3 semantic parity (`5.73M` active queries) · `30+20+17+14+16+16` proofs · `180,000` ops / `600` recoveries / `0` failures |
 | **Wire, HTTP/3, Edge WASM & Agent Billing** | **74.3 GB/s** wire · **0.257 ms** H3 ping · **8.36 KiB** WASM | JSON `1,303 ms` (`2,687×`) · `sql.js` `329.7 KiB` | `0.64 ms` instant signup (`586 B` / `~147` tokens) · `1.77 ms` `x402` settle |
 
 ---
@@ -58,6 +60,7 @@ Every example below runs standalone out of the box (`python3 ...`, exit `0`) wit
 
 | Example | What It Demonstrates | Run Command |
 |---|---|---|
+| **[`examples/declarative_app_quickstart/`](examples/declarative_app_quickstart/README.md)** | Single-file declarative `.act` app (~47 LOC): auth roles, mandatory RLS, dual Stripe + `x402` plans, OLTP + Vector RAG + OLAP entities, typed SDK codegen, live reactive streams & `sqlite3` parity | `python3 examples/declarative_app_quickstart/run_demo.py` |
 | **[`examples/realtime_analytics/`](examples/realtime_analytics/README.md)** | Columnar `WebEvents` schema, Python/TS/C codegen, `ACTOWIRE v1` binary batch encode/decode vs JSON, multi-group SQL rollups & `sqlite3` parity | `python3 examples/realtime_analytics/run_analytics.py` |
 | **[`examples/fintech_ledger_oltp/`](examples/fintech_ledger_oltp/README.md)** | Multi-table row + columnar fintech ledger, multi-tenant atomic transfers, cross-tenant & insufficient-funds guards, row-struct `ACTOWIRE v1` & balance conservation | `python3 examples/fintech_ledger_oltp/run_ledger.py` |
 | **[`examples/ai_agent_rag_graph/`](examples/ai_agent_rag_graph/README.md)** | Declarative multi-model schema (`tables` + `rel` graph links + `768d` vector index + tenant RLS), cross-tenant edge quarantine, hybrid RAG + 2-hop graph & MCP manifest inspection | `python3 examples/ai_agent_rag_graph/run_rag_graph.py` |
@@ -143,6 +146,7 @@ actobase/
 │   ├── local_shim.py                # In-memory LocalDevShim matching Cloud SQL semantics
 │   └── agent_manifest.json          # Canonical MCP + OpenAPI 3.1 discovery manifest
 ├── examples/
+│   ├── declarative_app_quickstart/  # Compact declarative .act app + SDK codegen + OLTP/RAG/Reactive
 │   ├── realtime_analytics/          # Web analytics pipeline + ACTOWIRE v1 + SQL parity
 │   ├── fintech_ledger_oltp/         # Multi-tenant double-entry OLTP ledger + row-struct wire
 │   ├── ai_agent_rag_graph/          # Multi-model RAG + knowledge graph + tenant RLS + MCP manifest

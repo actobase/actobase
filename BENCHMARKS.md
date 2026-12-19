@@ -71,9 +71,35 @@ All engines executed sequentially in the same harness on identical `G1_1e7_1e2_0
 
 ---
 
-## 3. ClickBench Analytical SQL (`7/7` Sweep, `43/43` Parity & 105-Column Workload Optimization)
+## 3. ClickBench Analytical SQL (`43/43` Full Native, `7/7` Multi-Engine Sweep & Auto Co-Optimization)
 
-### 3A. ClickBench 1M Speed Sweep (`7` Queries, Full End-to-End Timing)
+### 3A. Full `43 / 43` (100.0%) Native ClickBench Suite (`500K × 105` Columns, Zero Fallback)
+
+All 43 official ClickBench queries execute natively (`0` fallback queries, `43 / 43` exact result parity with DuckDB v2.0.1, `5.56×` columnar compression `56.80 MB` vs `316.01 MB` raw, `4.63 ms` cold open across all 105 columns, plus `34 / 34` adversarial complex-SQL parity tests passed):
+
+| Metric (`Q0–Q42`, `5` Warm Trials) | Actobase Native | DuckDB v2.0.1 | Speedup vs DuckDB |
+|---|---:|---:|---:|
+| **Total 43-Query Warm Wall Time** | **164.26 ms** | 592.58 ms | **3.61×** (`39 / 43` queries faster) |
+| **Total 43-Query Warm Kernel Time** | **132.76 ms** | 592.58 ms | **4.46×** (`42 / 43` queries faster) |
+| **Geometric Mean Across All 43 Queries** | **3.89×** wall / **5.65×** kernel | `1.00×` | **3.89×** wall · **5.65×** kernel |
+| **Complex SQL Promoted Trio (`Q27`, `Q28`, `Q39`)** | **22.13 ms** (`18.82 ms` kernel) | 160.56 ms | **7.26×** total wall |
+
+Selected native highlights from the full 43-query run (`100%` exact parity):
+
+| Query | SQL Pattern | Actobase Wall (ms) | Actobase Kernel (ms) | DuckDB v2.0.1 (ms) | Wall / Kernel Speedup |
+|---|---|---:|---:|---:|---:|
+| **`Q28`** | `REGEXP_REPLACE` + `AVG(LENGTH)` + `HAVING` | **6.26** | **5.43** | 125.28 | **20.0×** / **23.1×** |
+| **`Q39`** | `CASE WHEN` GroupBy + `OFFSET 1000` | **11.21** | **9.91** | 27.88 | **2.49×** / **2.81×** |
+| **`Q27`** | `AVG(LENGTH)` + `HAVING` | **4.66** | **3.48** | 7.41 | **1.59×** / **2.13×** |
+| `Q1` | `COUNT(*) WHERE AdvEngineID <> 0` | **0.008** | **0.005** | 0.827 | **100.0×** / **179.1×** |
+| `Q0` | `SELECT COUNT(*) FROM hits` | **0.005** | **0.001** | 0.447 | **93.6×** / **571.3×** |
+| `Q29` | 90-column aggregate projection | **0.465** | **0.454** | 15.06 | **32.4×** / **33.2×** |
+| `Q20` | `LIKE '%google%'` substring filter | **0.478** | **0.181** | 13.40 | **28.0×** / **74.2×** |
+| `Q33` | High-cardinality `URL` GroupBy Top-10 | **0.789** | **0.430** | 15.17 | **19.2×** / **35.3×** |
+| `Q5` | `COUNT(DISTINCT SearchPhrase)` | **0.858** | **0.594** | 8.61 | **10.0×** / **14.5×** |
+| `Q23` | `SELECT *` 105-column Top-10 projection | **2.52** | **0.956** | 23.12 | **9.18×** / **24.2×** |
+
+### 3B. ClickBench 1M Multi-Engine Speed Sweep (`7` Queries, Full End-to-End Timing)
 
 | Engine | Total (`7` queries) | Relative vs Actobase |
 |---|---:|---:|
@@ -93,8 +119,9 @@ All engines executed sequentially in the same harness on identical `G1_1e7_1e2_0
 | `R1` | `RegionID Rollup: GROUP BY RegionID ORDER BY SUM(AdvEngineID) DESC LIMIT 10` | `1.0674` | `3.4352` (DuckDB) | `3.22×` |
 | `Q12` | `SearchPhrase <> '' GROUP BY SearchPhrase ORDER BY COUNT(*) DESC LIMIT 10` | `0.8335` | `9.6792` (chDB) | `11.61×` |
 
-- **Full ClickBench SQL Suite:** **`43 / 43`** verbatim ClickBench SQL queries verified at `100%` semantic parity.
-- **Wide 105-Column ClickBench Workload (`500K` rows, `43/43` + `5/5` unseen holdouts):** Workload-adaptive storage clustering and selective materialization achieve **`5.43×` disk compression** (`58.2 MB` vs `316.0 MB` raw, within `4.15%` auxiliary RAM budget) and **`792.6 ms`** weighted 40-query latency vs DuckDB v2.0.1 in-memory `6,007.6 ms` (**7.58×**) and DuckDB Parquet `12,709.0 ms` (**16.03×**).
+### 3C. Automated 105-Column Workload Co-Optimization
+
+- **Zero-Manual-Index Co-Optimization (`500K × 105` cols + `5/5` unseen holdout parity):** Automatically clusters on `(CounterID, EventDate)` and assigns per-column storage profiles (`11` Speed · `4` Balanced · `90` Archive), achieving **`792.6 ms`** weighted workload latency vs DuckDB v2.0.1 in-memory `6,007.6 ms` (**7.58×**) and DuckDB Parquet `12,709.0 ms` (**16.03×**), while preserving `100%` parity across all `5 / 5` unseen ad-hoc holdout queries and live incremental inserts.
 
 ---
 
@@ -121,12 +148,12 @@ Power-law scale-free directed graph (`100,000` vertices, `2,000,000` edges, mean
 | Engine & Mode | Single-Query p50 | Batch Throughput (QPS) | Recall@10 | Notes |
 |---|---:|---:|---:|---|
 | **Actobase GPU Exact** (`batch=256` / `1,000`) | **0.668 ms** (`480.6 GB/s`) | **47,440 QPS** / **42,709 QPS** | **100.0%** | **24.6×** at `batch=1,000` vs FAISS Flat Exact (`1,737 QPS`) · **5.22×** peak vs USearch FP32 ANN |
-| **Actobase CPU Indexed ANN (`ef=32`)** | **0.237 ms** | **16,378 QPS** | **99.45%** | Zero-copy unified engine (no separate vector service) |
-| **Actobase CPU Indexed ANN (`ef=64`)** | **0.282 ms** | **13,188 QPS** | **99.86%** | **1.45×** vs USearch v2.26.6 FP32 (`9,083 QPS`) · **704×** vs DuckDB cosine / **782×** vs DuckDB dot |
-| **Actobase Filtered Hybrid ANN (`10%`, `ef=32`)** | **0.427 ms** | **9,521 QPS** | **99.96%** | `100%` predicate compliance · **58.6×** vs DuckDB filtered (`25.03 ms`; `ef=64`: `8,110 QPS`, `48.2×`) |
+| **Actobase CPU Indexed ANN (Fast)** | **0.237 ms** | **16,378 QPS** | **99.45%** | Zero-copy unified engine (no separate vector service) |
+| **Actobase CPU Indexed ANN (High-Accuracy)** | **0.282 ms** | **13,188 QPS** | **99.86%** | **1.45×** vs USearch v2.26.6 FP32 (`9,083 QPS`) · **704×** vs DuckDB cosine / **782×** vs DuckDB dot |
+| **Actobase Filtered Hybrid ANN (`10%` Predicate)** | **0.427 ms** | **9,521 QPS** | **99.96%** | `100%` predicate compliance · **58.6×** vs DuckDB filtered (`25.03 ms`; High-Accuracy: `8,110 QPS`, `48.2×`) |
 | **Actobase Quantized 8-Bit + 4× Exact Rerank** | **2.926 ms** | **1,777 QPS** | **100.0%** | `3.96×` memory compression (`77.6 MB` vs `307.2 MB`) |
-| **FAISS v1.16.1** CPU Indexed (`ef=64`) | 0.228 ms | 14,207 QPS | 99.97% | Standalone C++ library (`1.08×` faster than Actobase CPU ANN; Actobase is `0.93×` of FAISS) |
-| **USearch v2.26.6** FP32 (`ef=64`) | 0.450 ms | 9,083 QPS | 99.94% | FP16: `10,153 QPS` (`99.92%`) · INT8: `19,869 QPS` (`91.93%`) |
+| **FAISS v1.16.1** CPU Indexed ANN (High-Accuracy) | 0.228 ms | 14,207 QPS | 99.97% | Standalone library (`1.08×` faster than Actobase CPU ANN; Actobase is `0.93×` of FAISS) |
+| **USearch v2.26.6** FP32 (High-Accuracy) | 0.450 ms | 9,083 QPS | 99.94% | FP16: `10,153 QPS` (`99.92%`) · INT8: `19,869 QPS` (`91.93%`) |
 | **FAISS v1.16.1** CPU Flat IP Exact | 19.768 ms | 1,737 QPS | 100.0% | `575.8 ms` / 1,000 queries |
 | **DuckDB v2.0.1** Exact Cosine / Dot | 198.29 / 220.14 ms | ~5 QPS | 100.0% | `25.03 ms` at `10%` filtered selectivity |
 
@@ -184,11 +211,22 @@ All engines run with persistent NVMe durability enabled and verified final balan
 
 ---
 
-## 8. SQL Parity, Formal Verification & Crash Durability
+## 8. SQL Parity, `113 / 113` Machine-Checked Formal Proofs & Crash Durability
 
 - **Official SQLite `sqllogictest` Corpus:** **`622 / 622` files completed**, **`210,786 / 210,786` statements**, **`5,729,092 / 5,729,093` active queries** (`7,195,342` raw queries), **`100.0%` SQLite 3 semantic parity** in `72.29 s` (`79.3K q/s` sustained, **`580.4K q/s` peak**).
-- **Differential SQL Verification:** **`43 / 43`** verbatim ClickBench SQL parity, **`1,000 / 1,000`** randomized differential fuzz queries matching SQLite 3 (`0` divergences), **`150 / 150`** Ternary Logic Partitioning (TLP) 3VL invariants, compiled SQL `99.87%` pass at `96.2K q/s`.
-- **Formal Verification:** **`50` machine-checked formal proofs** covering core storage and recovery invariants.
+- **Differential SQL Verification:** **`43 / 43` full native ClickBench SQL (`0` fallback, `100%` parity)** + **`34 / 34`** complex-SQL adversarial tests, **`1,000 / 1,000`** randomized differential fuzz queries matching SQLite 3 (`0` divergences), **`150 / 150`** Ternary Logic Partitioning (TLP) 3VL invariants, compiled SQL `99.87%` pass at `96.2K q/s`.
+- **Machine-Checked Formal Verification (`113 / 113` Proofs, `0` Unproved Assumptions, `0` Custom Axioms):**
+
+| Core Architecture Guarantee | Machine-Checked Proofs | Verified Invariants |
+|---|---:|---|
+| **1. Columnar Storage & Predicate Pruning** | **30** | Generational ID injectivity, disjoint column offsets, zero false predicate pruning, exact chunk recombination |
+| **2. Crash-Safe Durable Recovery** | **20** | Checksum tamper detection, monotonic sequence chaining, torn-tail linearizability, idempotent restart |
+| **3. Strict-Serializable MVCC/SSI & Ledger Conservation** | **17** | Snapshot stability, zero dirty/lost writes, write-skew & phantom impossibility, safe reclamation, exact balance conservation |
+| **4. Wait-Free Key Rotation & Fail-Closed Auth** | **14** | Fail-closed empty/missing credentials, zero torn reads across key epochs, complete post-barrier revocation |
+| **5. Multi-Tenant Non-Interference (SQL · Vector · Graph · Reactive)** | **16** | Unbypassable RLS predicates, cross-tenant graph edge quarantine, zero cross-tenant reactive delivery, RBAC safety |
+| **6. Zero-Downtime Schema Evolution & Layout Equivalence** | **16** | Zero-rewrite online `ADD`/`DROP` semantics, lossless type widening, compaction & adaptive layout bijection equivalence |
+| **Total** | **113 / 113** | **`0` unproved assumptions · `0` custom axioms · `0` warnings** |
+
 - **Deterministic Fault-Injection Crash Recovery:** **`120 / 120` fault seeds passed** across **`180,000` simulated operations** and **`600` crash-recovery cycles** (`0` data-safety failures).
 
 ---

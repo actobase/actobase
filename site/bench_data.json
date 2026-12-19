@@ -719,7 +719,7 @@
         "totals_ms": {
           "actobase": 8.196,
           "duckdb": 223.759,
-          "rayforce": 237.38
+          "rayforce": 237.382
         },
         "queries": [
           {
@@ -842,7 +842,7 @@
         "totals_ms": {
           "actobase": 9.518,
           "duckdb": 223.759,
-          "rayforce": 237.38
+          "rayforce": 237.382
         },
         "queries": [
           {
@@ -965,7 +965,7 @@
         "totals_ms": {
           "actobase": 56.954,
           "duckdb": 223.759,
-          "rayforce": 237.38
+          "rayforce": 237.382
         },
         "queries": [
           {
@@ -1145,6 +1145,499 @@
           "actobase_ms": 5.246,
           "duckdb_ms": 2.326,
           "speedup": 0.44,
+          "parity_ok": true
+        }
+      ]
+    },
+    "clickbench_native_43": {
+      "rows": 500000,
+      "columns": 105,
+      "native_count": 43,
+      "total_queries": 43,
+      "native_pct": 100.0,
+      "fallback_count": 0,
+      "parity_passed": 43,
+      "parity_total": 43,
+      "wall_wins": 39,
+      "kernel_wins": 42,
+      "duckdb_version": "2.0.1",
+      "compression_ratio": 5.56,
+      "raw_mb": 316.01,
+      "disk_mb": 56.8,
+      "cold_open_105cols_ms": 4.63,
+      "actobase_wall_ms": 164.26,
+      "actobase_kernel_ms": 132.76,
+      "duckdb_wall_ms": 592.58,
+      "total_wall_speedup_x": 3.61,
+      "total_kernel_speedup_x": 4.46,
+      "geomean_wall_speedup_x": 3.89,
+      "geomean_kernel_speedup_x": 5.65,
+      "promoted_3q_actobase_wall_ms": 22.13,
+      "promoted_3q_duckdb_wall_ms": 160.56,
+      "promoted_3q_wall_speedup_x": 7.26,
+      "adversarial_complex_sql_passed": 34,
+      "adversarial_complex_sql_total": 34,
+      "spotlight_complex_sql": [
+        {
+          "id": "Q28",
+          "pattern": "REGEXP_REPLACE + AVG(LENGTH) + HAVING",
+          "detail": "Regex domain extraction, UTF-8 length average, and post-aggregate filtering",
+          "actobase_wall_ms": 6.26,
+          "actobase_kernel_ms": 5.43,
+          "duckdb_wall_ms": 125.28,
+          "wall_speedup_x": 20.0,
+          "kernel_speedup_x": 23.05
+        },
+        {
+          "id": "Q39",
+          "pattern": "CASE WHEN GroupBy + OFFSET 1000",
+          "detail": "Multi-branch conditional grouping with deep pagination offset",
+          "actobase_wall_ms": 11.21,
+          "actobase_kernel_ms": 9.91,
+          "duckdb_wall_ms": 27.88,
+          "wall_speedup_x": 2.49,
+          "kernel_speedup_x": 2.81
+        },
+        {
+          "id": "Q27",
+          "pattern": "AVG(LENGTH) + HAVING",
+          "detail": "String length aggregation with group-level HAVING predicate",
+          "actobase_wall_ms": 4.66,
+          "actobase_kernel_ms": 3.48,
+          "duckdb_wall_ms": 7.41,
+          "wall_speedup_x": 1.59,
+          "kernel_speedup_x": 2.13
+        }
+      ],
+      "queries": [
+        {
+          "id": "Q0",
+          "actobase_wall_ms": 0.005,
+          "actobase_kernel_ms": 0.001,
+          "duckdb_wall_ms": 0.447,
+          "wall_speedup_x": 93.62,
+          "kernel_speedup_x": 571.25,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q1",
+          "actobase_wall_ms": 0.008,
+          "actobase_kernel_ms": 0.005,
+          "duckdb_wall_ms": 0.827,
+          "wall_speedup_x": 99.97,
+          "kernel_speedup_x": 179.05,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q2",
+          "actobase_wall_ms": 0.788,
+          "actobase_kernel_ms": 0.779,
+          "duckdb_wall_ms": 1.078,
+          "wall_speedup_x": 1.37,
+          "kernel_speedup_x": 1.38,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q3",
+          "actobase_wall_ms": 0.488,
+          "actobase_kernel_ms": 0.238,
+          "duckdb_wall_ms": 1.923,
+          "wall_speedup_x": 3.94,
+          "kernel_speedup_x": 8.07,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q4",
+          "actobase_wall_ms": 4.223,
+          "actobase_kernel_ms": 3.912,
+          "duckdb_wall_ms": 6.002,
+          "wall_speedup_x": 1.42,
+          "kernel_speedup_x": 1.53,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q5",
+          "actobase_wall_ms": 0.858,
+          "actobase_kernel_ms": 0.594,
+          "duckdb_wall_ms": 8.614,
+          "wall_speedup_x": 10.04,
+          "kernel_speedup_x": 14.49,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q6",
+          "actobase_wall_ms": 0.036,
+          "actobase_kernel_ms": 0.023,
+          "duckdb_wall_ms": 1.06,
+          "wall_speedup_x": 29.09,
+          "kernel_speedup_x": 46.79,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q7",
+          "actobase_wall_ms": 2.86,
+          "actobase_kernel_ms": 2.172,
+          "duckdb_wall_ms": 2.812,
+          "wall_speedup_x": 0.98,
+          "kernel_speedup_x": 1.29,
+          "win": false,
+          "parity_ok": true
+        },
+        {
+          "id": "Q8",
+          "actobase_wall_ms": 4.111,
+          "actobase_kernel_ms": 3.64,
+          "duckdb_wall_ms": 6.745,
+          "wall_speedup_x": 1.64,
+          "kernel_speedup_x": 1.85,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q9",
+          "actobase_wall_ms": 6.075,
+          "actobase_kernel_ms": 5.269,
+          "duckdb_wall_ms": 14.732,
+          "wall_speedup_x": 2.42,
+          "kernel_speedup_x": 2.8,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q10",
+          "actobase_wall_ms": 6.132,
+          "actobase_kernel_ms": 4.976,
+          "duckdb_wall_ms": 12.092,
+          "wall_speedup_x": 1.97,
+          "kernel_speedup_x": 2.43,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q11",
+          "actobase_wall_ms": 8.063,
+          "actobase_kernel_ms": 6.826,
+          "duckdb_wall_ms": 15.072,
+          "wall_speedup_x": 1.87,
+          "kernel_speedup_x": 2.21,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q12",
+          "actobase_wall_ms": 2.029,
+          "actobase_kernel_ms": 1.255,
+          "duckdb_wall_ms": 9.024,
+          "wall_speedup_x": 4.45,
+          "kernel_speedup_x": 7.19,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q13",
+          "actobase_wall_ms": 6.461,
+          "actobase_kernel_ms": 5.367,
+          "duckdb_wall_ms": 12.492,
+          "wall_speedup_x": 1.93,
+          "kernel_speedup_x": 2.33,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q14",
+          "actobase_wall_ms": 4.085,
+          "actobase_kernel_ms": 3.215,
+          "duckdb_wall_ms": 12.048,
+          "wall_speedup_x": 2.95,
+          "kernel_speedup_x": 3.75,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q15",
+          "actobase_wall_ms": 3.299,
+          "actobase_kernel_ms": 2.777,
+          "duckdb_wall_ms": 7.363,
+          "wall_speedup_x": 2.23,
+          "kernel_speedup_x": 2.65,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q16",
+          "actobase_wall_ms": 6.218,
+          "actobase_kernel_ms": 5.497,
+          "duckdb_wall_ms": 17.324,
+          "wall_speedup_x": 2.79,
+          "kernel_speedup_x": 3.15,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q17",
+          "actobase_wall_ms": 4.448,
+          "actobase_kernel_ms": 3.765,
+          "duckdb_wall_ms": 14.745,
+          "wall_speedup_x": 3.31,
+          "kernel_speedup_x": 3.92,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q18",
+          "actobase_wall_ms": 13.686,
+          "actobase_kernel_ms": 13.051,
+          "duckdb_wall_ms": 37.393,
+          "wall_speedup_x": 2.73,
+          "kernel_speedup_x": 2.87,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q19",
+          "actobase_wall_ms": 1.728,
+          "actobase_kernel_ms": 1.331,
+          "duckdb_wall_ms": 1.666,
+          "wall_speedup_x": 0.96,
+          "kernel_speedup_x": 1.25,
+          "win": false,
+          "parity_ok": true
+        },
+        {
+          "id": "Q20",
+          "actobase_wall_ms": 0.478,
+          "actobase_kernel_ms": 0.181,
+          "duckdb_wall_ms": 13.401,
+          "wall_speedup_x": 28.04,
+          "kernel_speedup_x": 74.15,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q21",
+          "actobase_wall_ms": 5.032,
+          "actobase_kernel_ms": 3.669,
+          "duckdb_wall_ms": 20.78,
+          "wall_speedup_x": 4.13,
+          "kernel_speedup_x": 5.66,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q22",
+          "actobase_wall_ms": 6.303,
+          "actobase_kernel_ms": 5.482,
+          "duckdb_wall_ms": 39.016,
+          "wall_speedup_x": 6.19,
+          "kernel_speedup_x": 7.12,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q23",
+          "actobase_wall_ms": 2.518,
+          "actobase_kernel_ms": 0.956,
+          "duckdb_wall_ms": 23.119,
+          "wall_speedup_x": 9.18,
+          "kernel_speedup_x": 24.18,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q24",
+          "actobase_wall_ms": 1.475,
+          "actobase_kernel_ms": 0.746,
+          "duckdb_wall_ms": 6.258,
+          "wall_speedup_x": 4.24,
+          "kernel_speedup_x": 8.39,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q25",
+          "actobase_wall_ms": 2.519,
+          "actobase_kernel_ms": 2.148,
+          "duckdb_wall_ms": 10.408,
+          "wall_speedup_x": 4.13,
+          "kernel_speedup_x": 4.85,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q26",
+          "actobase_wall_ms": 1.227,
+          "actobase_kernel_ms": 0.454,
+          "duckdb_wall_ms": 5.259,
+          "wall_speedup_x": 4.29,
+          "kernel_speedup_x": 11.58,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q27",
+          "actobase_wall_ms": 4.657,
+          "actobase_kernel_ms": 3.476,
+          "duckdb_wall_ms": 7.412,
+          "wall_speedup_x": 1.59,
+          "kernel_speedup_x": 2.13,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q28",
+          "actobase_wall_ms": 6.265,
+          "actobase_kernel_ms": 5.434,
+          "duckdb_wall_ms": 125.276,
+          "wall_speedup_x": 20.0,
+          "kernel_speedup_x": 23.05,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q29",
+          "actobase_wall_ms": 0.465,
+          "actobase_kernel_ms": 0.454,
+          "duckdb_wall_ms": 15.062,
+          "wall_speedup_x": 32.36,
+          "kernel_speedup_x": 33.21,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q30",
+          "actobase_wall_ms": 5.577,
+          "actobase_kernel_ms": 4.399,
+          "duckdb_wall_ms": 11.629,
+          "wall_speedup_x": 2.09,
+          "kernel_speedup_x": 2.64,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q31",
+          "actobase_wall_ms": 4.972,
+          "actobase_kernel_ms": 4.169,
+          "duckdb_wall_ms": 14.86,
+          "wall_speedup_x": 2.99,
+          "kernel_speedup_x": 3.56,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q32",
+          "actobase_wall_ms": 8.963,
+          "actobase_kernel_ms": 8.061,
+          "duckdb_wall_ms": 17.36,
+          "wall_speedup_x": 1.94,
+          "kernel_speedup_x": 2.15,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q33",
+          "actobase_wall_ms": 0.789,
+          "actobase_kernel_ms": 0.43,
+          "duckdb_wall_ms": 15.171,
+          "wall_speedup_x": 19.23,
+          "kernel_speedup_x": 35.26,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q34",
+          "actobase_wall_ms": 4.879,
+          "actobase_kernel_ms": 3.934,
+          "duckdb_wall_ms": 11.87,
+          "wall_speedup_x": 2.43,
+          "kernel_speedup_x": 3.02,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q35",
+          "actobase_wall_ms": 7.001,
+          "actobase_kernel_ms": 5.447,
+          "duckdb_wall_ms": 5.479,
+          "wall_speedup_x": 0.78,
+          "kernel_speedup_x": 1.01,
+          "win": false,
+          "parity_ok": true
+        },
+        {
+          "id": "Q36",
+          "actobase_wall_ms": 2.735,
+          "actobase_kernel_ms": 1.595,
+          "duckdb_wall_ms": 7.952,
+          "wall_speedup_x": 2.91,
+          "kernel_speedup_x": 4.98,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q37",
+          "actobase_wall_ms": 2.238,
+          "actobase_kernel_ms": 1.217,
+          "duckdb_wall_ms": 12.154,
+          "wall_speedup_x": 5.43,
+          "kernel_speedup_x": 9.98,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q38",
+          "actobase_wall_ms": 2.298,
+          "actobase_kernel_ms": 1.497,
+          "duckdb_wall_ms": 9.447,
+          "wall_speedup_x": 4.11,
+          "kernel_speedup_x": 6.31,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q39",
+          "actobase_wall_ms": 11.209,
+          "actobase_kernel_ms": 9.912,
+          "duckdb_wall_ms": 27.875,
+          "wall_speedup_x": 2.49,
+          "kernel_speedup_x": 2.81,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q40",
+          "actobase_wall_ms": 2.399,
+          "actobase_kernel_ms": 1.604,
+          "duckdb_wall_ms": 1.538,
+          "wall_speedup_x": 0.64,
+          "kernel_speedup_x": 0.96,
+          "win": false,
+          "parity_ok": true
+        },
+        {
+          "id": "Q41",
+          "actobase_wall_ms": 1.907,
+          "actobase_kernel_ms": 1.096,
+          "duckdb_wall_ms": 2.228,
+          "wall_speedup_x": 1.17,
+          "kernel_speedup_x": 2.03,
+          "win": true,
+          "parity_ok": true
+        },
+        {
+          "id": "Q42",
+          "actobase_wall_ms": 2.755,
+          "actobase_kernel_ms": 1.708,
+          "duckdb_wall_ms": 5.564,
+          "wall_speedup_x": 2.02,
+          "kernel_speedup_x": 3.26,
+          "win": true,
           "parity_ok": true
         }
       ]
@@ -1727,7 +2220,55 @@
     "rollup_vs_sqlite": 667.56
   },
   "verification": {
-    "formal_proofs": 50,
+    "formal_proofs": 113,
+    "formal_proofs_audited": 113,
+    "formal_pillars_count": 6,
+    "unproved_assumptions": 0,
+    "custom_axioms": 0,
+    "formal_pillars": [
+      {
+        "id": "storage",
+        "name": "Columnar Storage & Predicate Pruning",
+        "proofs": 30,
+        "guarantee": "Generational ID injectivity, disjoint column offsets, zero false predicate pruning, and exact chunk recombination.",
+        "color": "var(--accent)"
+      },
+      {
+        "id": "recovery",
+        "name": "Crash-Safe Durable Recovery",
+        "proofs": 20,
+        "guarantee": "Checksum tamper detection, monotonic sequence chaining, torn-tail linearizability, and idempotent restart.",
+        "color": "var(--gold)"
+      },
+      {
+        "id": "mvcc_ssi",
+        "name": "Strict-Serializable MVCC/SSI & Ledger Conservation",
+        "proofs": 17,
+        "guarantee": "Zero dirty/lost writes, write-skew and phantom impossibility, snapshot-safe reclamation, and exact balance conservation.",
+        "color": "var(--ok)"
+      },
+      {
+        "id": "auth_hotreload",
+        "name": "Wait-Free Key Rotation & Fail-Closed Auth",
+        "proofs": 14,
+        "guarantee": "Fail-closed empty/missing credentials, zero torn reads across key epochs, and complete post-barrier revocation.",
+        "color": "var(--eng-chdb)"
+      },
+      {
+        "id": "rls_noninterference",
+        "name": "Multi-Tenant Non-Interference (SQL \u00b7 Vector \u00b7 Graph \u00b7 Reactive)",
+        "proofs": 16,
+        "guarantee": "Unbypassable RLS predicates, cross-tenant graph edge quarantine, zero cross-tenant reactive delivery, and RBAC safety.",
+        "color": "var(--eng-datafusion)"
+      },
+      {
+        "id": "schema_evolution",
+        "name": "Zero-Downtime Schema Evolution & Layout Equivalence",
+        "proofs": 16,
+        "guarantee": "Zero-rewrite online ADD/DROP semantics, lossless type widening, and observational equivalence across adaptive layout switches.",
+        "color": "var(--eng-polars)"
+      }
+    ],
     "fault_seeds_passed": 120,
     "fault_seeds_total": 120,
     "simulated_ops": 180000,

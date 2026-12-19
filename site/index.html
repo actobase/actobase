@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Actobase — One Unified, Self-Optimizing Cloud Database</title>
-  <meta name="description" content="One unified, self-optimizing cloud database for analytics, strict-serializable transactions, native graph, vector and GPU search, live reactive subscriptions, and autonomous AI agents. Zero manual indexes. Zero schema-migration downtime.">
+  <meta name="description" content="One unified, self-optimizing cloud database for analytics (43/43 native ClickBench, zero fallback), strict-serializable transactions, native graph, vector and GPU search, live reactive subscriptions, 113 machine-checked formal proofs, and autonomous AI agents.">
   <meta name="theme-color" content="#08080a">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -99,10 +99,10 @@
 
         <div id="bench-tabs" class="tab-bar" role="tablist" aria-label="Benchmark suites">
           <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="analytics" type="button">
-            Analytics <span class="tab-pill">29.0&times;</span>
+            Analytics <span class="tab-pill">28.96&times;</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="clickbench" type="button">
-            ClickBench <span class="tab-pill">43/43</span>
+            ClickBench <span class="tab-pill">43/43 Native</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="oltp" type="button">
             Transactions (OLTP) <span class="tab-pill">7/7 SSI</span>
@@ -114,7 +114,7 @@
             Zero-Downtime &amp; Self-Optimizing <span class="tab-pill">2 &mu;s</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="sql" type="button">
-            SQL &amp; Verification <span class="tab-pill">622/622</span>
+            SQL &amp; 113 Formal Proofs <span class="tab-pill">113/113</span>
           </button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="cloud" type="button">
             Cloud, Security &amp; Edge <span class="tab-pill">10/10 RLS</span>
@@ -169,7 +169,7 @@
               <rect x="20" y="22" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <circle cx="40" cy="45" r="4" fill="var(--accent)"></circle>
               <text x="54" y="42" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">Analytical SQL &amp; Rollups</text>
-              <text x="54" y="57" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">100M rows · 43/43 ClickBench</text>
+              <text x="54" y="57" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">100M rows · 43/43 Native ClickBench</text>
 
               <rect x="20" y="80" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <circle cx="40" cy="103" r="4" fill="var(--gold)"></circle>
@@ -207,7 +207,7 @@
 
               <rect x="566" y="164" width="156" height="46" rx="6" fill="var(--surface)" stroke="var(--border-strong)"></rect>
               <text x="644" y="184" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Formally Verified Core</text>
-              <text x="644" y="200" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">50 Proofs · 120 Fault Seeds</text>
+              <text x="644" y="200" text-anchor="middle" fill="var(--ok)" font-size="10" font-family="var(--font-mono)">113 Proofs · 120 Faults</text>
             </g>
 
             <!-- Right Column: Delivery Plane -->
@@ -257,7 +257,7 @@
               </p>
               <ul class="persona-list">
                 <li><strong>2 &mu;s</strong> zero-downtime ADD/DROP/WIDEN cutover</li>
-                <li><strong>50</strong> machine-checked proofs &amp; <strong>7/7</strong> Hermitage SSI</li>
+                <li><strong>113</strong> machine-checked proofs across 6 core guarantees</li>
                 <li><strong>10/10</strong> adversarial RLS vectors blocked (0 leaks)</li>
               </ul>
             </div>
@@ -279,7 +279,7 @@
                   <rect x="156" y="42" width="16" height="14" rx="2" fill="var(--eng-rival)"></rect>
                   <rect x="178" y="32" width="16" height="24" rx="2" fill="var(--gold)"></rect>
                   <rect x="200" y="20" width="16" height="36" rx="2" fill="var(--accent)"></rect>
-                  <text x="266" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" font-family="var(--font-mono)">29.0&times;</text>
+                  <text x="266" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" font-family="var(--font-mono)">28.96&times;</text>
                   <text x="266" y="49" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-family="var(--font-mono)">AUTO CO-OPT</text>
                 </svg>
               </div>
@@ -287,10 +287,10 @@
               <h3>Zero manual indexes. GPU-speed graph &amp; vector.</h3>
               <p>
                 Storage layout, clustering keys, and per-column tiers adapt automatically to live query priorities—pairing
-                millisecond analytics with exact vector recall and native graph traversals.
+                100% native ClickBench SQL with exact vector recall and native graph traversals.
               </p>
               <ul class="persona-list">
-                <li><strong>29.0&times;</strong> vs RayforceDB v3.6.0 &amp; <strong>27.3&times;</strong> vs DuckDB</li>
+                <li><strong>28.96&times;</strong> vs RayforceDB v3.6.0 &amp; <strong>43/43</strong> native ClickBench (<strong>3.61&times;</strong> vs DuckDB)</li>
                 <li><strong>0.69 ms</strong> 100M-row GPU agg (<strong>77.8&times;</strong> vs DuckDB)</li>
                 <li><strong>47.4K QPS</strong> GPU Exact Vector &amp; <strong>3,736&times;</strong> Graph vs Kuzu</li>
               </ul>

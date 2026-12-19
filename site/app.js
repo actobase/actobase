@@ -115,7 +115,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     activeTab: "analytics",
     subAnalytics: "coopt_g9",
     g9Mode: "co_optimized",
-    subClickbench: "sweep7",
+    subClickbench: "native43",
+    cbTableMode: "highlights",
     subOltp: "mvcc",
     oltpMode: "durable",
     oltpThreads: "T=6",
@@ -176,6 +177,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
   function renderHeroAndStatic(d) {
     const g100 = d.olap.g100;
     const g9 = d.olap.coopt_10m_g1_g9.co_optimized;
+    const cb43 = d.olap.clickbench_native_43;
     const mv = d.oltp.mvcc;
     const gr = d.graph;
     const vc = d.vector;
@@ -190,15 +192,15 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     if (cm) {
       cm.innerHTML = [
         {
-          label: "Analytics Co-Opt",
-          val: `${fmtNum(g9.speedup_vs_engine.rayforce, 1)}×`,
-          sub: `${fmtMs(g9.totals_ms.actobase)} vs RayforceDB · ${fmtNum(g9.speedup_vs_engine.duckdb, 1)}× vs DuckDB`,
+          label: "Analytics & ClickBench",
+          val: `${fmtNum(g9.speedup_vs_engine.rayforce, 2)}×`,
+          sub: `vs RayforceDB · ${cb43.native_count}/${cb43.total_queries} native ClickBench (${fmtNum(cb43.total_wall_speedup_x, 2)}× vs DuckDB)`,
           cls: "hot",
         },
         {
-          label: "Strict-Serializable",
-          val: `${fmtNum(mv.durable_transfers["T=6"].speedup_vs_sqlite, 1)}×`,
-          sub: `Durable OLTP vs SQLite · ${mv.hermitage_passed}/${mv.hermitage_total} Hermitage · ${vf.formal_proofs} proofs`,
+          label: "Formal Verification",
+          val: `${vf.formal_proofs} / ${vf.formal_proofs}`,
+          sub: `Machine-checked proofs · ${vf.formal_pillars_count} guarantees · ${vf.unproved_assumptions} unproved`,
           cls: "gold",
         },
         {
@@ -208,9 +210,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           cls: "",
         },
         {
-          label: "Zero-Downtime & RLS",
-          val: `${fmtNum(ev.drop_field.cutover_us, 1)} µs`,
-          sub: `Online DDL (-${fmtNum(ev.drop_field.mem_reduction_pct, 1)}% RAM) · ${sr.rls_blocked}/${sr.rls_total} RLS (0 leaks)`,
+          label: "OLTP · DDL · RLS",
+          val: `${fmtNum(mv.durable_transfers["T=6"].speedup_vs_sqlite, 1)}×`,
+          sub: `Durable SSI vs SQLite · ${fmtNum(ev.drop_field.cutover_us, 1)} µs DDL · ${sr.rls_blocked}/${sr.rls_total} RLS`,
           cls: "",
         },
       ]
@@ -231,14 +233,14 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         {
           tab: "analytics",
           tag: "Automated Co-Optimization (10M)",
-          big: `${fmtNum(g9.speedup_vs_engine.rayforce, 1)}<span>×</span>`,
+          big: `${fmtNum(g9.speedup_vs_engine.rayforce, 2)}<span>×</span>`,
           desc: `${fmtMs(g9.totals_ms.actobase)} vs RayforceDB v3.6.0 · ${fmtNum(g9.speedup_vs_engine.duckdb, 1)}× vs DuckDB · ${fmtNum(g100.speedup_vs_best, 2)}× at 100M`,
         },
         {
-          tab: "oltp",
-          tag: "Strict-Serializable OLTP (6T)",
-          big: `${fmtNum(mv.durable_transfers["T=6"].speedup_vs_sqlite, 1)}<span>×</span>`,
-          desc: `Durable multi-key vs SQLite · ${fmtNum(mv.durable_transfers["T=6"].speedup_vs_lmdb, 2)}× vs LMDB · ${fmtNum(mv.htap_mixed.reader_speedup_vs_sqlite, 1)}× HTAP scans`,
+          tab: "clickbench",
+          tag: "100% Native ClickBench (43/43)",
+          big: `${fmtNum(cb43.total_wall_speedup_x, 2)}<span>×</span>`,
+          desc: `${fmtMs(cb43.actobase_wall_ms)} vs DuckDB ${fmtMs(cb43.duckdb_wall_ms)} · 0 fallback · Q28 ${fmtNum(cb43.spotlight_complex_sql[0].wall_speedup_x, 1)}×`,
         },
         {
           tab: "multimodel",
@@ -248,9 +250,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         },
         {
           tab: "sql",
-          tag: "SQL Parity & Formal Safety",
-          big: `${fmtNum(sq.slt_sqlite3_parity_pct, 0)}<span>%</span>`,
-          desc: `${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3 (${fmtNum(sq.slt_active_queries_total / 1e6, 2)}M q) · ${sq.clickbench_43_passed}/${sq.clickbench_43_total} ClickBench · ${vf.formal_proofs} proofs`,
+          tag: "Formal Safety & SQL Parity",
+          big: `${vf.formal_proofs}<span> Proofs</span>`,
+          desc: `${vf.formal_pillars_count} verified core guarantees · ${vf.unproved_assumptions} unproved · ${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3 (${fmtNum(sq.slt_active_queries_total / 1e6, 2)}M q)`,
         },
       ];
       kpi.innerHTML = cells
@@ -332,7 +334,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           features: [
             "47.4K QPS GPU Exact Vector Search (100%)",
             "0.69 ms 100M-row GPU columnar rollups",
-            "50-proof formal verification audit pack",
+            `${vf.formal_proofs}-proof formal verification audit pack`,
             "Custom retention, SLAs & VPC peering",
           ],
           cta: "Provision Dedicated",
@@ -599,8 +601,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       desc = "Toggle between zero-prior Ad-Hoc execution and Automated Workload Co-Optimization against RayforceDB v3.6.0 and DuckDB v2.0.1.";
       pills = `
         <span class="pill pill-hot">${suite.actobase_wins}/${suite.query_count} Sweep</span>
-        <span class="pill pill-gold">${fmtNum(suite.speedup_vs_engine.rayforce, 1)}× vs RayforceDB v3.6.0</span>
-        <span class="pill">${fmtNum(suite.speedup_vs_engine.duckdb, 1)}× vs DuckDB</span>`;
+        <span class="pill pill-gold">${fmtNum(suite.speedup_vs_engine.rayforce, 2)}× vs RayforceDB v3.6.0</span>
+        <span class="pill">${fmtNum(suite.speedup_vs_engine.duckdb, 2)}× vs DuckDB</span>`;
       extraControls = `
         <div class="seg" aria-label="Execution optimization mode">
           <button type="button" class="seg-btn ${state.g9Mode === "co_optimized" ? "is-active" : ""}" data-g9mode="co_optimized">Automated Co-Optimized (8.20 ms)</button>
@@ -682,15 +684,172 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     });
   }
 
-  /* ---------- TAB 2: CLICKBENCH (7/7 SWEEP + 43/43 CO-OPTIMIZED) ---------- */
+  /* ---------- TAB 2: CLICKBENCH (43/43 NATIVE · 7/7 SWEEP · 105-COL CO-OPT) ---------- */
+
+  function renderClickBench43SpeedupSvg(cb43) {
+    const qs = cb43.queries;
+    const W = 960;
+    const H = 236;
+    const padL = 46;
+    const padR = 14;
+    const padT = 22;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const minX = 0.5;
+    const maxX = 120;
+    const yScale = (val) => {
+      const clamped = Math.max(minX, Math.min(maxX, val));
+      const frac = (Math.log10(clamped) - Math.log10(minX)) / (Math.log10(maxX) - Math.log10(minX));
+      return padT + plotH * (1 - frac);
+    };
+
+    const yBase = yScale(1.0);
+    const barStep = plotW / qs.length;
+    const barW = Math.max(8, barStep * 0.68);
+    const spotlightSet = new Set(["Q27", "Q28", "Q39"]);
+
+    const ticks = [1, 3, 10, 30, 100];
+    const grid = ticks
+      .map((t) => {
+        const y = yScale(t);
+        const isBase = t === 1;
+        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${isBase ? "var(--border-strong)" : "var(--border)"}" ${isBase ? "" : 'stroke-dasharray="3 3"'}/>
+                <text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="${isBase ? "var(--text-muted)" : "var(--text-dim)"}" font-size="10" font-family="var(--font-mono)">${t}×</text>`;
+      })
+      .join("");
+
+    let bars = "";
+    let labels = "";
+    qs.forEach((q, i) => {
+      const x = padL + i * barStep + (barStep - barW) / 2;
+      const yVal = yScale(q.wall_speedup_x);
+      const top = Math.min(yVal, yBase);
+      const h = Math.max(2.5, Math.abs(yBase - yVal));
+      const isSpot = spotlightSet.has(q.id);
+      const col = isSpot ? "var(--gold)" : q.win ? "var(--accent)" : "var(--eng-rival)";
+      bars += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col}"><title>${esc(q.id)} · Actobase ${fmtMs(q.actobase_wall_ms, 3)} vs DuckDB ${fmtMs(q.duckdb_wall_ms, 3)} (${fmtNum(q.wall_speedup_x, 2)}× wall · ${fmtNum(q.kernel_speedup_x, 2)}× kernel)</title></rect>`;
+      if (i % 3 === 0 || isSpot || i === qs.length - 1) {
+        const cx = x + barW / 2;
+        labels += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${isSpot ? "var(--gold)" : "var(--text-dim)"}" font-size="9.5" font-weight="${isSpot ? "700" : "500"}" font-family="var(--font-mono)">${esc(q.id)}</text>`;
+      }
+    });
+
+    return `
+      <div class="chart-box">
+        <div class="race-head" style="margin-bottom:8px">
+          <span>All 43 Official ClickBench Queries · Speedup vs DuckDB v${esc(cb43.duckdb_version)} (log scale · higher is better · hover any bar)</span>
+          <span>
+            <span style="margin-left:10px"><span class="swatch" style="display:inline-block;vertical-align:middle;margin-right:4px;background:var(--accent)"></span>Native Win (${cb43.wall_wins}/43 wall · ${cb43.kernel_wins}/43 kernel)</span>
+            <span style="margin-left:10px"><span class="swatch" style="display:inline-block;vertical-align:middle;margin-right:4px;background:var(--gold)"></span>Complex SQL (Q27 · Q28 · Q39)</span>
+          </span>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="All 43 native ClickBench query speedups versus DuckDB">
+          ${grid}
+          ${bars}
+          ${labels}
+        </svg>
+      </div>`;
+  }
 
   function renderTabClickBench(panel) {
     const cb = state.data.olap.clickbench;
+    const cb43 = state.data.olap.clickbench_native_43;
     const c43 = state.data.olap.clickbench_coopt_43;
     const sub = state.subClickbench;
 
+    let extraControls = "";
     let body = "";
-    if (sub === "sweep7") {
+
+    if (sub === "native43") {
+      const raceEntries = [
+        { id: "actobase_k", label: "Actobase Native (Kernel)", ms: cb43.actobase_kernel_ms, color: "var(--gold)" },
+        { id: "actobase", label: "Actobase Native (Warm Wall)", ms: cb43.actobase_wall_ms, color: "var(--accent)" },
+        { id: "duckdb", label: `DuckDB v${cb43.duckdb_version}`, ms: cb43.duckdb_wall_ms, color: "var(--eng-duckdb)" },
+      ];
+      const highlightIds = new Set(["Q0", "Q1", "Q5", "Q6", "Q12", "Q20", "Q22", "Q23", "Q27", "Q28", "Q29", "Q33", "Q37", "Q39"]);
+      const rowsToShow =
+        state.cbTableMode === "all"
+          ? cb43.queries
+          : cb43.queries.filter((q) => highlightIds.has(q.id));
+
+      extraControls = `
+        <div class="seg" aria-label="ClickBench table scope">
+          <button type="button" class="seg-btn ${state.cbTableMode === "highlights" ? "is-active" : ""}" data-cbtbl="highlights">Key Highlights (14)</button>
+          <button type="button" class="seg-btn ${state.cbTableMode === "all" ? "is-active" : ""}" data-cbtbl="all">All 43 Queries (Q0–Q42)</button>
+        </div>`;
+
+      body = `
+        ${renderLowerBetterBars(`Full 43-Query ClickBench Total (${fmtInt(cb43.rows)} × ${cb43.columns} Columns · Lower is Better)`, `${fmtNum(cb43.total_wall_speedup_x, 2)}× wall · ${fmtNum(cb43.total_kernel_speedup_x, 2)}× kernel · ${fmtNum(cb43.geomean_wall_speedup_x, 2)}× geomean wall · ${cb43.fallback_count} fallback`, raceEntries)}
+        <div class="spotlight-grid">
+          ${cb43.spotlight_complex_sql
+            .map(
+              (sp, idx) => `
+            <div class="spot-card ${idx === 0 ? "is-hot" : ""}">
+              <div class="spot-top">
+                <span class="spot-id">${esc(sp.id)} · 100% NATIVE</span>
+                <span class="spot-x">${fmtNum(sp.wall_speedup_x, sp.wall_speedup_x >= 10 ? 1 : 2)}×</span>
+              </div>
+              <div class="spot-pat">${esc(sp.pattern)}</div>
+              <div class="spot-ms">${fmtNum(sp.actobase_wall_ms, 2)} ms vs DuckDB ${fmtNum(sp.duckdb_wall_ms, 2)} ms (${fmtNum(sp.kernel_speedup_x, 2)}× kernel)</div>
+            </div>`
+            )
+            .join("")}
+        </div>
+        ${renderClickBench43SpeedupSvg(cb43)}
+        <div class="grid-3">
+          <div class="stat-card">
+            <h4>Zero-Fallback Native Coverage</h4>
+            <div class="stat-row"><span class="stat-k">Native queries executed</span><span class="stat-v ok">${cb43.native_count}/${cb43.total_queries} (${fmtNum(cb43.native_pct, 1)}%)</span></div>
+            <div class="stat-row"><span class="stat-k">Fallback queries</span><span class="stat-v ok">${cb43.fallback_count}</span></div>
+            <div class="stat-row"><span class="stat-k">Exact DuckDB parity</span><span class="stat-v ok">${cb43.parity_passed}/${cb43.parity_total} (100%)</span></div>
+          </div>
+          <div class="stat-card">
+            <h4>Suite-Wide Speedup vs DuckDB</h4>
+            <div class="stat-row"><span class="stat-k">Total wall / kernel</span><span class="stat-v hot">${fmtNum(cb43.total_wall_speedup_x, 2)}× / ${fmtNum(cb43.total_kernel_speedup_x, 2)}×</span></div>
+            <div class="stat-row"><span class="stat-k">Geomean wall / kernel</span><span class="stat-v hot">${fmtNum(cb43.geomean_wall_speedup_x, 2)}× / ${fmtNum(cb43.geomean_kernel_speedup_x, 2)}×</span></div>
+            <div class="stat-row"><span class="stat-k">Queries faster (wall / kernel)</span><span class="stat-v gold">${cb43.wall_wins}/43 · ${cb43.kernel_wins}/43</span></div>
+          </div>
+          <div class="stat-card">
+            <h4>Storage &amp; Complex SQL Verification</h4>
+            <div class="stat-row"><span class="stat-k">105-col compression</span><span class="stat-v hot">${fmtNum(cb43.compression_ratio, 2)}× (${fmtNum(cb43.disk_mb, 1)} MB vs ${fmtNum(cb43.raw_mb, 0)} MB)</span></div>
+            <div class="stat-row"><span class="stat-k">Cold open (105 columns)</span><span class="stat-v">${fmtNum(cb43.cold_open_105cols_ms, 2)} ms</span></div>
+            <div class="stat-row"><span class="stat-k">Adversarial complex SQL tests</span><span class="stat-v ok">${cb43.adversarial_complex_sql_passed}/${cb43.adversarial_complex_sql_total} passed</span></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Query</th>
+                <th class="num">Actobase Wall (ms)</th>
+                <th class="num">Actobase Kernel (ms)</th>
+                <th class="num">DuckDB v${esc(cb43.duckdb_version)} (ms)</th>
+                <th class="num">Wall Speedup</th>
+                <th class="num">Kernel Speedup</th>
+                <th class="num">Parity</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsToShow
+                .map(
+                  (q) => `
+                <tr>
+                  <td class="mono"><strong>${esc(q.id)}</strong></td>
+                  <td class="num ${q.win ? "cell-win" : ""}">${fmtNum(q.actobase_wall_ms, 3)}</td>
+                  <td class="num">${fmtNum(q.actobase_kernel_ms, 3)}</td>
+                  <td class="num">${fmtNum(q.duckdb_wall_ms, 3)}</td>
+                  <td class="num ${q.win ? "cell-win" : "cell-muted"}">${fmtNum(q.wall_speedup_x, 2)}×</td>
+                  <td class="num ${q.kernel_speedup_x >= 1 ? "cell-win" : "cell-muted"}">${fmtNum(q.kernel_speedup_x, 2)}×</td>
+                  <td class="num"><span class="badge-pass">PASS</span></td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (sub === "sweep7") {
       body = `
         ${renderOlapRace(cb, "7 ClickBench SQL queries · 5 engines · 6 threads")}
         ${renderOlapChart(cb)}
@@ -704,18 +863,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         { id: "duckdb_mem", label: "DuckDB v2.0.1 (In-Memory)", ms: c43.weighted.duckdb_mem_ms, color: "var(--eng-duckdb)" },
         { id: "duckdb_pq", label: "DuckDB v2.0.1 (Parquet)", ms: c43.weighted.duckdb_parquet_ms, color: "var(--eng-rival)" },
       ];
-      const uEntries = [
-        { id: "actobase", label: "Actobase Co-Optimized", ms: c43.unweighted.actobase_coopt_ms, color: "var(--accent)" },
-        { id: "adhoc", label: "Actobase Ad-Hoc (0 Priors)", ms: c43.unweighted.actobase_adhoc_ms, color: "var(--eng-rayforce)" },
-        { id: "duckdb_mem", label: "DuckDB v2.0.1 (In-Memory)", ms: c43.unweighted.duckdb_mem_ms, color: "var(--eng-duckdb)" },
-        { id: "duckdb_pq", label: "DuckDB v2.0.1 (Parquet)", ms: c43.unweighted.duckdb_parquet_ms, color: "var(--eng-rival)" },
-      ];
 
       body = `
-        <div class="grid-2">
-          <div>${renderLowerBetterBars("Weighted 40-Query Workload (Lower is Better)", `${fmtNum(c43.weighted.coopt_vs_duckdb_mem_x, 2)}× vs DuckDB RAM · ${fmtNum(c43.weighted.coopt_vs_duckdb_parquet_x, 1)}× vs Parquet`, wEntries)}</div>
-          <div>${renderLowerBetterBars("Unweighted 40-Query Total (Lower is Better)", `${fmtNum(c43.unweighted.geomean_vs_duckdb_mem_x, 0)}× geomean speedup vs DuckDB`, uEntries)}</div>
-        </div>
+        ${renderLowerBetterBars("Weighted ClickBench Co-Optimization (500K × 105 Columns · Lower is Better)", `${fmtNum(c43.weighted.coopt_vs_duckdb_mem_x, 2)}× vs DuckDB RAM · ${fmtNum(c43.weighted.coopt_vs_duckdb_parquet_x, 1)}× vs Parquet · ${fmtNum(c43.weighted.coopt_vs_adhoc_x, 2)}× vs Ad-Hoc`, wEntries)}
         <div class="grid-2">
           <div class="stat-card">
             <h4>Automated 105-Column Storage Tiering (Zero Manual Tuning)</h4>
@@ -730,11 +880,11 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
             <div class="stat-row"><span class="stat-k">Auto-Selected Clustering Keys</span><span class="stat-v hot">${esc(c43.cluster_keys.join(", "))}</span></div>
           </div>
           <div class="stat-card">
-            <h4>43/43 Verbatim SQL &amp; Unseen Holdout Parity</h4>
-            <div class="stat-row"><span class="stat-k">Full ClickBench SQL Suite</span><span class="stat-v ok">${c43.parity_passed}/${c43.parity_total} (100% Exact Parity)</span></div>
+            <h4>43/43 Full Parity &amp; Unseen Holdout Generalization</h4>
+            <div class="stat-row"><span class="stat-k">Full ClickBench Native Parity</span><span class="stat-v ok">${cb43.parity_passed}/${cb43.parity_total} (100% Native · 0 Fallback)</span></div>
             <div class="stat-row"><span class="stat-k">Unseen Holdout Queries</span><span class="stat-v ok">${c43.holdout_passed}/${c43.holdout_total} (100% Exact Parity)</span></div>
-            <div class="stat-row"><span class="stat-k">Geometric-Mean Speedup vs DuckDB</span><span class="stat-v hot">${fmtNum(c43.unweighted.geomean_vs_duckdb_mem_x, 1)}×</span></div>
-            <div class="stat-row"><span class="stat-k">Co-Optimized vs Ad-Hoc Weighted</span><span class="stat-v hot">${fmtNum(c43.weighted.coopt_vs_adhoc_x, 2)}× faster</span></div>
+            <div class="stat-row"><span class="stat-k">Weighted Co-Opt vs DuckDB RAM</span><span class="stat-v hot">${fmtNum(c43.weighted.coopt_vs_duckdb_mem_x, 2)}× faster</span></div>
+            <div class="stat-row"><span class="stat-k">Weighted Co-Opt vs DuckDB Parquet</span><span class="stat-v hot">${fmtNum(c43.weighted.coopt_vs_duckdb_parquet_x, 2)}× faster</span></div>
           </div>
         </div>
         <div class="table-wrap">
@@ -771,20 +921,22 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     panel.innerHTML = `
       <div class="panel-top">
         <div>
-          <h3 class="panel-title">ClickBench · 7/7 Speed Sweep &amp; 43/43 Co-Optimized Parity</h3>
-          <p class="panel-desc">Full 43/43 verbatim SQL compatibility paired with sub-millisecond multi-engine execution and automated 105-column co-optimization.</p>
+          <h3 class="panel-title">ClickBench · 43/43 (100%) Full Native Execution &amp; 7/7 Multi-Engine Sweep</h3>
+          <p class="panel-desc">Every official ClickBench query executes natively with zero fallback (${fmtMs(cb43.actobase_wall_ms)} total vs DuckDB ${fmtMs(cb43.duckdb_wall_ms)} = ${fmtNum(cb43.total_wall_speedup_x, 2)}× wall / ${fmtNum(cb43.geomean_wall_speedup_x, 2)}× geomean, 100% parity).</p>
         </div>
         <div class="pill-row">
-          <span class="pill pill-hot">${c43.parity_passed}/${c43.parity_total} Verbatim SQL</span>
-          <span class="pill pill-gold">${fmtNum(cb.speedup_vs_best, 2)}× vs chDB (7/7)</span>
-          <span class="pill">${fmtNum(c43.weighted.coopt_vs_duckdb_mem_x, 2)}× Weighted vs DuckDB</span>
+          <span class="pill pill-hot">${cb43.native_count}/${cb43.total_queries} Native (0 Fallback)</span>
+          <span class="pill pill-gold">${fmtNum(cb43.total_wall_speedup_x, 2)}× vs DuckDB (43/43)</span>
+          <span class="pill">${fmtNum(cb.speedup_vs_best, 2)}× vs chDB (7/7)</span>
         </div>
       </div>
       <div class="controls-bar">
         <div class="seg" aria-label="ClickBench view">
+          <button type="button" class="seg-btn ${sub === "native43" ? "is-active" : ""}" data-subcb="native43">43/43 Full Native (164.3 ms)</button>
           <button type="button" class="seg-btn ${sub === "sweep7" ? "is-active" : ""}" data-subcb="sweep7">7/7 Speed Sweep (3.38 ms)</button>
-          <button type="button" class="seg-btn ${sub === "coopt43" ? "is-active" : ""}" data-subcb="coopt43">43/43 Full Suite &amp; Co-Optimizer</button>
+          <button type="button" class="seg-btn ${sub === "coopt43" ? "is-active" : ""}" data-subcb="coopt43">105-Col Auto Co-Optimizer</button>
         </div>
+        ${extraControls}
       </div>
       ${body}
     `;
@@ -792,6 +944,12 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     panel.querySelectorAll("[data-subcb]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.subClickbench = btn.getAttribute("data-subcb");
+        renderActivePanel();
+      });
+    });
+    panel.querySelectorAll("[data-cbtbl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cbTableMode = btn.getAttribute("data-cbtbl");
         renderActivePanel();
       });
     });
@@ -1538,7 +1696,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           <div class="life-card">
             <div class="life-step">Co-Optimized 10M Workload</div>
             <div class="life-big">${fmtMs(reg.total_ms)}</div>
-            <div class="life-sub">${fmtNum(reg.vs_rayforce_x, 1)}× vs RayforceDB v3.6.0 · ${fmtNum(reg.vs_duckdb_x, 1)}× vs DuckDB</div>
+            <div class="life-sub">${fmtNum(reg.vs_rayforce_x, 2)}× vs RayforceDB v3.6.0 · ${fmtNum(reg.vs_duckdb_x, 2)}× vs DuckDB</div>
           </div>
           <div class="life-card">
             <div class="life-step">${esc(reg.probe_label)}</div>
@@ -1610,32 +1768,85 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     });
   }
 
-  /* ---------- TAB 6: SQL & VERIFICATION ---------- */
+  /* ---------- TAB 6: SQL & 113 FORMAL PROOFS ---------- */
+
+  function renderFormalPillarsSvg(vf) {
+    const pillars = vf.formal_pillars;
+    const total = vf.formal_proofs;
+    const W = 960;
+    const H = 64;
+    const barY = 12;
+    const barH = 26;
+    let curX = 0;
+
+    const segs = pillars
+      .map((p) => {
+        const w = (p.proofs / total) * W;
+        const x = curX;
+        curX += w;
+        const cx = x + w / 2;
+        return `
+          <g>
+            <rect x="${x.toFixed(1)}" y="${barY}" width="${Math.max(1, w - 2).toFixed(1)}" height="${barH}" rx="4" fill="${p.color}"><title>${esc(p.name)}: ${p.proofs} machine-checked proofs</title></rect>
+            <text x="${cx.toFixed(1)}" y="${barY + 17}" text-anchor="middle" fill="#08080a" font-size="11" font-weight="800" font-family="var(--font-mono)">${p.proofs}</text>
+            <text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">${((p.proofs / total) * 100).toFixed(0)}%</text>
+          </g>`;
+      })
+      .join("");
+
+    return `
+      <div class="proof-pillars-box">
+        <div class="race-head" style="margin-bottom:8px">
+          <span>${vf.formal_proofs} / ${vf.formal_proofs} Machine-Checked Formal Proofs Across All ${vf.formal_pillars_count} Core Architecture Guarantees</span>
+          <span class="cell-ok">${vf.unproved_assumptions} Unproved Assumptions · ${vf.custom_axioms} Custom Axioms</span>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="113 machine-checked formal proofs distributed across 6 core architecture pillars">
+          ${segs}
+        </svg>
+        <div class="pillar-grid">
+          ${pillars
+            .map(
+              (p) => `
+            <div class="pillar-card">
+              <div class="pillar-head">
+                <div class="pillar-name"><span class="swatch" style="background:${p.color}"></span><span>${esc(p.name)}</span></div>
+                <span class="pillar-count">${p.proofs} proofs</span>
+              </div>
+              <p class="pillar-desc">${esc(p.guarantee)}</p>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+  }
 
   function renderTabSql(panel) {
     const sq = state.data.sql;
     const vf = state.data.verification;
     const mv = state.data.oltp.mvcc;
+    const cb43 = state.data.olap.clickbench_native_43;
 
     panel.innerHTML = `
       <div class="panel-top">
         <div>
-          <h3 class="panel-title">SQL Semantic Parity, Differential Fuzzing &amp; Formal Verification</h3>
-          <p class="panel-desc">Full SQLite 3 semantic parity across ${sq.slt_files_passed} official sqllogictest files (${fmtNum(sq.slt_active_queries_total / 1e6, 2)}M active queries), ${sq.clickbench_43_passed}/${sq.clickbench_43_total} ClickBench SQL queries, and ${vf.formal_proofs} machine-checked formal proofs.</p>
+          <h3 class="panel-title">SQL Semantic Parity &amp; ${vf.formal_proofs} Machine-Checked Formal Proofs</h3>
+          <p class="panel-desc">${vf.formal_proofs}/${vf.formal_proofs} formally proved theorems across ${vf.formal_pillars_count} core guarantees (${vf.unproved_assumptions} unproved assumptions), ${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3 corpus files (${fmtNum(sq.slt_active_queries_total / 1e6, 2)}M active queries), and ${cb43.native_count}/${cb43.total_queries} native ClickBench SQL.</p>
         </div>
         <div class="pill-row">
+          <span class="pill pill-ok">${vf.formal_proofs}/${vf.formal_proofs} Formal Proofs</span>
           <span class="pill pill-hot">${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3 Files</span>
-          <span class="pill pill-gold">${vf.formal_proofs} Formal Proofs</span>
-          <span class="pill pill-ok">${vf.fault_seeds_passed}/${vf.fault_seeds_total} Fault Seeds</span>
+          <span class="pill pill-gold">${cb43.native_count}/${cb43.total_queries} Native ClickBench</span>
         </div>
       </div>
 
       <div class="grid-4">
+        ${renderVerifyRing(100, `${vf.formal_proofs}/${vf.formal_proofs}`, `Formal Proofs (${vf.unproved_assumptions} unproved)`, "var(--ok)")}
         ${renderVerifyRing(100, `${fmtNum(sq.slt_sqlite3_parity_pct, 0)}%`, `SQLite 3 Parity (${sq.slt_files_passed}/${sq.slt_files_total})`, "var(--accent)")}
-        ${renderVerifyRing(100, `${sq.clickbench_43_passed}/${sq.clickbench_43_total}`, "Verbatim ClickBench SQL", "var(--gold)")}
-        ${renderVerifyRing(100, `${vf.formal_proofs} Proofs`, "Machine-Checked Safety", "var(--ok)")}
+        ${renderVerifyRing(100, `${cb43.native_count}/${cb43.total_queries}`, `Native ClickBench (${cb43.fallback_count} fallback)`, "var(--gold)")}
         ${renderVerifyRing(100, `${vf.fault_seeds_passed}/${vf.fault_seeds_total}`, `Crash Seeds (${fmtInt(vf.crash_recoveries)} recov.)`, "var(--eng-chdb)")}
       </div>
+
+      ${renderFormalPillarsSvg(vf)}
 
       <div class="grid-3">
         <div class="stat-card">
@@ -1649,21 +1860,21 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         </div>
         <div class="stat-card">
           <h4>Analytical SQL &amp; Fuzzing</h4>
-          <div class="stat-row"><span class="stat-k">ClickBench verbatim SQL</span><span class="stat-v ok">${sq.clickbench_43_passed}/${sq.clickbench_43_total} (100%)</span></div>
-          <div class="stat-row"><span class="stat-k">Compiled SQL pass rate</span><span class="stat-v hot">${fmtNum(sq.compiled_pass_pct, 2)}%</span></div>
-          <div class="stat-row"><span class="stat-k">Compiled throughput</span><span class="stat-v hot">${fmtNum(sq.compiled_qps / 1000, 1)}K q/s</span></div>
+          <div class="stat-row"><span class="stat-k">ClickBench native SQL</span><span class="stat-v ok">${cb43.native_count}/${cb43.total_queries} (${cb43.fallback_count} fallback · ${fmtNum(cb43.total_wall_speedup_x, 2)}×)</span></div>
+          <div class="stat-row"><span class="stat-k">Complex SQL adversarial suite</span><span class="stat-v ok">${cb43.adversarial_complex_sql_passed}/${cb43.adversarial_complex_sql_total} (100%)</span></div>
+          <div class="stat-row"><span class="stat-k">Compiled SQL throughput</span><span class="stat-v hot">${fmtNum(sq.compiled_qps / 1000, 1)}K q/s (${fmtNum(sq.compiled_pass_pct, 2)}%)</span></div>
           <div class="stat-row"><span class="stat-k">Differential SQL fuzzing</span><span class="stat-v ok">${fmtInt(sq.fuzz_passed)}/${fmtInt(sq.fuzz_queries)} (100%)</span></div>
           <div class="stat-row"><span class="stat-k">TLP 3-Valued Logic checks</span><span class="stat-v ok">${sq.tlp_passed}/${sq.tlp_total} (100%)</span></div>
           <div class="stat-row"><span class="stat-k">Dynamic SQL vs SQLite</span><span class="stat-v hot">${fmtNum(sq.dynamic_vs_sqlite_speedup, 2)}× faster</span></div>
         </div>
         <div class="stat-card">
           <h4>Formal Proofs &amp; Crash Durability</h4>
-          <div class="stat-row"><span class="stat-k">Machine-checked proofs</span><span class="stat-v hot">${vf.formal_proofs} formal proofs</span></div>
+          <div class="stat-row"><span class="stat-k">Machine-checked proofs</span><span class="stat-v ok">${vf.formal_proofs}/${vf.formal_proofs} (${vf.unproved_assumptions} unproved)</span></div>
+          <div class="stat-row"><span class="stat-k">Verified core guarantees</span><span class="stat-v hot">${vf.formal_pillars_count} pillars · ${vf.custom_axioms} custom axioms</span></div>
           <div class="stat-row"><span class="stat-k">Deterministic fault seeds</span><span class="stat-v ok">${vf.fault_seeds_passed}/${vf.fault_seeds_total} (0 failures)</span></div>
           <div class="stat-row"><span class="stat-k">Simulated operations</span><span class="stat-v">${fmtInt(vf.simulated_ops)} ops</span></div>
           <div class="stat-row"><span class="stat-k">Verified crash recoveries</span><span class="stat-v">${fmtInt(vf.crash_recoveries)} cycles</span></div>
           <div class="stat-row"><span class="stat-k">Hermitage isolation suite</span><span class="stat-v ok">${mv.hermitage_passed}/${mv.hermitage_total} Strict-Serializable</span></div>
-          <div class="stat-row"><span class="stat-k">Write-skew 2,000-round stress</span><span class="stat-v ok">0 violations</span></div>
         </div>
       </div>
     `;

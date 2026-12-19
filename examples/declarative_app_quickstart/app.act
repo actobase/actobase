@@ -1,0 +1,61 @@
+// Actobase Declarative Full-Stack App Quickstart
+// Multi-Tenant Fintech Ledger + AI Vector RAG + Live Reactive Streams
+app fintech_ai_quickstart "1.2.0"
+  auth jwt issuer="actobase" roles=[member analyst admin service]
+  expose mcp, http3, cli prefix="/v2"
+  optimize clustering=auto
+  rls default tenant_id == auth.tenant
+    @read [member analyst admin service]
+    @write [member admin service]
+    @ddl [admin service]
+  billing stripe + x402(usdc base)
+    plan free    price=0$/mo   quota=10k/mo   rate=20/s
+    plan starter price=29$/mo  quota=2M/mo    rate=250/s
+    plan pro     price=149$/mo quota=25M/mo   rate=2k/s x402=true
+
+entity Accounts @tx
+  account_id:u64 pk
+  tenant_id:u32
+  balance_cents:i64 = 0
+  tier:u32 = 1
+  check balance_cents >= 0 "balance cannot be negative"
+
+entity Documents @vec
+  doc_id:u64 pk
+  tenant_id:u32
+  topic:dict_str
+  token_count:u32 = 0
+  embedding:vec[384 cosine]
+
+entity Events @olap
+  event_id:u64 pk
+  tenant_id:u32
+  event_type:dict_str
+  amount_cents:i64 = 0
+  latency_us:u32 = 0
+
+// Typed Read Queries & Multi-Model Operations (zero manual indexes)
+q get_account(id:u64) @p 25k/s 10 0.5ms
+  -> Accounts[account_id == id] { account_id balance_cents tier }
+
+q search_docs(qvec:vec[384] top_k:i32=5) @p 3k/s 9 3ms @expose mcp,http3
+  -> Documents[embedding ~ qvec top:top_k] { doc_id topic token_count }
+
+q events_summary() @p 2k/s 8 2ms
+  -> Events |> group(event_type) { event_type tx_count:count() total_cents:sum(amount_cents) avg_us:avg(latency_us) }
+
+// Strict-Serializable Atomic Transfer
+tx transfer(src:u64 dst:u64 amt:i64) @p 15k/s 10 1ms
+  require amt > 0 "amount must be positive"
+  require src != dst "self-transfer forbidden"
+  Accounts[account_id == src].balance_cents -= amt
+  Accounts[account_id == dst].balance_cents += amt
+  +Events[event_type="transfer" amount_cents=amt latency_us=84]
+  emit TransferCompleted(src dst amt)
+
+// Live Zero-Polling Reactive Subscriptions
+sub on_balance_change(min_cents:i64=0)
+  -> Accounts[balance_cents >= min_cents] { account_id balance_cents }
+
+sub on_tenant_total_balance
+  -> sum(Accounts.balance_cents)

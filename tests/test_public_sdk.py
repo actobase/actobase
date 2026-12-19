@@ -621,12 +621,18 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     for tname in tool_names:
         assert tname in app_js, f"site/app.js missing canonical MCP tool name {tname!r}"
 
-    # B3: Official ClickBench query labels in site/bench_data.json
+    # B3: Official ClickBench query labels + v1.2.0 43/43 Native ClickBench & 113 Formal Proofs
     bench = json.loads(site_bench_path.read_text(encoding="utf-8"))
     cb_qs = bench["olap"]["clickbench"]["queries"]
     assert [q["id"] for q in cb_qs] == ["Q0", "Q1", "Q2", "Q3", "Q4", "R1", "Q12"]
     r1 = next(q for q in cb_qs if q["id"] == "R1")
     assert "RegionID Rollup" in r1["description"]
+    cb43 = bench["olap"]["clickbench_native_43"]
+    assert cb43["native_count"] == 43 and cb43["total_queries"] == 43 and cb43["fallback_count"] == 0
+    assert len(cb43["queries"]) == 43 and cb43["total_wall_speedup_x"] == 3.61
+    vf = bench["verification"]
+    assert vf["formal_proofs"] == 113 and vf["unproved_assumptions"] == 0
+    assert sum(p["proofs"] for p in vf["formal_pillars"]) == 113
 
     # B4 & Advisory 3: No client-writable tariff override; hardened SignupResponse; scoped HTTP 402
     metered_props = openapi["paths"]["/v1/metered/query"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
@@ -1131,6 +1137,22 @@ def test_runnable_developer_examples() -> None:
     assert x4_res["step6_nonce_replay_blocked"] is True
     assert x4_res["step7_stripe_and_key_rotation"]["keep_alive_sockets_opened"] == 1
 
+    # 6. Compact declarative full-stack .act app quickstart
+    proc_da = subprocess.run(
+        [sys.executable, str(examples_root / "declarative_app_quickstart" / "run_demo.py"), "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert proc_da.returncode == 0, f"declarative_app_quickstart failed: {proc_da.stderr}\n{proc_da.stdout}"
+    da_res = json.loads(proc_da.stdout)
+    assert da_res["oltp_and_reactive"]["balance_conserved_all_tenants"] is True
+    assert da_res["oltp_and_reactive"]["reactive_phantom_alerts"] == 0
+    assert da_res["oltp_and_reactive"]["reactive_cross_tenant_leaks"] == 0
+    assert da_res["vector_rag_rls"]["cross_tenant_leaks"] == 0
+    assert da_res["actowire_and_sql_parity"]["sqlite_parity_passed"] is True
+
 
 def test_benchmarks_repro_kit() -> None:
     bench_root = REPO_ROOT / "benchmarks"
@@ -1276,6 +1298,13 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         r"10-" + r"file",
         r"caught 3 WAL " + r"bugs",
         r"#method" + r"ology",
+        r"PCRE" + r"2",
+        r"\bRat" + r"tle\b",
+        r"\bRyz" + r"en\b",
+        r"\bc6a\b",
+        r"\bc6id\b",
+        r"50\s+formal\s+" + r"proofs",
+        r"50\s+machine-checked",
         r"cost_micro_" + r"usdc",
     ]
     forbidden_case_sensitive = [
@@ -1285,6 +1314,7 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
     rx_cs = re.compile("|".join(forbidden_case_sensitive))
     skip_dirs = {".git", "__pycache__", ".pytest_cache"}
     text_suffixes = {
+        ".act",
         ".py",
         ".ts",
         ".h",
