@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "name": "actobase-agent-api",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Actobase CLI and Agent manifest exposing MCP-compatible tools and OpenAPI 3.1 HTTP/3 endpoints for 1-call instant signup, atomic project bootstrap, dual HTTP 402 (x402 + Stripe) settlement, typed SDK codegen, ACTOWIRE v1 binary ingest, local dev execution, and SQLite 3 / ClickBench parity SQL.",
   "cli_entrypoint": "actobase",
   "wire_protocol": {
@@ -1340,7 +1340,7 @@
     "openapi": "3.1.0",
     "info": {
       "title": "Actobase Cloud & HTTP/3 SQL API",
-      "version": "1.4.1",
+      "version": "1.5.0",
       "summary": "Schema-compiled cloud database over HTTP/3 (ALPN h3) and ACTOWIRE v1 binary framing with 1-call instant onboarding, atomic project bootstrap, and dual HTTP 402 (x402 + Stripe) billing."
     },
     "servers": [

@@ -1,9 +1,9 @@
 # Actobase (https://actobase.com)
 
-> One unified, self-optimizing cloud database for analytics (43/43 full native ClickBench, zero fallback), strict-serializable transactions, native graph traversals, vector and GPU search, live reactive subscriptions, 113 machine-checked formal proofs across 6 core guarantees, and autonomous AI agents—with zero manual indexes and zero schema-migration downtime.
+> One unified, self-optimizing cloud database for analytics (43/43 full native ClickBench, zero fallback), strict-serializable transactions, native graph traversals, vector and GPU search, live reactive subscriptions, built-in zero-copy BI ($0/viewer), 212 machine-checked formal proofs across 8 verified modules, and autonomous AI agents—with zero manual indexes and zero schema-migration downtime.
 
 ## Links
-- Website & Interactive Cost Calculator: https://actobase.com · https://actobase.com/#calculator
+- Website & Interactive Cost Calculators: https://actobase.com · https://actobase.com/calculator (Cloud App + DB Stack) · https://actobase.com/calculator/bi (Built-In BI vs Power BI / Tableau / Looker / Metabase / Preset)
 - Live Pricing Comparisons & Estimator API: https://api.actobase.com/v1/pricing/comparisons · POST https://api.actobase.com/v1/pricing/estimate
 - Zero-Dependency CLI Installer: https://actobase.com/install.sh
 - Benchmark Data: https://actobase.com/bench_data.json
@@ -85,10 +85,14 @@ actobase doctor
   - Online Schema Migrations (`1M` live rows): **2.37 µs** `ADD FIELD` cutover (`21.7M–30.1M` ops/s, `0` errors), **1.89 µs** `DROP FIELD` cutover (`-51.5%` total RAM reclaimed live), **1.61 µs** `WIDEN TYPE` cutover
   - Workload-Adaptive Layout: Automatically transitions Row ↔ Hot/Cold ↔ Columnar in `1.06–1.51 µs` with `0` oscillation flaps, beating Static Row by **18.81×** on narrow analytical scans and Static Columnar by **2.03×** on wide OLTP
   - Priority-Shift Optimization: Automatically re-clusters and adjusts per-column storage tiers when query weights change, pruning up to `98.0%` of blocks on unseen queries (`35.8×–48.7×` vs DuckDB)
-- **Unified 6-Protocol Edge & Wire Server, 512-Tenant Isolation, 113 Formal Proofs & Edge**:
+- **Built-In BI & Management Console (`https://actobase.com/calculator/bi`)**:
+  - `BI Preview — $0/mo`: Included free in every Actobase instance (live SQL Studio, up to 3 certified zero-overlap live charts, SVG export)
+  - `BI Pro — $49/mo base ($0/viewer)`: Up to 15 editors, 100 viewers, 100 live dashboards, 15K exports/mo incl. ($15/10K overage), 1M–5M point streaming charts, 1:1 editable PowerPoint PPTX export (**5.4×–46.8×** less than median rival BI stacks incl. ETL + BI warehouse)
+  - `BI Enterprise & Embedded — $249/mo base ($0/viewer)`: Unlimited viewers & multi-tenant embedded SaaS BI, 25K exports & 700K live renders/mo incl. ($15/10K & $0.35/1K overage), white-label themes, 3D/4D spatial analytics, sub-5ms streaming dashboards
+- **Unified 6-Protocol Edge & Wire Server, 512-Tenant Isolation, 212 Formal Proofs & Edge**:
   - Unified 6-Protocol Server (`10.97 MiB` idle RSS, `0` hot-path allocs/locks): **271K QPS** HTTP/1.1 (`1.43×` Nginx, `2.21×` Bun, `2.76×` Go) · **138K QPS** HTTP/2 TLS (`1.75×` Nginx, `2.39×` Go) · **290K QPS** HTTP/3 QUIC (`1.37×–1.74×` Nginx, `3.15×` Rust) · **1.57M msg/s** WebSockets (`1.24×` Go, `1.38×` Bun, `2.13×` Nginx) · **238K QPS** WebTransport · **2.01M QPS** Raw Binary TCP (`1.49×` Go)
   - **512 Live Tenants/Node & Zero-Downtime Key Rotation**: `512/512` concurrent active tenants (`0` errors), `0.25 ms` wait-free key rotation sync (`0` restarts), `100%` tenant SQL table preservation across rotation and node restart
-  - **113 / 113 Machine-Checked Formal Proofs (`0` unproved assumptions, `0` custom axioms)** across all 6 core guarantees: Columnar Storage & Predicate Pruning (`30`), Crash-Safe Durable Recovery (`20`), Strict-Serializable MVCC/SSI & Ledger Conservation (`17`), Wait-Free Key Rotation & Fail-Closed Auth (`14`), Multi-Tenant Non-Interference across SQL/Vector/Graph/Reactive (`16`), and Zero-Downtime Schema Evolution & Layout Equivalence (`16`)
+  - **212 / 212 Machine-Checked Formal Proofs (`0` unproved assumptions, `0` custom axioms, `12/12` adversarial formal mutations rejected)** across 8 verified modules: Columnar Storage & Predicate Pruning (`30`), Crash-Safe Durable Recovery (`20`), Strict-Serializable MVCC/SSI & Ledger Conservation (`17`), Wait-Free Key Rotation & Fail-Closed Auth (`14`), Multi-Tenant Non-Interference across SQL/Vector/Graph/Reactive (`16`), Zero-Downtime Schema Evolution & Layout Equivalence (`16`), Certified Layout & Zero-Overlap Visualization (`41`), and Tenant Rotation / Tiered Storage / Lock-Free IPC / Auto-Schema (`58`)
   - Deterministic Crash-Recovery Fault Injection: **120/120** fault seeds passed, `180,000` simulated ops, `600` crash recoveries, `0` data-safety failures
   - SQLite 3 `sqllogictest` Corpus: **622/622** files, `210,786/210,786` statements, `5,729,092/5,729,093` active queries (`7.20M` raw), **100.0%** SQLite 3 semantic parity in `72.29 s` (`79.3K` q/s sustained, `580.4K` q/s peak); `1,000/1,000` differential fuzzing; `150/150` TLP 3VL
   - Multi-Tenant Row-Level Security & Live Reactive: **10/10** adversarial cross-tenant attack vectors blocked (`0` leaked rows across OLTP, SQL, Graph, Vector, OLAP, and Reactive streams); `84.2 µs` p50 commit + reactive notify, `186.2 µs` p50 across `100` concurrent subscribers (`52,000` deliveries, `0` phantoms); **1.27 ms** p50 1-call hybrid OLTP + Reactive + Vector + Graph endpoint

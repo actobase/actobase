@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Actobase — One Unified, Self-Optimizing Cloud Database</title>
-  <meta name="description" content="One unified, self-optimizing cloud database and same-node app platform: 43/43 full native ClickBench, #1 CPU and GPU vector search, 6-protocol unified networking, hot-to-archive storage, strict-serializable transactions, 113 machine-checked formal proofs, and live interactive cloud TCO calculator.">
+  <meta name="description" content="One unified, self-optimizing cloud database, built-in BI console, and same-node app platform: 43/43 full native ClickBench, #1 CPU and GPU vector search, 6-protocol unified networking, hot-to-archive storage, strict-serializable transactions, 212 machine-checked formal proofs, and live Cloud & BI TCO calculators.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261219-v143">
+  <link rel="stylesheet" href="/styles.css?v=20261219-v150-r1">
   <style>.arch-svg-vertical{display:none}@media(max-width:899px){.arch-svg-horizontal{display:none}.arch-svg-vertical{display:block}}</style>
 </head>
 <body>
@@ -54,10 +54,10 @@
             </h1>
 
             <p class="hero-lead">
-              Replace five brittle data stores with one adaptive cloud engine—and co-locate your app on the same node
+              Replace five brittle data stores—plus separate BI tools—with one adaptive cloud engine and co-locate your app on the same node
               over local IPC for 3.4&nbsp;ms 10-query page loads at up to 7&times; lower cloud TCO. Strict-serializable
               transactions, 43/43 native ClickBench SQL, #1 CPU &amp; GPU vector search, native graph, hot-to-archive
-              storage, and 113 formal proofs—with zero manual indexes and zero schema-migration downtime.
+              storage, built-in zero-copy BI ($0/viewer), and 212 formal proofs—with zero manual indexes and zero schema-migration downtime.
             </p>
 
             <div class="hero-cta">
@@ -87,19 +87,27 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE MULTI-PLATFORM CLOUD COST & LATENCY CALCULATOR (PROMINENT ABOVE BENCHMARKS) -->
+    <!-- INTERACTIVE MULTI-PLATFORM CLOUD & BUILT-IN BI TCO CALCULATOR -->
     <section id="calculator" class="section">
       <div class="container">
         <div class="section-head section-head-center">
-          <div class="eyebrow">Interactive Cloud TCO &amp; Latency Calculator</div>
-          <h2 class="section-title">Model your exact stack—and cut 10-query DB latency by 30&times;.</h2>
-          <p class="section-sub">
+          <div class="eyebrow">Interactive Cloud &amp; BI TCO Calculator</div>
+          <h2 id="calc-section-title" class="section-title">Model your exact stack—and cut 10-query DB latency by 30&times;.</h2>
+          <p id="calc-section-sub" class="section-sub">
             Compare Actobase Integrated Same-Node Cloud against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway,
-            Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—updated live in &lt;1&nbsp;ms.
+            Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—or switch to compare Built-In BI vs Power BI, Tableau &amp; Looker.
           </p>
         </div>
 
+        <nav class="calc-mode-switch" aria-label="Calculator mode">
+          <div class="calc-mode-rail">
+            <a class="calc-mode-btn is-active" href="/calculator" data-calc-mode="cloud">Cloud App + DB Stack</a>
+            <a class="calc-mode-btn" href="/calculator/bi" data-calc-mode="bi">Built-In BI vs Power BI &amp; Tableau</a>
+          </div>
+        </nav>
+
         <div id="pricing-calculator-root" class="calc-mount"></div>
+        <div id="bi-calculator-root" class="calc-mount" hidden></div>
       </div>
     </section>
 
@@ -180,7 +188,7 @@
 
               <rect x="566" y="164" width="156" height="46" rx="6" fill="var(--surface)" stroke="var(--border-strong)"></rect>
               <text x="644" y="184" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Formally Verified Core</text>
-              <text x="644" y="200" text-anchor="middle" fill="var(--ok)" font-size="10" font-family="var(--font-mono)">113 Proofs · 120 Faults</text>
+              <text x="644" y="200" text-anchor="middle" fill="var(--ok)" font-size="10" font-family="var(--font-mono)">212 Proofs · 120 Faults</text>
             </g>
 
             <g class="svg-node">
@@ -259,7 +267,7 @@
 
             <rect x="186" y="348" width="148" height="66" rx="7" fill="var(--surface)" stroke="var(--border-strong)"></rect>
             <text x="260" y="374" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">Verified Core</text>
-            <text x="260" y="394" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-family="var(--font-mono)">113 Formal Proofs</text>
+            <text x="260" y="394" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-family="var(--font-mono)">212 Formal Proofs</text>
 
             <!-- Downward Connectors 2 -> 3 -->
             <line x1="93" y1="430" x2="93" y2="464" stroke="var(--accent)" stroke-width="1.6"></line>
@@ -315,7 +323,7 @@
               <ul class="persona-list">
                 <li><strong>3.4 ms</strong> 10-query same-node page load &amp; <strong>$0/seat</strong> cloud TCO</li>
                 <li><strong>2 &mu;s</strong> zero-downtime DDL &amp; <strong>512</strong> live tenants/node key rotation</li>
-                <li><strong>113</strong> machine-checked proofs &amp; <strong>10/10</strong> RLS isolation (0 leaks)</li>
+                <li><strong>212</strong> machine-checked proofs &amp; <strong>10/10</strong> RLS isolation (0 leaks)</li>
               </ul>
             </div>
             <div class="persona-foot">
@@ -413,7 +421,7 @@
             <a class="chapter-pill" href="/benchmarks/oltp" data-ch="oltp">03 · OLTP &amp; HTAP</a>
             <a class="chapter-pill" href="/benchmarks/vector" data-ch="multimodel">04 · Vector &amp; Graph</a>
             <a class="chapter-pill" href="/benchmarks/storage" data-ch="storage">05 · Storage &amp; DDL</a>
-            <a class="chapter-pill" href="/benchmarks/proofs" data-ch="proofs">06 · 113 Proofs</a>
+            <a class="chapter-pill" href="/benchmarks/proofs" data-ch="proofs">06 · 212 Proofs</a>
             <a class="chapter-pill" href="/benchmarks/network" data-ch="network">07 · 6-Protocol &amp; Cloud</a>
           </div>
         </nav>
@@ -442,6 +450,69 @@
         </div>
 
         <div id="pricing-grid" class="pricing-grid"></div>
+
+        <!-- BUILT-IN BI & MANAGEMENT CONSOLE TIER STRIP -->
+        <div class="bi-pricing-wrap">
+          <div class="bi-pricing-head">
+            <div>
+              <div class="eyebrow" style="margin-bottom:4px">Built-In BI &amp; Management Console</div>
+              <h3>Zero-copy live SQL dashboards &amp; 1:1 PowerPoint export—at $0/viewer.</h3>
+            </div>
+            <a class="btn btn-outline btn-sm" href="/calculator/bi">Compare vs Power BI &amp; Tableau &rarr;</a>
+          </div>
+          <div class="bi-pricing-grid">
+            <article class="bi-tier-card">
+              <div>
+                <div class="price-top">
+                  <span class="price-name">BI Preview</span>
+                  <span class="pill pill-ok">Included Free</span>
+                </div>
+                <div class="price-amt">$0 <span>/ forever</span></div>
+                <p class="price-sub">Built into every Actobase database instance with zero setup.</p>
+                <ul class="price-list">
+                  <li>Instant management console &amp; live SQL Studio</li>
+                  <li>Up to 3 certified zero-overlap live SQL charts</li>
+                  <li>SVG export &amp; unlimited preview viewers</li>
+                </ul>
+              </div>
+              <a class="btn btn-outline btn-sm btn-block" href="/quickstart">Included in Sandbox</a>
+            </article>
+
+            <article class="bi-tier-card is-featured">
+              <div>
+                <div class="price-top">
+                  <span class="price-name">BI Pro</span>
+                  <span class="pill pill-hot">$0 / Viewer</span>
+                </div>
+                <div class="price-amt">$49 <span>/ mo base</span></div>
+                <p class="price-sub">Replace per-seat BI tools &amp; separate ETL pipelines across your org.</p>
+                <ul class="price-list">
+                  <li>Up to 15 editors, 100 viewers ($0/viewer) &amp; 100 dashboards</li>
+                  <li>15K monthly exports incl. ($15/10K overage) &amp; 1M–5M point streaming charts</li>
+                  <li>1:1 editable PowerPoint (PPTX) deck export &amp; scheduled snapshots</li>
+                </ul>
+              </div>
+              <a class="btn btn-primary btn-sm btn-block" href="/calculator/bi">Model BI Pro Savings</a>
+            </article>
+
+            <article class="bi-tier-card">
+              <div>
+                <div class="price-top">
+                  <span class="price-name">BI Enterprise &amp; Embedded</span>
+                  <span class="pill pill-gold">White-Label</span>
+                </div>
+                <div class="price-amt">$249 <span>/ mo base</span></div>
+                <p class="price-sub">Customer-facing multi-tenant embedded SaaS BI at $0/viewer (25K exports &amp; 700K live renders incl.).</p>
+                <ul class="price-list">
+                  <li>Unlimited viewers &amp; multi-tenant RLS embedded SaaS BI ($0/viewer)</li>
+                  <li>25K monthly exports &amp; 700K live renders incl. ($15/10K &amp; $0.35/1K overage)</li>
+                  <li>White-label themes, 3D/4D spatial analytics &amp; sub-5&nbsp;ms live streaming dashboards</li>
+                </ul>
+              </div>
+              <a class="btn btn-outline btn-sm btn-block" href="/calculator/bi">Model Embedded SaaS BI</a>
+            </article>
+          </div>
+        </div>
 
         <div class="meter-banner">
           <div>
@@ -498,7 +569,8 @@
         <span class="brand-word">actobase<span class="brand-dot">.</span></span>
       </a>
       <div class="footer-links">
-        <a href="/calculator">Calculator</a>
+        <a href="/calculator">Cloud Calculator</a>
+        <a href="/calculator/bi">BI Calculator</a>
         <a href="/architecture">Architecture</a>
         <a href="/benchmarks">Benchmarks</a>
         <a href="/pricing">Pricing</a>
@@ -512,7 +584,8 @@
     </div>
   </footer>
 
-  <script src="/pricing-calc.js?v=20261219-v143"></script>
-  <script src="/app.js?v=20261219-v143"></script>
+  <script src="/pricing-calc.js?v=20261219-v150"></script>
+  <script src="/bi-calc.js?v=20261219-v150-r1"></script>
+  <script src="/app.js?v=20261219-v150-r1"></script>
 </body>
 </html>

@@ -227,13 +227,13 @@ One unified storage format dominates all tested columnar storage engines (`Arrow
 
 ---
 
-## 8. SQL Parity, `113 / 113` Machine-Checked Formal Proofs & Crash Durability
+## 8. SQL Parity, `212 / 212` Machine-Checked Formal Proofs & Crash Durability
 
 - **Official SQLite `sqllogictest` Corpus:** **`622 / 622` files completed**, **`210,786 / 210,786` statements**, **`5,729,092 / 5,729,093` active queries** (`7,195,342` raw queries), **`100.0%` SQLite 3 semantic parity** in `72.29 s` (`79.3K q/s` sustained, **`580.4K q/s` peak**).
 - **Differential SQL Verification:** **`43 / 43` full native ClickBench SQL (`0` fallback, `100%` parity)** + **`34 / 34`** complex-SQL adversarial tests, **`1,000 / 1,000`** randomized differential fuzz queries matching SQLite 3 (`0` divergences), **`150 / 150`** Ternary Logic Partitioning (TLP) 3VL invariants, compiled SQL `99.87%` pass at `96.2K q/s`.
-- **Machine-Checked Formal Verification (`113 / 113` Proofs, `0` Unproved Assumptions, `0` Custom Axioms):**
+- **Machine-Checked Formal Verification (`212 / 212` Proofs across `8` Verified Modules, `0` Unproved Assumptions, `0` Custom Axioms, `12 / 12` Adversarial Formal Mutations Rejected):**
 
-| Core Architecture Guarantee | Machine-Checked Proofs | Verified Invariants |
+| Verified Architecture Module | Machine-Checked Proofs | Verified Invariants |
 |---|---:|---|
 | **1. Columnar Storage & Predicate Pruning** | **30** | Generational ID injectivity, disjoint column offsets, zero false predicate pruning, exact chunk recombination |
 | **2. Crash-Safe Durable Recovery** | **20** | Checksum tamper detection, monotonic sequence chaining, torn-tail linearizability, idempotent restart |
@@ -241,7 +241,9 @@ One unified storage format dominates all tested columnar storage engines (`Arrow
 | **4. Wait-Free Key Rotation & Fail-Closed Auth** | **14** | Fail-closed empty/missing credentials, zero torn reads across key epochs, complete post-barrier revocation |
 | **5. Multi-Tenant Non-Interference (SQL · Vector · Graph · Reactive)** | **16** | Unbypassable RLS predicates, cross-tenant graph edge quarantine, zero cross-tenant reactive delivery, RBAC safety |
 | **6. Zero-Downtime Schema Evolution & Layout Equivalence** | **16** | Zero-rewrite online `ADD`/`DROP` semantics, lossless type widening, compaction & adaptive layout bijection equivalence |
-| **Total** | **113 / 113** | **`0` unproved assumptions · `0` custom axioms · `0` warnings** |
+| **7. Certified Layout & Zero-Overlap Visualization** | **41** | Zero label/bar/marker overlap invariants, exact viewport bounds, scale monotonicity, 1:1 SVG/PPTX coordinate fidelity |
+| **8. Tenant Rotation, Tiered Storage, Lock-Free IPC & Auto-Schema** | **58** | Wait-free 512-tenant epoch isolation (`14`), hot-to-archive round-trip & hybrid pruning (`15`), zero-copy IPC memory safety (`14`), automated schema evolution soundness (`15`) |
+| **Total** | **212 / 212** | **`0` unproved assumptions · `0` custom axioms · `12 / 12` adversarial formal mutations rejected** |
 
 - **Deterministic Fault-Injection Crash Recovery:** **`120 / 120` fault seeds passed** across **`180,000` simulated operations** and **`600` crash-recovery cycles** (`0` data-safety failures).
 

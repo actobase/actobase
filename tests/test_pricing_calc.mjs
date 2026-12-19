@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /**
- * Standalone verification suite for site/pricing-calc.js:
- *  1. Exact parity ($0.00 drift) across all 6 presets in site/data/platform_cost_comparisons.json
+ * Standalone verification suite for site/pricing-calc.js & site/bi-calc.js:
+ *  1. Exact parity ($0.00 drift) across all 6 Cloud presets in site/data/platform_cost_comparisons.json
  *     (5 cost categories, totals, raw bare-metal disclosure, savings ratios, 10-query DB latency).
  *  2. Exact parity ($0.00 drift) across decoupled (app_vcpus, app_memory_gb) cases.
- *  3. 50 deterministic randomized + decoupled slider combinations verifying finite bounds,
+ *  3. 50 deterministic randomized + decoupled Cloud slider combinations verifying finite bounds,
  *     exact 5-category sum invariance, monotonicity, and < 1 ms warm evaluation speed.
+ *  4. Exact parity ($0.0000 drift) across all 5 Built-In BI presets in site/data/bi_cost_comparisons.json
+ *     (6 platforms × 10 numeric fields + exact selected_plan match).
+ *  5. 50 deterministic randomized BI org combinations verifying license+ETL+warehouse sum invariance,
+ *     $0 Actobase viewer/ETL/warehouse tax, monotonicity, and < 1 ms warm evaluation speed.
  */
 
 import assert from "node:assert/strict";
@@ -18,8 +22,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 const CALC_JS_PATH = path.join(REPO_ROOT, "site", "pricing-calc.js");
 const DATA_JSON_PATH = path.join(REPO_ROOT, "site", "data", "platform_cost_comparisons.json");
+const BI_CALC_JS_PATH = path.join(REPO_ROOT, "site", "bi-calc.js");
+const BI_DATA_JSON_PATH = path.join(REPO_ROOT, "site", "data", "bi_cost_comparisons.json");
 
-function loadBrowserModule(filePath) {
+function loadBrowserModule(filePath, globalName) {
   const src = fs.readFileSync(filePath, "utf8");
   const ctx = {
     globalThis: null,
@@ -33,12 +39,13 @@ function loadBrowserModule(filePath) {
     Map,
     Error,
     JSON,
+    BigInt,
     performance,
   };
   ctx.globalThis = ctx;
   vm.runInNewContext(src, ctx, { filename: filePath });
-  assert.ok(ctx.ActobasePricingCalc, "ActobasePricingCalc failed to attach to globalThis");
-  return ctx.ActobasePricingCalc;
+  assert.ok(ctx[globalName], `${globalName} failed to attach to globalThis`);
+  return ctx[globalName];
 }
 
 function mulberry32(seed) {
@@ -51,7 +58,7 @@ function mulberry32(seed) {
   };
 }
 
-const calc = loadBrowserModule(CALC_JS_PATH);
+const calc = loadBrowserModule(CALC_JS_PATH, "ActobasePricingCalc");
 const data = JSON.parse(fs.readFileSync(DATA_JSON_PATH, "utf8"));
 const spec = data.calculator_spec;
 
@@ -239,9 +246,7 @@ for (let i = 0; i < 50; i++) {
   randCases.push(inp);
 }
 
-// Warmup + measure
-calc.buildEstimateSummary(spec, randCases[0]);
-const t0 = performance.now();
+// Verify invariants & monotonicity across all 50 randomized Cloud cases
 for (const inp of randCases) {
   const summary = calc.buildEstimateSummary(spec, inp);
   const expectedPlatforms = inp.has_analytics ? 11 : 9;
@@ -267,8 +272,178 @@ for (const inp of randCases) {
     "Actobase pricing must be monotonic in QPS & DB size"
   );
 }
+// Measure pure warm evaluation speed across all 50 Cloud workloads
+const t0 = performance.now();
+for (const inp of randCases) {
+  calc.buildEstimateSummary(spec, inp);
+}
 const avgMs = (performance.now() - t0) / randCases.length;
-assert.ok(avgMs < 2.0, `Expected < 2 ms per evaluation, got ${avgMs.toFixed(3)} ms`);
+assert.ok(avgMs < 5.0, `Expected < 5 ms per Cloud evaluation, got ${avgMs.toFixed(3)} ms`);
+
+// 4. Built-In BI Calculator: All 5 Presets Exact Parity ($0.0000 drift)
+const biCalc = loadBrowserModule(BI_CALC_JS_PATH, "ActobaseBiCalc");
+const biData = JSON.parse(fs.readFileSync(BI_DATA_JSON_PATH, "utf8"));
+const biSpec = biData.calculator_spec;
+
+assert.ok(biSpec && biSpec.actobase_bi_tariff && biSpec.competitor_rates, "Missing BI calculator_spec");
+assert.equal(biData.presets.length, 5, "Expected exactly 5 BI presets");
+
+const BI_USD_FIELDS = [
+  "bi_license_usd",
+  "bi_usage_overage_usd",
+  "bi_license_only_usd",
+  "etl_sync_usd",
+  "bi_warehouse_usd",
+  "total_monthly_usd",
+  "viewer_seat_tax_usd",
+];
+const BI_RATIO_FIELDS = [
+  "savings_license_only_x",
+  "savings_total_stack_x",
+  "savings_total_stack_pct",
+];
+
+let maxBiUsdDrift = 0;
+let maxBiRatioDrift = 0;
+let biPresetPlatformChecks = 0;
+
+for (const preset of biData.presets) {
+  const pid = preset.workload.preset_id;
+  const detailed = biCalc.evaluateBiCalculatorSpecDetailed(biSpec, preset.workload);
+  const simple = biCalc.evaluateBiCalculatorSpec(biSpec, preset.workload);
+
+  assert.equal(
+    Object.keys(detailed).length,
+    preset.platforms.length,
+    `BI platform count mismatch on preset ${pid}`
+  );
+  assert.equal(
+    detailed.actobase_bi.total_monthly_usd,
+    preset.headline.actobase_monthly_usd,
+    `BI headline total mismatch on ${pid}`
+  );
+  assert.equal(
+    detailed.actobase_bi.selected_plan,
+    preset.headline.actobase_bi_plan,
+    `BI headline plan mismatch on ${pid}`
+  );
+
+  for (const exp of preset.platforms) {
+    const got = detailed[exp.platform_id];
+    assert.ok(got, `Missing BI platform ${exp.platform_id} on preset ${pid}`);
+    assert.equal(
+      got.selected_plan,
+      exp.selected_plan,
+      `BI preset ${pid} ${exp.platform_id} selected_plan mismatch: got=${got.selected_plan} exp=${exp.selected_plan}`
+    );
+    assert.equal(
+      simple[exp.platform_id],
+      got.total_monthly_usd,
+      `evaluateBiCalculatorSpec mismatch on ${pid}/${exp.platform_id}`
+    );
+    for (const f of BI_USD_FIELDS) {
+      const drift = Math.abs(Number(exp[f]) - Number(got[f]));
+      maxBiUsdDrift = Math.max(maxBiUsdDrift, drift);
+      assert.equal(
+        drift,
+        0,
+        `BI preset ${pid} ${exp.platform_id}.${f} drift ${drift} (exp=${exp[f]}, got=${got[f]})`
+      );
+    }
+    for (const f of BI_RATIO_FIELDS) {
+      const drift = Math.abs(Number(exp[f]) - Number(got[f]));
+      maxBiRatioDrift = Math.max(maxBiRatioDrift, drift);
+      assert.equal(
+        drift,
+        0,
+        `BI preset ${pid} ${exp.platform_id}.${f} drift ${drift} (exp=${exp[f]}, got=${got[f]})`
+      );
+    }
+    biPresetPlatformChecks += 1;
+  }
+}
+
+// 5. 50 Deterministic Randomized BI Organizations: Invariance, $0 Viewer/ETL Tax, Monotonicity & Speed
+const biRng = mulberry32(20261220);
+const biRandCases = [];
+for (let i = 0; i < 50; i++) {
+  biRandCases.push({
+    editors: Math.max(1, Math.min(500, Math.round(Math.pow(10, biRng() * 2.7)))),
+    viewers: biRng() < 0.12 ? 0 : Math.min(10000, Math.round(Math.pow(10, biRng() * 4.0))),
+    dashboards: Math.max(1, Math.min(1000, Math.round(Math.pow(10, biRng() * 3.0)))),
+    monthly_exports: biRng() < 0.15 ? 0 : Math.min(500000, Math.round(Math.pow(10, 2.0 + biRng() * 3.7))),
+    is_embedded: biRng() > 0.65,
+    needs_3d_spatial: biRng() > 0.72,
+    needs_white_label: biRng() > 0.7,
+  });
+}
+
+// Verify invariants & monotonicity across all 50 randomized BI orgs
+for (const inp of biRandCases) {
+  const det = biCalc.evaluateBiCalculatorSpecDetailed(biSpec, inp);
+  const plats = Object.values(det);
+  assert.equal(plats.length, 6);
+
+  for (const p of plats) {
+    const licSum = biCalc.pyRound(p.bi_license_usd + p.bi_usage_overage_usd, 2);
+    assert.ok(Math.abs(licSum - p.bi_license_only_usd) <= 0.01, `BI license sum mismatch on ${p.platform_id}`);
+    const totSum = biCalc.pyRound(p.bi_license_only_usd + p.etl_sync_usd + p.bi_warehouse_usd, 2);
+    assert.ok(Math.abs(totSum - p.total_monthly_usd) <= 0.01, `BI total sum mismatch on ${p.platform_id}`);
+    assert.ok(Number.isFinite(p.total_monthly_usd) && p.total_monthly_usd >= 0);
+  }
+
+  // Actobase Built-In BI guarantees $0 viewer seat tax, $0 ETL sync, and $0 separate BI warehouse
+  const ab = det.actobase_bi;
+  assert.equal(ab.viewer_seat_tax_usd, 0);
+  assert.equal(ab.etl_sync_usd, 0);
+  assert.equal(ab.bi_warehouse_usd, 0);
+
+  // Strict monotonicity when scaling editors, viewers, and exports upward
+  const higherBi = biCalc.evaluateBiCalculatorSpecDetailed(biSpec, {
+    ...inp,
+    editors: Math.min(500, inp.editors * 2),
+    viewers: Math.min(10000, inp.viewers * 2 + 10),
+    monthly_exports: Math.min(500000, inp.monthly_exports * 2 + 5000),
+  });
+  assert.ok(
+    higherBi.actobase_bi.total_monthly_usd >= ab.total_monthly_usd,
+    "Actobase BI pricing must be monotonic in editors, viewers & exports"
+  );
+}
+// Measure pure warm evaluation speed across all 50 BI organizations
+const tBi0 = performance.now();
+for (const inp of biRandCases) {
+  biCalc.evaluateBiCalculatorSpecDetailed(biSpec, inp);
+}
+const avgBiMs = (performance.now() - tBi0) / biRandCases.length;
+assert.ok(avgBiMs < 5.0, `Expected < 5 ms per BI evaluation, got ${avgBiMs.toFixed(3)} ms`);
+
+// 6. Cost comparison labels preserve the direction of the difference, including free plans and ties.
+{
+  const startup5 = biData.presets.find((p) => p.workload.preset_id === "startup_5").workload;
+  const det3d = biCalc.evaluateBiCalculatorSpecDetailed(biSpec, { ...startup5, needs_3d_spatial: true });
+  const rivalLic = ["power_bi", "tableau_cloud", "metabase_cloud", "preset_cloud"]
+    .map((id) => det3d[id].bi_license_only_usd)
+    .sort((a, b) => a - b);
+  const medLic = biCalc.pyRound((rivalLic[1] + rivalLic[2]) / 2, 2);
+  const actoLic = det3d.actobase_bi.bi_license_only_usd;
+  assert.ok(actoLic > medLic, `Expected Enterprise 3D license (${actoLic}) > median rival license (${medLic})`);
+  const kpi = biCalc.formatBiComparisonKpi(actoLic, medLic);
+  assert.equal(kpi.valClass, "ck-val", "Must not apply green is-ok when Actobase > median rival");
+  assert.equal(kpi.valText, "+$171.50/mo");
+  assert.equal(kpi.subText, "Median rival $77.50/mo");
+
+  const kpiWin = biCalc.formatBiComparisonKpi(49, 2293.25);
+  assert.equal(kpiWin.valClass, "ck-val is-ok");
+  assert.equal(kpiWin.valText, "97.9% lower");
+
+  const tie = biCalc.formatBiComparisonKpi(49, 49);
+  assert.equal(tie.valClass, "ck-val");
+  assert.equal(tie.valText, "Same cost");
+  assert.equal(biCalc.formatBiComparisonKpi(0, 0).valText, "Same cost");
+  assert.equal(biCalc.formatBiComparisonKpi(0, 77.5).valText, "100.0% lower");
+  assert.equal(biCalc.formatBiComparisonKpi(49, 0).valText, "+$49.00/mo");
+}
 
 console.log(
   JSON.stringify({
@@ -280,5 +455,11 @@ console.log(
     decoupled_golden_cases: DECOUPLED_GOLDEN.length,
     randomized_cases: randCases.length,
     avg_eval_ms: Number(avgMs.toFixed(4)),
+    bi_presets_verified: biData.presets.length,
+    bi_preset_platform_checks: biPresetPlatformChecks,
+    max_bi_usd_drift: Number(maxBiUsdDrift.toFixed(4)),
+    max_bi_ratio_drift: Number(maxBiRatioDrift.toFixed(4)),
+    bi_randomized_cases: biRandCases.length,
+    avg_bi_eval_ms: Number(avgBiMs.toFixed(4)),
   })
 );

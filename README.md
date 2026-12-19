@@ -2,7 +2,7 @@
 
 **The unified compiled cloud database for OLAP, ACID OLTP, Vector Search, Graph Analytics, and Autonomous AI Agents** — served over encrypted HTTP/3 (`QUIC`, `ALPN h3`) + `ACTOWIRE v1` binary framing, with zero-dependency typed SDKs (Python, TypeScript, C), an in-memory `LocalDevShim`, 1-call instant agent onboarding, and dual HTTP 402 (`x402` + Stripe) metered billing.
 
-- **Website, Benchmarks & Interactive Cost Calculator:** [https://actobase.com](https://actobase.com) · [https://actobase.com/#calculator](https://actobase.com/#calculator)
+- **Website, Benchmarks & Interactive Cost Calculators:** [https://actobase.com](https://actobase.com) · [Cloud Stack Calculator](https://actobase.com/calculator) · [Built-In BI vs Power BI / Tableau Calculator](https://actobase.com/calculator/bi)
 - **Live Public Pricing & Estimator API:** [`GET https://api.actobase.com/v1/pricing/comparisons`](https://api.actobase.com/v1/pricing/comparisons) · `POST https://api.actobase.com/v1/pricing/estimate`
 - **Raw Benchmark Data JSON:** [https://actobase.com/bench_data.json](https://actobase.com/bench_data.json)
 - **Reproduce Benchmarks Locally:** [`benchmarks/repro.py`](benchmarks/repro.py) · [`benchmarks/clickbench/`](benchmarks/clickbench/README.md) · [`BENCHMARKS.md`](BENCHMARKS.md)
@@ -68,14 +68,19 @@ Every metric below is backed by verified runs with full result materialization a
 | **MVCC/SSI OLTP (`Hermitage 7/7`, `100K` accts)** | **2,289 TPS** durable · **765.9K TPS** RAM | LMDB `340 TPS` durable · SQLite (WAL) `126 TPS` durable | **6.73×** vs LMDB · **18.12×** vs SQLite (`0` anomalies across `2,000` write-skew rounds) |
 | **Zero-Downtime DDL, Key Rotation & Adaptive Layout** | **2.37 µs** `ADD FIELD` · **0.25 ms** key rotate · **512** live tenants/node | Static row vs static columnar tradeoffs | `21.7M ops/s` live during migration · **18.81×** vs static row · `512/512` tenants preserved (`0` restarts) |
 | **Multi-Tenant RLS + Reactive Fanout** | **10 / 10** attacks blocked · **186 µs** fanout p50 | `100` live subscribers · `52,000` ordered deltas | `0` cross-tenant leaks · `0` phantom alerts · **`1.27 ms`** 1-call hybrid OLTP+Vector+Graph |
-| **SQL Parity & Formal Verification** | **113 / 113** formal proofs · **622 / 622** `sqllogictest` | `6` verified core pillars (`0` unproved assumptions) · `120 / 120` crash fault seeds | **`100.0%`** SQLite 3 semantic parity (`5.73M` active queries) · `30+20+17+14+16+16` proofs · `180,000` ops / `600` recoveries / `0` failures |
+| **SQL Parity & Formal Verification** | **212 / 212** formal proofs · **622 / 622** `sqllogictest` | `8` verified modules (`0` unproved assumptions) · `12 / 12` formal mutations rejected · `120 / 120` crash fault seeds | **`100.0%`** SQLite 3 semantic parity (`5.73M` active queries) · `30+20+17+14+16+16+41+58` proofs · `180,000` ops / `600` recoveries / `0` failures |
 | **Wire, HTTP/3, Edge WASM & Agent Billing** | **74.3 GB/s** wire · **0.257 ms** H3 ping · **8.36 KiB** WASM | JSON `1,303 ms` (`2,687×`) · `sql.js` `329.7 KiB` | `0.64 ms` instant signup (`586 B` / `~147` tokens) · `1.77 ms` `x402` settle |
 
 ---
 
-## Public Cloud Pricing Comparison & Interactive Estimator API
+## Public Cloud & Built-In BI Pricing Calculators + Estimator API
 
-Actobase exposes an unauthenticated, cacheable JSON comparison and live workload-estimator API powering the interactive calculator at [https://actobase.com/#calculator](https://actobase.com/#calculator):
+Actobase exposes an unauthenticated, cacheable JSON comparison and live workload-estimator API powering the interactive calculators at [https://actobase.com/calculator](https://actobase.com/calculator) (**Cloud App + DB Stack**) and [https://actobase.com/calculator/bi](https://actobase.com/calculator/bi) (**Built-In BI vs Power BI / Fabric, Tableau Cloud, Google Looker, Metabase Cloud & Preset Cloud**):
+
+- **Built-In BI & Management Console (`$0/viewer`, `$0` ETL, `$0` separate BI warehouse):**
+  - **`BI Preview — $0/mo`** (built free into every Actobase DB instance: live SQL Studio, up to 3 certified zero-overlap live charts, SVG export)
+  - **`BI Pro — $49/mo base ($0/viewer)`** (up to 15 editors, 100 viewers, 100 live dashboards, 15K exports/mo incl. [$15/10K overage], 1M–5M point streaming charts, 1:1 editable PowerPoint PPTX export — **`5.4×–46.8×`** less than median rival BI stacks)
+  - **`BI Enterprise & Embedded — $249/mo base ($0/viewer)`** (unlimited viewers & multi-tenant embedded SaaS BI, 25K exports & 700K live renders/mo incl. [$15/10K & $0.35/1K overage], white-label themes, 3D/4D spatial analytics, sub-5ms streaming dashboards)
 
 - **`GET https://api.actobase.com/v1/pricing/comparisons`** (`?preset=<id>` optional) — Returns all 6 full-stack 2026 workload presets (`indie_mvp`, `startup_saas`, `ai_rag_app`, `consumer_commerce`, `realtime_analytics`, `enterprise_global`), transparent 5-category cost breakdowns, 10-query page DB latency comparisons, and the self-contained client-side `calculator_spec` (supports `ETag` / `304 Not Modified` and CORS).
 - **`POST https://api.actobase.com/v1/pricing/estimate`** — Evaluates any custom workload (`logical_db_gb`, `qps`, `mau`, `team_seats`, `monthly_egress_gb`, `num_vectors_m`, `ha_replicas`, `regions`, `pitr_enabled`, `has_analytics`, `has_graph`, and optional decoupled `app_vcpus` / `app_memory_gb`) and returns full-stack monthly TCO + 10-query DB page latency across Actobase Integrated Same-Node Cloud and 8–10 major cloud/PaaS stacks:
@@ -200,8 +205,10 @@ actobase/
 │   ├── test_public_sdk.py           # Full test suite (SDK, CLI, examples, repro harness, guards)
 │   └── test_pricing_calc.mjs        # Client-side cost & latency calculator exact-parity test suite
 ├── site/                            # Static site deployed to https://actobase.com
-│   ├── pricing-calc.js              # Interactive multi-platform TCO & 10-query latency calculator
-│   ├── data/platform_cost_comparisons.json  # Audited 2026 platform cost comparison dataset
+│   ├── pricing-calc.js              # Interactive Cloud App + DB TCO & 10-query latency calculator
+│   ├── bi-calc.js                   # Interactive Built-In BI vs Power BI / Tableau / Looker TCO calculator
+│   ├── data/platform_cost_comparisons.json  # Audited 2026 Cloud App + DB comparison dataset
+│   ├── data/bi_cost_comparisons.json        # Audited 2026 Built-In BI comparison dataset
 │   ├── install.sh                   # POSIX curl | sh installer (fail-closed SHA256, --uninstall)
 │   └── cli/actobase                 # Standalone zero-dependency CLI executable (+ actobase.sha256)
 ├── BENCHMARKS.md                    # Full multi-model benchmark tables and methodology

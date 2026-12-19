@@ -2215,11 +2215,13 @@
     "rollup_vs_sqlite": 667.56
   },
   "verification": {
-    "formal_proofs": 113,
-    "formal_proofs_audited": 113,
-    "formal_pillars_count": 6,
+    "formal_proofs": 212,
+    "formal_proofs_audited": 212,
+    "formal_pillars_count": 8,
     "unproved_assumptions": 0,
     "custom_axioms": 0,
+    "mutations_rejected": 12,
+    "mutations_total": 12,
     "formal_pillars": [
       {
         "id": "storage",
@@ -2251,7 +2253,7 @@
       },
       {
         "id": "rls_noninterference",
-        "name": "Multi-Tenant Non-Interference (SQL \u00b7 Vector \u00b7 Graph \u00b7 Reactive)",
+        "name": "Multi-Tenant Non-Interference (SQL · Vector · Graph · Reactive)",
         "proofs": 16,
         "guarantee": "Unbypassable RLS predicates, cross-tenant graph edge quarantine, zero cross-tenant reactive delivery, and RBAC safety.",
         "color": "var(--eng-datafusion)"
@@ -2262,6 +2264,20 @@
         "proofs": 16,
         "guarantee": "Zero-rewrite online ADD/DROP semantics, lossless type widening, and observational equivalence across adaptive layout switches.",
         "color": "var(--eng-polars)"
+      },
+      {
+        "id": "certified_viz",
+        "name": "Certified Layout & Zero-Overlap Visualization",
+        "proofs": 41,
+        "guarantee": "Exact label non-overlap invariants, viewport bounds containment, monotone scale preservation, and deterministic chart geometry.",
+        "color": "var(--eng-rayforce)"
+      },
+      {
+        "id": "platform_v2",
+        "name": "Tenant Rotation, Tiered Storage, Lock-Free IPC & Auto-Schema",
+        "proofs": 58,
+        "guarantee": "14 tenant key-binding invariants, 15 lossless hot-to-archive tier & pruning proofs, 14 lock-free IPC backpressure proofs, and 15 auto-schema type-lattice proofs.",
+        "color": "var(--eng-kuzu)"
       }
     ],
     "fault_seeds_passed": 120,

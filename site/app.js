@@ -1607,7 +1607,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     });
   }
 
-  /* ---------- CHAPTER 06: 113 FORMAL PROOFS & SQL CONFORMANCE ---------- */
+  /* ---------- CHAPTER 06: 212 FORMAL PROOFS & SQL CONFORMANCE ---------- */
 
   function renderFormalPillarsSvg(vf) {
     const pillars = vf.formal_pillars;
@@ -1639,7 +1639,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           <span>${vf.formal_proofs} / ${vf.formal_proofs} Machine-Checked Formal Proofs Across ${vf.formal_pillars_count} Core Architecture Guarantees</span>
           <span class="cell-ok">${vf.unproved_assumptions} Unproved · ${vf.custom_axioms} Custom Axioms</span>
         </div>
-        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="113 machine-checked formal proofs distributed across 6 core architecture pillars">
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${vf.formal_proofs} machine-checked formal proofs distributed across ${vf.formal_pillars_count} verified architecture modules">
           ${segs}
         </svg>
         <div class="pillar-grid">
@@ -1664,23 +1664,25 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     const vf = state.data.verification;
     const mv = state.data.oltp.mvcc;
     const cb43 = state.data.olap.clickbench_native_43;
+    const mutDone = vf.mutations_rejected ?? 12;
+    const mutTot = vf.mutations_total ?? 12;
 
     el.innerHTML = `
       ${renderChapterHeader(
-        "06 // 113 Formal Proofs & SQL Conformance",
-        "113 machine-checked formal proofs · 622/622 SQLite 3 corpus · 120/120 crash seeds.",
-        `Every core invariant—storage pruning, crash recovery, strict-serializable MVCC, wait-free key rotation, multi-tenant non-interference, and online schema evolution—is formally proved with ${vf.unproved_assumptions} unproved assumptions.`,
+        `06 // ${vf.formal_proofs} Formal Proofs & SQL Conformance`,
+        `${vf.formal_proofs} machine-checked formal proofs · 622/622 SQLite 3 corpus · ${mutDone}/${mutTot} mutations rejected.`,
+        `Every core invariant across ${vf.formal_pillars_count} verified modules—storage pruning, crash recovery, strict-serializable MVCC, multi-tenant key rotation & non-interference, tiered storage, lock-free IPC, auto-schema, and certified zero-overlap visualization—is formally proved with ${vf.unproved_assumptions} unproved assumptions.`,
         `
-          <span class="pill pill-ok">${vf.formal_proofs}/${vf.formal_proofs} Formal Proofs</span>
-          <span class="pill pill-hot">${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3 Files</span>
-          <span class="pill pill-gold">${fmtNum(sq.slt_active_queries_total / 1e6, 2)}M Active Queries</span>
+          <span class="pill pill-ok">${vf.formal_proofs}/${vf.formal_proofs} Formal Proofs (${vf.formal_pillars_count} Modules)</span>
+          <span class="pill pill-hot">${mutDone}/${mutTot} Mutations Rejected</span>
+          <span class="pill pill-gold">${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3 Files (${fmtNum(sq.slt_active_queries_total / 1e6, 2)}M Queries)</span>
         `
       )}
 
       <div class="grid-4">
         ${renderVerifyRing(100, `${vf.formal_proofs}/${vf.formal_proofs}`, `Formal Proofs (${vf.unproved_assumptions} unproved)`, "var(--ok)")}
         ${renderVerifyRing(100, `${fmtNum(sq.slt_sqlite3_parity_pct, 0)}%`, `SQLite 3 Parity (${sq.slt_files_passed}/${sq.slt_files_total})`, "var(--accent)")}
-        ${renderVerifyRing(100, `${cb43.native_count}/${cb43.total_queries}`, `Native ClickBench (${cb43.fallback_count} fallback)`, "var(--gold)")}
+        ${renderVerifyRing(100, `${mutDone}/${mutTot}`, `Formal Mutations Rejected`, "var(--gold)")}
         ${renderVerifyRing(100, `${vf.fault_seeds_passed}/${vf.fault_seeds_total}`, `Crash Seeds (${fmtInt(vf.crash_recoveries)} recov.)`, "var(--eng-chdb)")}
       </div>
 
@@ -1703,9 +1705,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         </div>
         <div class="stat-card">
           <h4>Formal Proofs &amp; Crash Durability</h4>
-          <div class="stat-row"><span class="stat-k">Machine-checked proofs</span><span class="stat-v ok">${vf.formal_proofs}/${vf.formal_proofs} (${vf.unproved_assumptions} unproved)</span></div>
-          <div class="stat-row"><span class="stat-k">Deterministic fault seeds</span><span class="stat-v ok">${vf.fault_seeds_passed}/${vf.fault_seeds_total} (0 failures)</span></div>
-          <div class="stat-row"><span class="stat-k">Simulated ops / crash recov.</span><span class="stat-v">${fmtInt(vf.simulated_ops)} / ${fmtInt(vf.crash_recoveries)}</span></div>
+          <div class="stat-row"><span class="stat-k">Machine-checked proofs</span><span class="stat-v ok">${vf.formal_proofs}/${vf.formal_proofs} (${vf.formal_pillars_count} modules · ${vf.unproved_assumptions} unproved)</span></div>
+          <div class="stat-row"><span class="stat-k">Adversarial formal mutations</span><span class="stat-v ok">${mutDone}/${mutTot} rejected (0 survived)</span></div>
+          <div class="stat-row"><span class="stat-k">Deterministic fault seeds</span><span class="stat-v ok">${vf.fault_seeds_passed}/${vf.fault_seeds_total} (${fmtInt(vf.crash_recoveries)} recoveries)</span></div>
           <div class="stat-row"><span class="stat-k">Hermitage isolation suite</span><span class="stat-v ok">${mv.hermitage_passed}/${mv.hermitage_total} Strict-Serializable</span></div>
         </div>
       </div>
@@ -1874,7 +1876,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         // Keep active pill visible inside horizontal mobile rail without hijacking page scroll
         const rail = nav.querySelector(".chapter-rail-inner");
         if (rail && rail.scrollWidth > rail.clientWidth) {
-          const left = pill.offsetLeft - (rail.clientWidth - pill.offsetWidth) / 2;
+          const pillOffset = pill.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+          const left = rail.scrollLeft + pillOffset - (rail.clientWidth - pill.offsetWidth) / 2;
           rail.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
         }
       } else {
@@ -1885,7 +1888,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
   const ROUTE_MAP = {
     "/": { elId: "top", offset: 0, title: "Actobase — One Unified, Self-Optimizing Cloud Database" },
-    "/calculator": { elId: "calculator", offset: 72, title: "Cloud TCO & Latency Calculator — Actobase" },
+    "/calculator": { elId: "calculator", offset: 72, calcMode: "cloud", title: "Cloud TCO & Latency Calculator — Actobase" },
+    "/calculator/bi": { elId: "calculator", offset: 72, calcMode: "bi", title: "Built-In BI vs Power BI & Tableau Calculator — Actobase" },
     "/architecture": { elId: "architecture", offset: 72, title: "Unified Architecture — Actobase" },
     "/benchmarks": { elId: "benchmarks", offset: 72, chapter: "analytics", title: "Verified Benchmarks — Actobase" },
     "/benchmarks/analytics": { elId: "ch-analytics", offset: 126, chapter: "analytics", title: "Analytical SQL Benchmarks — Actobase" },
@@ -1894,9 +1898,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     "/benchmarks/vector": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
     "/benchmarks/multimodel": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
     "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Hot-to-Archive Tiered Storage — Actobase" },
-    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "113 Formal Proofs & SQL Conformance — Actobase" },
+    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "212 Formal Proofs & SQL Conformance — Actobase" },
     "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "6-Protocol Edge Networking & Cloud — Actobase" },
-    "/pricing": { elId: "pricing", offset: 72, title: "Pricing & HTTP 402 Metering — Actobase" },
+    "/pricing": { elId: "pricing", offset: 72, title: "Pricing, Built-In BI & HTTP 402 Metering — Actobase" },
     "/quickstart": { elId: "quickstart", offset: 72, title: "Quickstart — Actobase" },
   };
 
@@ -1953,8 +1957,38 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     CHAPTER_ORDER.forEach((cid) => hydrateChapter(cid));
   }
 
+  function setCalculatorMode(mode) {
+    const resolved = mode === "bi" ? "bi" : "cloud";
+    const cloudEl = document.getElementById("pricing-calculator-root");
+    const biEl = document.getElementById("bi-calculator-root");
+    if (cloudEl) cloudEl.hidden = resolved !== "cloud";
+    if (biEl) biEl.hidden = resolved !== "bi";
+    document.querySelectorAll("[data-calc-mode]").forEach((btn) => {
+      const on = btn.getAttribute("data-calc-mode") === resolved;
+      btn.classList.toggle("is-active", on);
+      if (on) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+    const titleEl = document.getElementById("calc-section-title");
+    const subEl = document.getElementById("calc-section-sub");
+    if (titleEl && subEl) {
+      if (resolved === "bi") {
+        titleEl.textContent = "Replace Power BI, Tableau & Looker—with $0/viewer Built-In BI.";
+        subEl.textContent =
+          "Compare Actobase Built-In BI ($0 Preview · $49/mo Pro · $249/mo Enterprise & Embedded) against Microsoft Power BI / Fabric, Tableau Cloud, Google Looker, Metabase, and Preset—both license-only and full BI stack.";
+      } else {
+        titleEl.textContent = "Model your exact stack—and cut 10-query DB latency by 30×.";
+        subEl.textContent =
+          "Compare Actobase Integrated Same-Node Cloud against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway, Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—or switch to compare Built-In BI vs Power BI, Tableau & Looker.";
+      }
+    }
+  }
+
   function scrollToRouteTarget(route, behavior = "smooth") {
     const info = ROUTE_MAP[route] || ROUTE_MAP["/"];
+    if (info.calcMode) {
+      setCalculatorMode(info.calcMode);
+    }
     if (info.chapter) {
       setActiveRailPill(info.chapter);
     }
@@ -2130,14 +2164,26 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     initRouter();
 
     const calcRoot = document.getElementById("pricing-calculator-root");
+    const biRoot = document.getElementById("bi-calculator-root");
+    if (initialRoute === "/calculator/bi") {
+      setCalculatorMode("bi");
+    } else {
+      setCalculatorMode("cloud");
+    }
+
     const calcPromise =
       calcRoot && typeof window !== "undefined" && window.ActobasePricingCalc
         ? Promise.resolve(window.ActobasePricingCalc.mountCalculator(calcRoot)).catch(() => null)
         : Promise.resolve(null);
 
+    const biPromise =
+      biRoot && typeof window !== "undefined" && window.ActobaseBiCalc
+        ? Promise.resolve(window.ActobaseBiCalc.mountBiCalculator(biRoot)).catch(() => null)
+        : Promise.resolve(null);
+
     const benchPromise = (async () => {
       try {
-        const resp = await fetch("/bench_data.json?v=20261219-v143", { cache: "no-cache" });
+        const resp = await fetch("/bench_data.json?v=20261219-v150", { cache: "no-cache" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         state.data = await resp.json();
         renderHeroAndStatic(state.data);
@@ -2151,12 +2197,15 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       }
     })();
 
-    // Wait for BOTH calculator AND all 7 benchmark chapters to finish layout before landing on initial route
-    await Promise.all([calcPromise, benchPromise]);
+    // Wait for BOTH calculators AND all 7 benchmark chapters to finish layout before landing on initial route
+    await Promise.all([calcPromise, biPromise, benchPromise]);
 
-    if (initialRoute !== "/") {
+    const currentRoute = normalizeRoutePath(window.location.pathname);
+    if (currentRoute !== "/" && ROUTE_MAP[currentRoute]) {
       await new Promise((r) => window.requestAnimationFrame(() => window.requestAnimationFrame(r)));
-      scrollToRouteTarget(initialRoute, "instant");
+      if (currentRoute === normalizeRoutePath(window.location.pathname)) {
+        scrollToRouteTarget(currentRoute, "instant");
+      }
     }
   }
 
