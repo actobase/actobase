@@ -1883,36 +1883,121 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     });
   }
 
+  const ROUTE_MAP = {
+    "/": { elId: "top", offset: 0, title: "Actobase — One Unified, Self-Optimizing Cloud Database" },
+    "/calculator": { elId: "calculator", offset: 72, title: "Cloud TCO & Latency Calculator — Actobase" },
+    "/architecture": { elId: "architecture", offset: 72, title: "Unified Architecture — Actobase" },
+    "/benchmarks": { elId: "benchmarks", offset: 72, chapter: "analytics", title: "Verified Benchmarks — Actobase" },
+    "/benchmarks/analytics": { elId: "ch-analytics", offset: 126, chapter: "analytics", title: "Analytical SQL Benchmarks — Actobase" },
+    "/benchmarks/clickbench": { elId: "ch-clickbench", offset: 126, chapter: "clickbench", title: "43/43 Native ClickBench — Actobase" },
+    "/benchmarks/oltp": { elId: "ch-oltp", offset: 126, chapter: "oltp", title: "Strict-Serializable OLTP & HTAP — Actobase" },
+    "/benchmarks/vector": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
+    "/benchmarks/multimodel": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
+    "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Hot-to-Archive Tiered Storage — Actobase" },
+    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "113 Formal Proofs & SQL Conformance — Actobase" },
+    "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "6-Protocol Edge Networking & Cloud — Actobase" },
+    "/pricing": { elId: "pricing", offset: 72, title: "Pricing & HTTP 402 Metering — Actobase" },
+    "/quickstart": { elId: "quickstart", offset: 72, title: "Quickstart — Actobase" },
+  };
+
+  const CHAPTER_TO_ROUTE = {
+    analytics: "/benchmarks/analytics",
+    clickbench: "/benchmarks/clickbench",
+    oltp: "/benchmarks/oltp",
+    multimodel: "/benchmarks/vector",
+    storage: "/benchmarks/storage",
+    proofs: "/benchmarks/proofs",
+    network: "/benchmarks/network",
+  };
+
+  const LEGACY_HASH_TO_ROUTE = {
+    "#top": "/",
+    "#calculator": "/calculator",
+    "#architecture": "/architecture",
+    "#benchmarks": "/benchmarks",
+    "#ch-analytics": "/benchmarks/analytics",
+    "#ch-clickbench": "/benchmarks/clickbench",
+    "#ch-oltp": "/benchmarks/oltp",
+    "#ch-multimodel": "/benchmarks/vector",
+    "#ch-storage": "/benchmarks/storage",
+    "#ch-proofs": "/benchmarks/proofs",
+    "#ch-network": "/benchmarks/network",
+    "#pricing": "/pricing",
+    "#quickstart": "/quickstart",
+  };
+
+  function normalizeRoutePath(rawPath) {
+    if (!rawPath) return "/";
+    let p = String(rawPath).split("?")[0].split("#")[0];
+    if (p.length > 1) p = p.replace(/\/+$/, "");
+    if (p === "/index.html") p = "/";
+    return p || "/";
+  }
+
+  function resolveInitialRoute() {
+    const hash = (window.location.hash || "").trim();
+    if (hash && LEGACY_HASH_TO_ROUTE[hash]) {
+      const clean = LEGACY_HASH_TO_ROUTE[hash];
+      try {
+        if (window.location.protocol !== "file:") {
+          window.history.replaceState({ route: clean }, "", clean);
+        }
+      } catch (_) {}
+      return clean;
+    }
+    const norm = normalizeRoutePath(window.location.pathname);
+    return ROUTE_MAP[norm] ? norm : "/";
+  }
+
   function hydrateAllChapters() {
     CHAPTER_ORDER.forEach((cid) => hydrateChapter(cid));
   }
 
-  function jumpToChapter(chapterId) {
-    const resolved = CHAPTER_RENDERERS[chapterId] ? chapterId : "analytics";
-    hydrateAllChapters();
-    setActiveRailPill(resolved);
-    document.getElementById(`ch-${resolved}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  function scrollToRouteTarget(route, behavior = "smooth") {
+    const info = ROUTE_MAP[route] || ROUTE_MAP["/"];
+    if (info.chapter) {
+      setActiveRailPill(info.chapter);
+    }
+    if (info.title) {
+      document.title = info.title;
+    }
+    if (route === "/" || info.elId === "top") {
+      window.scrollTo({ top: 0, left: 0, behavior });
+      return;
+    }
+    const el = document.getElementById(info.elId);
+    if (!el) return;
+    const rectTop = el.getBoundingClientRect().top + window.scrollY;
+    const targetY = Math.max(0, Math.round(rectTop - info.offset));
+    window.scrollTo({ top: targetY, left: 0, behavior });
   }
 
-  function initProgressiveChapters() {
-    // Render Chapter 1 immediately for instant above-the-fold readiness
-    hydrateChapter("analytics");
+  function navigateTo(rawRoute, opts = {}) {
+    const route = ROUTE_MAP[normalizeRoutePath(rawRoute)] ? normalizeRoutePath(rawRoute) : "/";
+    const push = opts.push !== false;
+    const behavior = opts.behavior || "smooth";
+    hydrateAllChapters();
+    if (push && window.location.protocol !== "file:") {
+      const cur = normalizeRoutePath(window.location.pathname);
+      if (cur !== route || window.location.hash) {
+        try {
+          window.history.pushState({ route }, "", route);
+        } catch (_) {}
+      }
+    }
+    scrollToRouteTarget(route, behavior);
+  }
 
-    // Pre-render Chapters 2–7 as they approach viewport (rootMargin 900px)
+  function jumpToChapter(chapterId) {
+    const resolved = CHAPTER_RENDERERS[chapterId] ? chapterId : "analytics";
+    navigateTo(CHAPTER_TO_ROUTE[resolved] || "/benchmarks", { push: true, behavior: "smooth" });
+  }
+
+  function initChaptersAndSpy() {
+    // Synchronously hydrate all 7 benchmark chapters (< 10 ms) so every section has exact final height with zero scroll drift
+    hydrateAllChapters();
+
     if (typeof IntersectionObserver !== "undefined") {
-      const hydrateObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const cid = entry.target.getAttribute("data-chapter");
-              hydrateChapter(cid);
-              hydrateObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { rootMargin: "900px 0px" }
-      );
-
       const spyObserver = new IntersectionObserver(
         (entries) => {
           let best = null;
@@ -1930,32 +2015,39 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
       CHAPTER_ORDER.forEach((cid) => {
         const el = document.getElementById(`ch-${cid}`);
-        if (!el) return;
-        if (!state.rendered[cid]) hydrateObserver.observe(el);
-        spyObserver.observe(el);
+        if (el) spyObserver.observe(el);
       });
     }
+  }
 
-    // Background idle hydration so all 7 chapters are already rendered before user scrolls or hits Ctrl+F
-    const idle =
-      typeof window !== "undefined" && typeof window.requestIdleCallback === "function"
-        ? (cb) => window.requestIdleCallback(cb, { timeout: 600 })
-        : (cb) => setTimeout(cb, 30);
-
-    const queue = CHAPTER_ORDER.slice(1);
-    const step = () => {
-      if (!queue.length) return;
-      hydrateChapter(queue.shift());
-      if (queue.length) idle(step);
-    };
-    idle(step);
-
-    // Wire sticky chapter rail clicks to guarantee hydration before smooth jump
-    document.querySelectorAll("#bench-nav .chapter-pill").forEach((pill) => {
-      pill.addEventListener("click", (ev) => {
+  function initRouter() {
+    document.addEventListener("click", (ev) => {
+      if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) {
+        return;
+      }
+      const link = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!link) return;
+      if (link.target && link.target !== "_self") return;
+      const href = link.getAttribute("href") || "";
+      if (!href) return;
+      if (href.startsWith("#") && LEGACY_HASH_TO_ROUTE[href]) {
         ev.preventDefault();
-        jumpToChapter(pill.getAttribute("data-ch"));
-      });
+        navigateTo(LEGACY_HASH_TO_ROUTE[href], { push: true, behavior: "smooth" });
+        return;
+      }
+      if (!href.startsWith("/") || href.startsWith("//")) return;
+      if (/\.(json|txt|sh|xml|png|svg|ico)(\?|$)/i.test(href) || href.startsWith("/cli/")) return;
+      const norm = normalizeRoutePath(href);
+      if (ROUTE_MAP[norm]) {
+        ev.preventDefault();
+        navigateTo(norm, { push: true, behavior: "smooth" });
+      }
+    });
+
+    window.addEventListener("popstate", () => {
+      const norm = normalizeRoutePath(window.location.pathname);
+      const route = ROUTE_MAP[norm] ? norm : "/";
+      scrollToRouteTarget(route, "smooth");
     });
   }
 
@@ -2001,17 +2093,11 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
   }
 
   function initJumpButtons() {
-    document.querySelectorAll('a[href^="#"]').forEach((link) => {
-      link.addEventListener("click", () => {
-        hydrateAllChapters();
-      });
-    });
     document.querySelectorAll("[data-jump-qs]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        hydrateAllChapters();
         const lang = btn.getAttribute("data-jump-qs");
         setQuickstartLang(lang);
-        document.getElementById("quickstart")?.scrollIntoView({ behavior: "smooth" });
+        navigateTo("/quickstart", { push: true, behavior: "smooth" });
       });
     });
   }
@@ -2034,26 +2120,43 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
   }
 
   async function boot() {
-    initTheme();
-    initQuickstart();
-
-    const calcRoot = document.getElementById("pricing-calculator-root");
-    if (calcRoot && typeof window !== "undefined" && window.ActobasePricingCalc) {
-      window.ActobasePricingCalc.mountCalculator(calcRoot);
+    const initialRoute = resolveInitialRoute();
+    if (initialRoute !== "/" && "scrollRestoration" in window.history) {
+      try { window.history.scrollRestoration = "manual"; } catch (_) {}
     }
 
-    try {
-      const resp = await fetch("./bench_data.json?v=20261219-v142", { cache: "no-cache" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      state.data = await resp.json();
-      renderHeroAndStatic(state.data);
-      initJumpButtons();
-      initProgressiveChapters();
-    } catch (err) {
-      const ch1 = document.getElementById("ch-analytics");
-      if (ch1) {
-        ch1.innerHTML = `<div class="stat-card"><h4>Telemetry Unavailable</h4><p class="panel-desc">Could not load benchmark telemetry (${esc(String(err.message || err))}).</p></div>`;
+    initTheme();
+    initQuickstart();
+    initRouter();
+
+    const calcRoot = document.getElementById("pricing-calculator-root");
+    const calcPromise =
+      calcRoot && typeof window !== "undefined" && window.ActobasePricingCalc
+        ? Promise.resolve(window.ActobasePricingCalc.mountCalculator(calcRoot)).catch(() => null)
+        : Promise.resolve(null);
+
+    const benchPromise = (async () => {
+      try {
+        const resp = await fetch("/bench_data.json?v=20261219-v143", { cache: "no-cache" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        state.data = await resp.json();
+        renderHeroAndStatic(state.data);
+        initJumpButtons();
+        initChaptersAndSpy();
+      } catch (err) {
+        const ch1 = document.getElementById("ch-analytics");
+        if (ch1) {
+          ch1.innerHTML = `<div class="stat-card"><h4>Telemetry Unavailable</h4><p class="panel-desc">Could not load benchmark telemetry (${esc(String(err.message || err))}).</p></div>`;
+        }
       }
+    })();
+
+    // Wait for BOTH calculator AND all 7 benchmark chapters to finish layout before landing on initial route
+    await Promise.all([calcPromise, benchPromise]);
+
+    if (initialRoute !== "/") {
+      await new Promise((r) => window.requestAnimationFrame(() => window.requestAnimationFrame(r)));
+      scrollToRouteTarget(initialRoute, "instant");
     }
   }
 

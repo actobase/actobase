@@ -520,6 +520,7 @@ html[data-theme="light"] .cmd-s {
 .section {
   padding: 72px 0;
   border-top: 1px solid var(--border);
+  scroll-margin-top: 72px;
 }
 
 .section-head {
@@ -761,7 +762,7 @@ html[data-theme="light"] .cmd-s {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   padding: 30px 28px;
-  scroll-margin-top: 132px;
+  scroll-margin-top: 126px;
   contain: style;
 }
 

@@ -6,13 +6,14 @@
   <title>Actobase — One Unified, Self-Optimizing Cloud Database</title>
   <meta name="description" content="One unified, self-optimizing cloud database and same-node app platform: 43/43 full native ClickBench, #1 CPU and GPU vector search, 6-protocol unified networking, hot-to-archive storage, strict-serializable transactions, 113 machine-checked formal proofs, and live interactive cloud TCO calculator.">
   <meta name="theme-color" content="#08080a">
-  <link rel="stylesheet" href="./styles.css?v=20261219-v142">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css?v=20261219-v143">
   <style>.arch-svg-vertical{display:none}@media(max-width:899px){.arch-svg-horizontal{display:none}.arch-svg-vertical{display:block}}</style>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#top" aria-label="Actobase">
+      <a class="brand" href="/" aria-label="Actobase">
         <svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
           <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
           <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
@@ -21,17 +22,17 @@
       </a>
 
       <nav class="topnav" aria-label="Navigation">
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#calculator">Cost Calculator</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#quickstart">Quickstart</a>
+        <a href="/calculator">Cost Calculator</a>
+        <a href="/architecture">Architecture</a>
+        <a href="/benchmarks">Benchmarks</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/quickstart">Quickstart</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
       </nav>
 
       <div class="topbar-actions">
         <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle theme">Light</button>
-        <a class="btn btn-primary btn-sm" href="#quickstart">Start Free</a>
+        <a class="btn btn-primary btn-sm" href="/pricing">Start Free</a>
       </div>
     </div>
   </header>
@@ -60,9 +61,9 @@
             </p>
 
             <div class="hero-cta">
-              <a class="btn btn-primary" href="#quickstart">Start Free in 10s</a>
-              <a class="btn btn-outline" href="#calculator">Compare Cloud Costs</a>
-              <a class="btn btn-ghost" href="#benchmarks">Explore Benchmarks &rarr;</a>
+              <a class="btn btn-primary" href="/quickstart">Start Free in 10s</a>
+              <a class="btn btn-outline" href="/calculator">Compare Cloud Costs</a>
+              <a class="btn btn-ghost" href="/benchmarks">Explore Benchmarks &rarr;</a>
             </div>
           </div>
 
@@ -86,38 +87,19 @@
       </div>
     </section>
 
-    <!-- BENCHMARK SHOWCASE: FULL-SCROLL 7 EDITORIAL CHAPTERS + STICKY CENTERED CHAPTER RAIL -->
-    <section id="benchmarks" class="section">
+    <!-- INTERACTIVE MULTI-PLATFORM CLOUD COST & LATENCY CALCULATOR (PROMINENT ABOVE BENCHMARKS) -->
+    <section id="calculator" class="section">
       <div class="container">
         <div class="section-head section-head-center">
-          <div class="eyebrow">Verified Benchmarks</div>
-          <h2 class="section-title">#1 across analytics, transactions, vector, graph, storage, and networking.</h2>
+          <div class="eyebrow">Interactive Cloud TCO &amp; Latency Calculator</div>
+          <h2 class="section-title">Model your exact stack—and cut 10-query DB latency by 30&times;.</h2>
           <p class="section-sub">
-            Every workload below runs head-to-head against dedicated category engines with exact result parity and zero manual index tuning.
+            Compare Actobase Integrated Same-Node Cloud against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway,
+            Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—updated live in &lt;1&nbsp;ms.
           </p>
         </div>
 
-        <nav id="bench-nav" class="chapter-rail" aria-label="Benchmark chapters">
-          <div class="chapter-rail-inner">
-            <a class="chapter-pill is-active" href="#ch-analytics" data-ch="analytics">01 · Analytics</a>
-            <a class="chapter-pill" href="#ch-clickbench" data-ch="clickbench">02 · ClickBench 43/43</a>
-            <a class="chapter-pill" href="#ch-oltp" data-ch="oltp">03 · OLTP &amp; HTAP</a>
-            <a class="chapter-pill" href="#ch-multimodel" data-ch="multimodel">04 · Vector &amp; Graph</a>
-            <a class="chapter-pill" href="#ch-storage" data-ch="storage">05 · Storage &amp; DDL</a>
-            <a class="chapter-pill" href="#ch-proofs" data-ch="proofs">06 · 113 Proofs</a>
-            <a class="chapter-pill" href="#ch-network" data-ch="network">07 · 6-Protocol &amp; Cloud</a>
-          </div>
-        </nav>
-
-        <div id="bench-chapters" class="bench-chapters">
-          <article class="bench-chapter" id="ch-analytics" data-chapter="analytics"></article>
-          <article class="bench-chapter" id="ch-clickbench" data-chapter="clickbench"></article>
-          <article class="bench-chapter" id="ch-oltp" data-chapter="oltp"></article>
-          <article class="bench-chapter" id="ch-multimodel" data-chapter="multimodel"></article>
-          <article class="bench-chapter" id="ch-storage" data-chapter="storage"></article>
-          <article class="bench-chapter" id="ch-proofs" data-chapter="proofs"></article>
-          <article class="bench-chapter" id="ch-network" data-chapter="network"></article>
-        </div>
+        <div id="pricing-calculator-root" class="calc-mount"></div>
       </div>
     </section>
 
@@ -337,7 +319,7 @@
               </ul>
             </div>
             <div class="persona-foot">
-              <a class="btn btn-outline btn-sm" href="#calculator">Compare Full-Stack TCO &rarr;</a>
+              <a class="btn btn-outline btn-sm" href="/calculator">Compare Full-Stack TCO &rarr;</a>
             </div>
           </article>
 
@@ -371,7 +353,7 @@
               </ul>
             </div>
             <div class="persona-foot">
-              <a class="btn btn-outline btn-sm" href="#ch-multimodel">Explore Vector &amp; Graph &rarr;</a>
+              <a class="btn btn-outline btn-sm" href="/benchmarks/vector">Explore Vector &amp; Graph &rarr;</a>
             </div>
           </article>
 
@@ -413,19 +395,38 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE MULTI-PLATFORM CLOUD COST & LATENCY CALCULATOR -->
-    <section id="calculator" class="section">
+    <!-- BENCHMARK SHOWCASE: FULL-SCROLL 7 EDITORIAL CHAPTERS + STICKY CENTERED CHAPTER RAIL -->
+    <section id="benchmarks" class="section">
       <div class="container">
         <div class="section-head section-head-center">
-          <div class="eyebrow">Interactive Cloud TCO &amp; Latency Calculator</div>
-          <h2 class="section-title">Model your exact stack—and cut 10-query DB latency by 30&times;.</h2>
+          <div class="eyebrow">Verified Benchmarks</div>
+          <h2 class="section-title">#1 across analytics, transactions, vector, graph, storage, and networking.</h2>
           <p class="section-sub">
-            Compare Actobase Integrated Same-Node Cloud against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway,
-            Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—updated live in &lt;1&nbsp;ms.
+            Every workload below runs head-to-head against dedicated category engines with exact result parity and zero manual index tuning.
           </p>
         </div>
 
-        <div id="pricing-calculator-root" class="calc-mount"></div>
+        <nav id="bench-nav" class="chapter-rail" aria-label="Benchmark chapters">
+          <div class="chapter-rail-inner">
+            <a class="chapter-pill is-active" href="/benchmarks/analytics" data-ch="analytics">01 · Analytics</a>
+            <a class="chapter-pill" href="/benchmarks/clickbench" data-ch="clickbench">02 · ClickBench 43/43</a>
+            <a class="chapter-pill" href="/benchmarks/oltp" data-ch="oltp">03 · OLTP &amp; HTAP</a>
+            <a class="chapter-pill" href="/benchmarks/vector" data-ch="multimodel">04 · Vector &amp; Graph</a>
+            <a class="chapter-pill" href="/benchmarks/storage" data-ch="storage">05 · Storage &amp; DDL</a>
+            <a class="chapter-pill" href="/benchmarks/proofs" data-ch="proofs">06 · 113 Proofs</a>
+            <a class="chapter-pill" href="/benchmarks/network" data-ch="network">07 · 6-Protocol &amp; Cloud</a>
+          </div>
+        </nav>
+
+        <div id="bench-chapters" class="bench-chapters">
+          <article class="bench-chapter" id="ch-analytics" data-chapter="analytics"></article>
+          <article class="bench-chapter" id="ch-clickbench" data-chapter="clickbench"></article>
+          <article class="bench-chapter" id="ch-oltp" data-chapter="oltp"></article>
+          <article class="bench-chapter" id="ch-multimodel" data-chapter="multimodel"></article>
+          <article class="bench-chapter" id="ch-storage" data-chapter="storage"></article>
+          <article class="bench-chapter" id="ch-proofs" data-chapter="proofs"></article>
+          <article class="bench-chapter" id="ch-network" data-chapter="network"></article>
+        </div>
       </div>
     </section>
 
@@ -489,29 +490,29 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div class="brand">
+      <a class="brand" href="/">
         <svg class="brand-mark" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
           <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
           <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
         </svg>
         <span class="brand-word">actobase<span class="brand-dot">.</span></span>
-      </div>
+      </a>
       <div class="footer-links">
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#calculator">Calculator</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#quickstart">Quickstart</a>
+        <a href="/calculator">Calculator</a>
+        <a href="/architecture">Architecture</a>
+        <a href="/benchmarks">Benchmarks</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/quickstart">Quickstart</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
         <a href="https://api.actobase.com/v1/pricing/comparisons" target="_blank" rel="noopener">Pricing API</a>
-        <a href="./openapi.json" target="_blank" rel="noopener">OpenAPI</a>
-        <a href="./.well-known/agent-manifest.json" target="_blank" rel="noopener">Agent Manifest</a>
-        <a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
+        <a href="/openapi.json" target="_blank" rel="noopener">OpenAPI</a>
+        <a href="/.well-known/agent-manifest.json" target="_blank" rel="noopener">Agent Manifest</a>
+        <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
       </div>
     </div>
   </footer>
 
-  <script src="./pricing-calc.js?v=20261219-v142"></script>
-  <script src="./app.js?v=20261219-v142"></script>
+  <script src="/pricing-calc.js?v=20261219-v143"></script>
+  <script src="/app.js?v=20261219-v143"></script>
 </body>
 </html>
