@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Public Multi-Platform 2026 Benchmark Reference Manifest",
+  "provenance_policy": {
+    "allowed_classes": [
+      "published_third_party_reference",
+      "same_host_verified_local",
+      "live_cloud_api"
+    ],
+    "no_cross_hardware_mixing": true,
+    "disclosure": "Timings from different hardware classes or network topologies must never be divided into speedup ratios against one another. Compare Actobase only against same-host local baselines or published results collected on identical prescribed hardware."
+  },
+  "suites": [
+    {
+      "suite_id": "clickbench_ec2_c6a_4xlarge",
+      "title": "ClickBench 43-Query Analytical Suite (100M hits rows)",
+      "provenance_class": "published_third_party_reference",
+      "hardware_class": "AWS EC2 c6a.4xlarge (16 vCPU AMD EPYC 7R13, 32 GiB memory, 100M hits rows)",
+      "source_url": "https://benchmark.clickhouse.com/",
+      "snapshot_date": "2026-12-18",
+      "metric_unit": "seconds (43-query sum)",
+      "entries": [
+        {"system": "pgrust", "date": "2026-12-12", "tuned": "no", "proprietary": "no", "load_time_s": 115, "data_size_gb": 7.4, "cold_sum_s": 31.957, "hot_sum_s": 2.725},
+        {"system": "intent-gizmosql", "date": "2026-10-12", "tuned": "yes", "proprietary": "no", "load_time_s": 85, "data_size_gb": 8.51, "cold_sum_s": 33.08, "hot_sum_s": 3.719},
+        {"system": "elosdb", "date": "2026-12-12", "tuned": "no", "proprietary": "yes", "load_time_s": 90, "data_size_gb": 6.69, "cold_sum_s": 32.373, "hot_sum_s": 3.942},
+        {"system": "Umbra", "date": "2026-12-12", "tuned": "no", "proprietary": "yes", "load_time_s": 135, "data_size_gb": 6.71, "cold_sum_s": 35.217, "hot_sum_s": 5.214},
+        {"system": "ByteVerity MDM", "date": "2026-12-11", "tuned": "no", "proprietary": "yes", "load_time_s": 206, "data_size_gb": 6.2, "cold_sum_s": 29.065, "hot_sum_s": 5.688},
+        {"system": "Rayforce", "date": "2026-12-15", "tuned": "no", "proprietary": "no", "load_time_s": 84, "data_size_gb": 20.97, "cold_sum_s": 241.542, "hot_sum_s": 6.848},
+        {"system": "ClickHouse", "date": "2026-12-18", "tuned": "no", "proprietary": "no", "load_time_s": 160, "data_size_gb": 9.04, "cold_sum_s": 90.125, "hot_sum_s": 9.044},
+        {"system": "chDB", "date": "2026-11-19", "tuned": "no", "proprietary": "no", "load_time_s": 540, "data_size_gb": 22.45, "cold_sum_s": 95.96, "hot_sum_s": 15.723},
+        {"system": "CedarDB", "date": "2026-12-12", "tuned": "no", "proprietary": "yes", "load_time_s": 143, "data_size_gb": 7.89, "cold_sum_s": 54.551, "hot_sum_s": 21.872},
+        {"system": "DuckDB", "date": "2026-12-12", "tuned": "no", "proprietary": "no", "load_time_s": 109, "data_size_gb": 20.45, "cold_sum_s": 114.336, "hot_sum_s": 24.882},
+        {"system": "DataFusion (Vortex, partitioned)", "date": "2026-12-12", "tuned": "no", "proprietary": "no", "load_time_s": 90, "data_size_gb": 12.26, "cold_sum_s": 156.002, "hot_sum_s": 27.757},
+        {"system": "Polars (Parquet)", "date": "2026-12-10", "tuned": "no", "proprietary": "no", "load_time_s": 0, "data_size_gb": 14.78, "cold_sum_s": 141.845, "hot_sum_s": 31.508},
+        {"system": "StarRocks", "date": "2026-12-12", "tuned": "no", "proprietary": "no", "load_time_s": 477, "data_size_gb": 17.93, "cold_sum_s": 271.963, "hot_sum_s": 44.463},
+        {"system": "Apache Doris", "date": "2026-11-13", "tuned": "no", "proprietary": "no", "load_time_s": 191, "data_size_gb": 13.78, "cold_sum_s": 207.5, "hot_sum_s": 48.87},
+        {"system": "Velox (Axiom)", "date": "2026-12-12", "tuned": "no", "proprietary": "no", "load_time_s": 1, "data_size_gb": 14.78, "cold_sum_s": 181.75, "hot_sum_s": 81.617}
+      ]
+    },
+    {
+      "suite_id": "db_benchmark_16vcpu_groupby_10m_100m",
+      "title": "H2Oai / DuckDB Labs db-benchmark GroupBy (Q1-Q10)",
+      "provenance_class": "published_third_party_reference",
+      "hardware_class": "16-vCPU Xeon Ice Lake cloud instance (32 GiB memory, local SSD)",
+      "source_url": "https://duckdblabs.github.io/db-benchmark/",
+      "snapshot_date": "2026-11-25",
+      "metric_unit": "seconds (10-query sum)",
+      "entries": [
+        {"system": "DuckDB", "version": "2.0.1", "dataset": "G1_1e7_1e2_0_0 (10M)", "date": "2026-11-23", "run1_sum_s": 0.753, "run2_sum_s": 0.748},
+        {"system": "DataFusion", "version": "55.0.0", "dataset": "G1_1e7_1e2_0_0 (10M)", "date": "2026-10-30", "run1_sum_s": 1.211, "run2_sum_s": 1.077},
+        {"system": "Polars", "version": "2.1.0", "dataset": "G1_1e7_1e2_0_0 (10M)", "date": "2026-10-30", "run1_sum_s": 1.236, "run2_sum_s": 1.098},
+        {"system": "ClickHouse", "version": "26.11.1.888", "dataset": "G1_1e7_1e2_0_0 (10M)", "date": "2026-10-30", "run1_sum_s": 1.448, "run2_sum_s": 1.44},
+        {"system": "chDB", "version": "4.4.0", "dataset": "G1_1e7_1e2_0_0 (10M)", "date": "2026-10-30", "run1_sum_s": 1.514, "run2_sum_s": 1.553},
+        {"system": "DuckDB", "version": "2.0.1", "dataset": "G1_1e8_1e2_0_0 (100M)", "date": "2026-11-23", "run1_sum_s": 7.961, "run2_sum_s": 7.908},
+        {"system": "DataFusion", "version": "55.0.0", "dataset": "G1_1e8_1e2_0_0 (100M)", "date": "2026-11-02", "run1_sum_s": 12.392, "run2_sum_s": null},
+        {"system": "Polars", "version": "2.1.0", "dataset": "G1_1e8_1e2_0_0 (100M)", "date": "2026-10-30", "run1_sum_s": 14.826, "run2_sum_s": 14.519},
+        {"system": "ClickHouse", "version": "24.12.3.47", "dataset": "G1_1e8_1e2_0_0 (100M)", "date": "2025-01-23", "run1_sum_s": 20.092, "run2_sum_s": 19.138},
+        {"system": "chDB", "version": "4.4.0", "dataset": "G1_1e8_1e2_0_0 (100M)", "date": "2026-10-30", "run1_sum_s": 22.325, "run2_sum_s": 27.645}
+      ]
+    },
+    {
+      "suite_id": "rayforce_published_10m_suite",
+      "title": "RayforceDB Published 10M GroupBy (Q1-Q10) & Join (J1-J5) Suite",
+      "provenance_class": "published_third_party_reference",
+      "hardware_class": "RayforceDB official published benchmark host (dedicated multi-core Linux server)",
+      "source_url": "https://github.com/RayforceDB/rayforce-bench",
+      "snapshot_date": "2026-05-17",
+      "metric_unit": "milliseconds (suite sum)",
+      "entries": [
+        {"system": "RayforceDB", "groupby_q1_q10_sum_ms": 553.51, "join_q1_q5_sum_ms": 851.15},
+        {"system": "DuckDB", "groupby_q1_q10_sum_ms": 1199.51, "join_q1_q5_sum_ms": 1486.0},
+        {"system": "DataFusion", "groupby_q1_q10_sum_ms": 1366.8, "join_q1_q5_sum_ms": 1224.2},
+        {"system": "chDB", "groupby_q1_q10_sum_ms": 2774.65, "join_q1_q5_sum_ms": 2359.7},
+        {"system": "Polars", "groupby_q1_q10_sum_ms": 4189.62, "join_q1_q5_sum_ms": 2025.25},
+        {"system": "TimescaleDB", "groupby_q1_q10_sum_ms": 38476.41, "join_q1_q5_sum_ms": 79230.14}
+      ]
+    },
+    {
+      "suite_id": "oltp_htap_public_reference_anchors",
+      "title": "OLTP / Embedded Transactional Public Reference Anchors",
+      "provenance_class": "published_third_party_reference",
+      "hardware_class": "Vendor-published reference hardware (separate from local Track 2 host; do not mix ratios)",
+      "source_url": "https://tigerbeetle.com/ | https://sqlite.org/wal.html | https://www.postgresql.org/docs/current/pgbench.html",
+      "snapshot_date": "2026-12-01",
+      "metric_unit": "reference summary",
+      "entries": [
+        {"system": "TigerBeetle", "workload_profile": "Batched financial transfers (8,190/batch)", "published_reference": "Up to 1,000,000 batched transfers/sec; ~46K-60K unbatched single-tx RPS"},
+        {"system": "SQLite 3 (WAL mode)", "workload_profile": "Embedded durable ACID ledger (reproducible locally in Track 2)", "published_reference": "Reproducible directly on user host in Track 2 with PRAGMA synchronous=FULL"},
+        {"system": "PostgreSQL 17", "workload_profile": "Single-node pgbench TPC-B-like durable OLTP", "published_reference": "Widely published baseline for ACID transactional SQL latency and throughput"},
+        {"system": "LMDB", "workload_profile": "Embedded transactional B+Tree key-value store", "published_reference": "High in-memory point-read throughput; single-writer commit serialization"},
+        {"system": "redb 4.1", "workload_profile": "Embedded Rust copy-on-write transactional B-Tree", "published_reference": "Durable local SSD transactional key-value store"}
+      ]
+    }
+  ]
+}

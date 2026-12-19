@@ -2,7 +2,7 @@
 ((root) => {
   "use strict";
 
-  const BI_STATIC_DATA_URL = "/data/bi_cost_comparisons.json?v=20261219-v150";
+  const BI_STATIC_DATA_URL = "/data/bi_cost_comparisons.json?v=20261220-v160";
 
   const BI_CATEGORIES = [
     { key: "bi_license_only_usd", label: "BI License & Usage", color: "#ff4d1c" },

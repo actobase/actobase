@@ -1463,6 +1463,69 @@ html[data-theme="light"] .hbar-track {
   color: var(--text-muted);
 }
 
+/* Platform Capabilities Grid (v1.6.0) */
+.capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cap-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.cap-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  transform: translateY(-1px);
+}
+
+.cap-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cap-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.cap-metric {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-bright);
+}
+
+.cap-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.proof-scope-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
 /* Badge */
 .badge-pass {
   display: inline-block;
@@ -2488,7 +2551,8 @@ html[data-theme="light"] .cbar-track {
   .calc-kpi-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pillar-grid {
+  .pillar-grid,
+  .capabilities-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -2534,7 +2598,8 @@ html[data-theme="light"] .cbar-track {
   .grid-2,
   .lifecycle-steps,
   .spotlight-grid,
-  .pillar-grid {
+  .pillar-grid,
+  .capabilities-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

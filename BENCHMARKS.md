@@ -2,7 +2,7 @@
 
 This document summarizes Actobase's verified performance across analytical SQL (OLAP), graph traversal, vector similarity search (CPU and GPU-accelerated), durable ACID OLTP, zero-downtime online schema evolution, multi-tenant RLS & reactive fanout, wire transport, edge WebAssembly, and autonomous agent onboarding.
 
-Core OLAP, OLTP, SQL parity, wire, and edge datasets are also published as machine-readable JSON in [`site/bench_data.json`](site/bench_data.json) and rendered interactively at [https://actobase.com](https://actobase.com). To run reproducible black-box verification locally or against any Actobase HTTP/3 endpoint, see [`benchmarks/repro.py`](benchmarks/repro.py) and [`benchmarks/README.md`](benchmarks/README.md).
+Core OLAP, OLTP, SQL parity, wire, and edge datasets are also published as machine-readable JSON in [`site/bench_data.json`](site/bench_data.json) and rendered interactively at [https://actobase.com](https://actobase.com). To run reproducible black-box verification locally or against any Actobase HTTP/3 endpoint, see [`benchmarks/run_repro.py`](benchmarks/run_repro.py) ([`benchmarks/README_REPRO.md`](benchmarks/README_REPRO.md), [`benchmarks/leaderboard_manifest.json`](benchmarks/leaderboard_manifest.json)), [`benchmarks/repro.py`](benchmarks/repro.py), and [`benchmarks/README.md`](benchmarks/README.md).
 
 ## Benchmark Policy & Compared Systems
 
@@ -227,11 +227,11 @@ One unified storage format dominates all tested columnar storage engines (`Arrow
 
 ---
 
-## 8. SQL Parity, `212 / 212` Machine-Checked Formal Proofs & Crash Durability
+## 8. SQL Parity, `403 / 403` Machine-Checked Formal Proofs & Crash Durability
 
 - **Official SQLite `sqllogictest` Corpus:** **`622 / 622` files completed**, **`210,786 / 210,786` statements**, **`5,729,092 / 5,729,093` active queries** (`7,195,342` raw queries), **`100.0%` SQLite 3 semantic parity** in `72.29 s` (`79.3K q/s` sustained, **`580.4K q/s` peak**).
 - **Differential SQL Verification:** **`43 / 43` full native ClickBench SQL (`0` fallback, `100%` parity)** + **`34 / 34`** complex-SQL adversarial tests, **`1,000 / 1,000`** randomized differential fuzz queries matching SQLite 3 (`0` divergences), **`150 / 150`** Ternary Logic Partitioning (TLP) 3VL invariants, compiled SQL `99.87%` pass at `96.2K q/s`.
-- **Machine-Checked Formal Verification (`212 / 212` Proofs across `8` Verified Modules, `0` Unproved Assumptions, `0` Custom Axioms, `12 / 12` Adversarial Formal Mutations Rejected):**
+- **Machine-Checked Formal Verification (`403 / 403` Proofs across `11` Verified Modules, `0` Unproved Assumptions, `0` Custom Axioms, `17 / 17` Adversarial Formal Mutations Rejected):**
 
 | Verified Architecture Module | Machine-Checked Proofs | Verified Invariants |
 |---|---:|---|
@@ -243,8 +243,12 @@ One unified storage format dominates all tested columnar storage engines (`Arrow
 | **6. Zero-Downtime Schema Evolution & Layout Equivalence** | **16** | Zero-rewrite online `ADD`/`DROP` semantics, lossless type widening, compaction & adaptive layout bijection equivalence |
 | **7. Certified Layout & Zero-Overlap Visualization** | **41** | Zero label/bar/marker overlap invariants, exact viewport bounds, scale monotonicity, 1:1 SVG/PPTX coordinate fidelity |
 | **8. Tenant Rotation, Tiered Storage, Lock-Free IPC & Auto-Schema** | **58** | Wait-free 512-tenant epoch isolation (`14`), hot-to-archive round-trip & hybrid pruning (`15`), zero-copy IPC memory safety (`14`), automated schema evolution soundness (`15`) |
-| **Total** | **212 / 212** | **`0` unproved assumptions · `0` custom axioms · `12 / 12` adversarial formal mutations rejected** |
+| **9. Raft Consensus, Group-Commit Durability, Hybrid Search & Autoscaling** | **59** | Election safety, linearizable read-index fencing, torn-tail log recovery, tenant-isolated hybrid ranking, and best-price autoscaler caps |
+| **10. Incremental Views, Migration/CDC, PG Wire & Edge WebAssembly** | **67** | Exact DBSP incremental join/aggregate deltas, idempotent CDC catch-up, parameterized query injection freedom, and edge linear-memory bounds |
+| **11. Distributed 2PC, COW Branching, Remote Cache & Metering Ledger** | **65** | Presumed-abort 2PC & deadlock-free lock ordering, refcounted COW GC & PITR, range-cache coherence, and idempotent non-overdraft metering |
+| **Total** | **403 / 403** | **`0` unproved assumptions · `0` custom axioms · `17 / 17` adversarial formal mutations rejected** |
 
+- **Scope:** Proofs formally verify the mathematical protocol and algorithm models across all `11` modules with `0` unproved assumptions and `0` custom axioms. Fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model.
 - **Deterministic Fault-Injection Crash Recovery:** **`120 / 120` fault seeds passed** across **`180,000` simulated operations** and **`600` crash-recovery cycles** (`0` data-safety failures).
 
 ---

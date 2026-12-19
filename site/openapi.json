@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Actobase Cloud & HTTP/3 SQL API",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "summary": "Schema-compiled cloud database over HTTP/3 (ALPN h3) and ACTOWIRE v1 binary framing with 1-call instant onboarding, atomic project bootstrap, and dual HTTP 402 (x402 + Stripe) billing."
   },
   "servers": [

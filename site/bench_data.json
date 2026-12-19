@@ -2215,13 +2215,13 @@
     "rollup_vs_sqlite": 667.56
   },
   "verification": {
-    "formal_proofs": 212,
-    "formal_proofs_audited": 212,
-    "formal_pillars_count": 8,
+    "formal_proofs": 403,
+    "formal_proofs_audited": 403,
+    "formal_pillars_count": 11,
     "unproved_assumptions": 0,
     "custom_axioms": 0,
-    "mutations_rejected": 12,
-    "mutations_total": 12,
+    "mutations_rejected": 17,
+    "mutations_total": 17,
     "formal_pillars": [
       {
         "id": "storage",
@@ -2253,7 +2253,7 @@
       },
       {
         "id": "rls_noninterference",
-        "name": "Multi-Tenant Non-Interference (SQL · Vector · Graph · Reactive)",
+        "name": "Multi-Tenant Non-Interference (SQL \u00b7 Vector \u00b7 Graph \u00b7 Reactive)",
         "proofs": 16,
         "guarantee": "Unbypassable RLS predicates, cross-tenant graph edge quarantine, zero cross-tenant reactive delivery, and RBAC safety.",
         "color": "var(--eng-datafusion)"
@@ -2276,14 +2276,36 @@
         "id": "platform_v2",
         "name": "Tenant Rotation, Tiered Storage, Lock-Free IPC & Auto-Schema",
         "proofs": 58,
-        "guarantee": "14 tenant key-binding invariants, 15 lossless hot-to-archive tier & pruning proofs, 14 lock-free IPC backpressure proofs, and 15 auto-schema type-lattice proofs.",
+        "guarantee": "Tenant key-binding invariants, lossless storage tiering, lock-free ring backpressure ordering, and auto-schema type-lattice safety.",
         "color": "var(--eng-kuzu)"
+      },
+      {
+        "id": "distributed_v3",
+        "name": "Raft Consensus, Group-Commit Durability, Hybrid Search & Autoscaling",
+        "proofs": 59,
+        "guarantee": "Election safety, linearizable read-index fencing, torn-tail log recovery, tenant-isolated hybrid ranking, and best-price autoscaler caps.",
+        "color": "var(--eng-usearch)"
+      },
+      {
+        "id": "streaming_migration_v4",
+        "name": "Incremental Views, Migration/CDC, PG Wire & Edge WebAssembly",
+        "proofs": 67,
+        "guarantee": "Exact DBSP incremental join/aggregate deltas, idempotent CDC catch-up, parameterized query injection freedom, and edge linear-memory bounds.",
+        "color": "var(--eng-faiss)"
+      },
+      {
+        "id": "txn_branch_tier_v5",
+        "name": "Distributed 2PC, COW Branching, Remote Cache & Metering Ledger",
+        "proofs": 65,
+        "guarantee": "Presumed-abort 2PC & deadlock-free lock ordering, refcounted COW GC & PITR, range-cache coherence, and idempotent non-overdraft metering.",
+        "color": "var(--accent-bright)"
       }
     ],
     "fault_seeds_passed": 120,
     "fault_seeds_total": 120,
     "simulated_ops": 180000,
-    "crash_recoveries": 600
+    "crash_recoveries": 600,
+    "scope_note": "Machine-checked protocol and algorithm models across 11 verified modules (0 unproved assumptions, 0 custom axioms, 17/17 adversarial mutations rejected); fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model."
   },
   "onboarding": {
     "instant_signup_ms": 0.64,

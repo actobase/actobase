@@ -5,7 +5,7 @@
 - **Website, Benchmarks & Interactive Cost Calculators:** [https://actobase.com](https://actobase.com) · [Cloud Stack Calculator](https://actobase.com/calculator) · [Built-In BI vs Power BI / Tableau Calculator](https://actobase.com/calculator/bi)
 - **Live Public Pricing & Estimator API:** [`GET https://api.actobase.com/v1/pricing/comparisons`](https://api.actobase.com/v1/pricing/comparisons) · `POST https://api.actobase.com/v1/pricing/estimate`
 - **Raw Benchmark Data JSON:** [https://actobase.com/bench_data.json](https://actobase.com/bench_data.json)
-- **Reproduce Benchmarks Locally:** [`benchmarks/repro.py`](benchmarks/repro.py) · [`benchmarks/clickbench/`](benchmarks/clickbench/README.md) · [`BENCHMARKS.md`](BENCHMARKS.md)
+- **Reproduce Benchmarks Locally:** [`benchmarks/run_repro.py`](benchmarks/run_repro.py) ([`benchmarks/README_REPRO.md`](benchmarks/README_REPRO.md)) · [`benchmarks/repro.py`](benchmarks/repro.py) · [`benchmarks/clickbench/`](benchmarks/clickbench/README.md) · [`BENCHMARKS.md`](BENCHMARKS.md)
 - **Wire Protocol Spec:** [`spec/ACTOWIRE_V1.md`](spec/ACTOWIRE_V1.md)
 - **Agent Discovery (`llms.txt` · OpenAPI 3.1 · MCP):** [https://actobase.com/llms.txt](https://actobase.com/llms.txt) · [https://actobase.com/openapi.json](https://actobase.com/openapi.json) · [https://actobase.com/.well-known/agent-manifest.json](https://actobase.com/.well-known/agent-manifest.json)
 
@@ -68,7 +68,7 @@ Every metric below is backed by verified runs with full result materialization a
 | **MVCC/SSI OLTP (`Hermitage 7/7`, `100K` accts)** | **2,289 TPS** durable · **765.9K TPS** RAM | LMDB `340 TPS` durable · SQLite (WAL) `126 TPS` durable | **6.73×** vs LMDB · **18.12×** vs SQLite (`0` anomalies across `2,000` write-skew rounds) |
 | **Zero-Downtime DDL, Key Rotation & Adaptive Layout** | **2.37 µs** `ADD FIELD` · **0.25 ms** key rotate · **512** live tenants/node | Static row vs static columnar tradeoffs | `21.7M ops/s` live during migration · **18.81×** vs static row · `512/512` tenants preserved (`0` restarts) |
 | **Multi-Tenant RLS + Reactive Fanout** | **10 / 10** attacks blocked · **186 µs** fanout p50 | `100` live subscribers · `52,000` ordered deltas | `0` cross-tenant leaks · `0` phantom alerts · **`1.27 ms`** 1-call hybrid OLTP+Vector+Graph |
-| **SQL Parity & Formal Verification** | **212 / 212** formal proofs · **622 / 622** `sqllogictest` | `8` verified modules (`0` unproved assumptions) · `12 / 12` formal mutations rejected · `120 / 120` crash fault seeds | **`100.0%`** SQLite 3 semantic parity (`5.73M` active queries) · `30+20+17+14+16+16+41+58` proofs · `180,000` ops / `600` recoveries / `0` failures |
+| **SQL Parity & Formal Verification** | **403 / 403** formal proofs · **622 / 622** `sqllogictest` | `11` verified modules (`0` unproved assumptions) · `17 / 17` formal mutations rejected · `120 / 120` crash fault seeds | **`100.0%`** SQLite 3 semantic parity (`5.73M` active queries) · `50+63+41+58+59+67+65` protocol/algorithm proofs · `180,000` ops / `600` recoveries / `0` failures |
 | **Wire, HTTP/3, Edge WASM & Agent Billing** | **74.3 GB/s** wire · **0.257 ms** H3 ping · **8.36 KiB** WASM | JSON `1,303 ms` (`2,687×`) · `sql.js` `329.7 KiB` | `0.64 ms` instant signup (`586 B` / `~147` tokens) · `1.77 ms` `x402` settle |
 
 ---
@@ -175,6 +175,25 @@ python3 benchmarks/repro.py --url https://api.actobase.com --api-key "$ACTOBASE_
 
 For ClickBench evaluators, see [`benchmarks/clickbench/`](benchmarks/clickbench/README.md) (`template.json` + `query.sh`).
 
+### 5-Track Public Benchmark Reproduction Pack
+
+Run deterministic SHA-256-verified OLAP, ACID OLTP, Cloud API, BI/Cloud TCO, and 2026 third-party leaderboard checks (`--quick` runs offline with zero network calls):
+
+```bash
+python3 benchmarks/run_repro.py --quick --out-json quick_report.json --out-md quick_report.md
+```
+
+See [`benchmarks/README_REPRO.md`](benchmarks/README_REPRO.md) and [`benchmarks/leaderboard_manifest.json`](benchmarks/leaderboard_manifest.json).
+
+### Platform Capabilities
+
+- **Management Console & Built-In BI (`$0/viewer`):** Zero-copy live SQL dashboards, multi-tenant RLS embedded BI, and 1:1 editable PowerPoint export ([`/calculator/bi`](https://actobase.com/calculator/bi)).
+- **PostgreSQL Wire v3.0:** Verified with official `libpq v18` and `Bun 1.2.22` native SQL (TLS 1.3, SCRAM-SHA-256, Simple & Extended Queries, Binary OIDs, streaming `COPY`).
+- **Edge WebAssembly (`29.3 KiB` raw):** `29,998 B` (`12.36 KiB` gzip), zero imports, `44` exports, zero standard-library or WASI dependencies.
+- **Real-Time Incremental Views (`DBSP`):** `5.97 µs` p50 single-event update (`21.4 µs` end-to-end) and `142K events/s` on 5M joined rows with exact DuckDB 2.0.1 parity across inserts, updates, and deletes.
+- **Instant Copy-on-Write Branching & PITR:** `O(1)` durable branching (`5.3 ms` p50 on 256 MiB / 917K keys, `1.00×` idle space across 100 branches) and point-in-time recovery (`5.3 ms` p50).
+- **Zero-DDL Auto-Schema Workflows:** `import`, `query`, `evolve`, and `insights` infer schemas and foreign keys automatically from CSV/NDJSON/SQLite files (`<200 ms` per domain).
+
 ---
 
 ## Repository Layout
@@ -197,6 +216,9 @@ actobase/
 │   ├── x402_autonomous_agent/       # Offline end-to-end 401/402 x402 + Stripe autonomous agent flow
 │   └── ledger_quickstart/           # CLI starter scaffold + generated Python/TS/C SDKs
 ├── benchmarks/
+│   ├── run_repro.py                 # 5-track SHA-256-verified public reproduction suite
+│   ├── leaderboard_manifest.json    # Curated 2026 third-party leaderboard manifest
+│   ├── README_REPRO.md              # Quickstart & provenance rules for run_repro.py
 │   ├── repro.py                     # Standalone black-box HTTP/3 + ACTOWIRE v1 & local parity harness
 │   ├── README.md                    # Reproduction guide
 │   └── clickbench/                  # Drop-in ClickBench black-box driver (template.json + query.sh)

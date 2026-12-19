@@ -1607,7 +1607,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     });
   }
 
-  /* ---------- CHAPTER 06: 212 FORMAL PROOFS & SQL CONFORMANCE ---------- */
+  /* ---------- CHAPTER 06: 403 FORMAL PROOFS & SQL CONFORMANCE ---------- */
 
   function renderFormalPillarsSvg(vf) {
     const pillars = vf.formal_pillars;
@@ -1656,6 +1656,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
             )
             .join("")}
         </div>
+        ${vf.scope_note ? `<p class="proof-scope-note">${esc(vf.scope_note)}</p>` : ""}
       </div>`;
   }
 
@@ -1671,7 +1672,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       ${renderChapterHeader(
         `06 // ${vf.formal_proofs} Formal Proofs & SQL Conformance`,
         `${vf.formal_proofs} machine-checked formal proofs · 622/622 SQLite 3 corpus · ${mutDone}/${mutTot} mutations rejected.`,
-        `Every core invariant across ${vf.formal_pillars_count} verified modules—storage pruning, crash recovery, strict-serializable MVCC, multi-tenant key rotation & non-interference, tiered storage, lock-free IPC, auto-schema, and certified zero-overlap visualization—is formally proved with ${vf.unproved_assumptions} unproved assumptions.`,
+        `Every core protocol and algorithm invariant across ${vf.formal_pillars_count} verified modules—storage pruning, crash recovery, strict-serializable MVCC, multi-tenant key rotation & non-interference, adaptive layout & visualization, Raft consensus, streaming incremental views, migration/CDC, PostgreSQL wire safety, edge WebAssembly, distributed 2PC, COW branching, remote caching, and metering ledger—is formally proved with ${vf.unproved_assumptions} unproved assumptions.`,
         `
           <span class="pill pill-ok">${vf.formal_proofs}/${vf.formal_proofs} Formal Proofs (${vf.formal_pillars_count} Modules)</span>
           <span class="pill pill-hot">${mutDone}/${mutTot} Mutations Rejected</span>
@@ -1898,7 +1899,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     "/benchmarks/vector": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
     "/benchmarks/multimodel": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
     "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Hot-to-Archive Tiered Storage — Actobase" },
-    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "212 Formal Proofs & SQL Conformance — Actobase" },
+    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "403 Formal Proofs & SQL Conformance — Actobase" },
     "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "6-Protocol Edge Networking & Cloud — Actobase" },
     "/pricing": { elId: "pricing", offset: 72, title: "Pricing, Built-In BI & HTTP 402 Metering — Actobase" },
     "/quickstart": { elId: "quickstart", offset: 72, title: "Quickstart — Actobase" },
@@ -2183,7 +2184,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     const benchPromise = (async () => {
       try {
-        const resp = await fetch("/bench_data.json?v=20261219-v150", { cache: "no-cache" });
+        const resp = await fetch("/bench_data.json?v=20261220-v160", { cache: "no-cache" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         state.data = await resp.json();
         renderHeroAndStatic(state.data);
