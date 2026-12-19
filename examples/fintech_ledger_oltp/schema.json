@@ -1,0 +1,95 @@
+{
+  "name": "FintechLedgerOLTP",
+  "tables": [
+    {
+      "name": "Accounts",
+      "pk": "account_id",
+      "layout": "row",
+      "columns": [
+        {
+          "name": "account_id",
+          "dtype": "u64"
+        },
+        {
+          "name": "tenant_id",
+          "dtype": "u32",
+          "card_hint": 16
+        },
+        {
+          "name": "currency",
+          "dtype": "dict_str",
+          "card_hint": 4
+        },
+        {
+          "name": "account_tier",
+          "dtype": "u32",
+          "card_hint": 4
+        },
+        {
+          "name": "balance_cents",
+          "dtype": "i64"
+        },
+        {
+          "name": "risk_score",
+          "dtype": "f64"
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_accounts_tenant",
+          "column": "tenant_id",
+          "unique": false
+        },
+        {
+          "name": "idx_accounts_balance",
+          "column": "balance_cents",
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "pk": "tx_id",
+      "layout": "columnar",
+      "columns": [
+        {
+          "name": "tx_id",
+          "dtype": "u64"
+        },
+        {
+          "name": "tenant_id",
+          "dtype": "u32",
+          "card_hint": 16
+        },
+        {
+          "name": "from_account",
+          "dtype": "u64"
+        },
+        {
+          "name": "to_account",
+          "dtype": "u64"
+        },
+        {
+          "name": "currency",
+          "dtype": "dict_str",
+          "card_hint": 4
+        },
+        {
+          "name": "amount_cents",
+          "dtype": "i64"
+        },
+        {
+          "name": "settled",
+          "dtype": "bool"
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_transfers_tenant",
+          "column": "tenant_id",
+          "unique": false
+        }
+      ]
+    }
+  ]
+}

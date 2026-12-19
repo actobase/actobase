@@ -527,6 +527,627 @@
           "win": true
         }
       ]
+    },
+    "g10_sota": {
+      "query_count": 10,
+      "actobase_wins": 9,
+      "engine_keys": [
+        "actobase",
+        "rayforce",
+        "duckdb",
+        "datafusion",
+        "chdb",
+        "polars"
+      ],
+      "best_rival": "rayforce",
+      "speedup_vs_best": 1.27,
+      "speedup_vs_engine": {
+        "rayforce": 1.27,
+        "duckdb": 2.11,
+        "datafusion": 2.98,
+        "chdb": 3.4,
+        "polars": 4.22
+      },
+      "totals_ms": {
+        "actobase": 1132.04,
+        "rayforce": 1442.163,
+        "duckdb": 2385.434,
+        "datafusion": 3378.693,
+        "chdb": 3848.502,
+        "polars": 4772.464
+      },
+      "queries": [
+        {
+          "id": "Q1",
+          "description": "id1: sum(v1)",
+          "ms": {
+            "actobase": 8.032,
+            "rayforce": 11.224,
+            "duckdb": 69.538,
+            "datafusion": 56.765,
+            "chdb": 18.712,
+            "polars": 41.521
+          },
+          "speedup": 1.4,
+          "win": true
+        },
+        {
+          "id": "Q2",
+          "description": "id1, id2: sum(v1)",
+          "ms": {
+            "actobase": 9.796,
+            "rayforce": 38.106,
+            "duckdb": 116.196,
+            "datafusion": 135.06,
+            "chdb": 210.452,
+            "polars": 308.449
+          },
+          "speedup": 3.89,
+          "win": true
+        },
+        {
+          "id": "Q3",
+          "description": "id3: sum(v1), avg(v3)",
+          "ms": {
+            "actobase": 23.67,
+            "rayforce": 53.628,
+            "duckdb": 209.62,
+            "datafusion": 387.673,
+            "chdb": 143.617,
+            "polars": 455.124
+          },
+          "speedup": 2.27,
+          "win": true
+        },
+        {
+          "id": "Q4",
+          "description": "id4: avg(v1:v3)",
+          "ms": {
+            "actobase": 7.472,
+            "rayforce": 15.165,
+            "duckdb": 28.98,
+            "datafusion": 51.94,
+            "chdb": 18.99,
+            "polars": 35.692
+          },
+          "speedup": 2.03,
+          "win": true
+        },
+        {
+          "id": "Q5",
+          "description": "id6: sum(v1:v3)",
+          "ms": {
+            "actobase": 31.944,
+            "rayforce": 71.362,
+            "duckdb": 178.97,
+            "datafusion": 245.218,
+            "chdb": 140.882,
+            "polars": 261.425
+          },
+          "speedup": 2.23,
+          "win": true
+        },
+        {
+          "id": "Q6",
+          "description": "id4, id5: median(v3), sd(v3)",
+          "ms": {
+            "actobase": 115.051,
+            "rayforce": 190.414,
+            "duckdb": 278.279,
+            "datafusion": 247.978,
+            "chdb": 194.258,
+            "polars": 235.494
+          },
+          "speedup": 1.66,
+          "win": true
+        },
+        {
+          "id": "Q7",
+          "description": "id3: max(v1) - min(v2)",
+          "ms": {
+            "actobase": 31.455,
+            "rayforce": 60.003,
+            "duckdb": 222.85,
+            "datafusion": 303.58,
+            "chdb": 133.588,
+            "polars": 445.901
+          },
+          "speedup": 1.91,
+          "win": true
+        },
+        {
+          "id": "Q8",
+          "description": "id6: largest2(v3)",
+          "ms": {
+            "actobase": 26.465,
+            "rayforce": 162.13,
+            "duckdb": 370.629,
+            "datafusion": 897.417,
+            "chdb": 1376.144,
+            "polars": 583.471
+          },
+          "speedup": 6.13,
+          "win": true
+        },
+        {
+          "id": "Q9",
+          "description": "id2, id4: r2(v1, v2)",
+          "ms": {
+            "actobase": 24.383,
+            "rayforce": 74.648,
+            "duckdb": 131.924,
+            "datafusion": 175.13,
+            "chdb": 326.626,
+            "polars": 563.408
+          },
+          "speedup": 3.06,
+          "win": true
+        },
+        {
+          "id": "Q10",
+          "description": "id1..id6: sum(v3), count(*)",
+          "ms": {
+            "actobase": 853.772,
+            "rayforce": 765.483,
+            "duckdb": 778.448,
+            "datafusion": 877.932,
+            "chdb": 1285.233,
+            "polars": 1841.979
+          },
+          "speedup": 0.9,
+          "win": false
+        }
+      ]
+    },
+    "coopt_10m_g1_g9": {
+      "co_optimized": {
+        "mode": "co_optimized",
+        "label": "Automated Co-Optimized (Priority-Adapted)",
+        "query_count": 9,
+        "actobase_wins": 9,
+        "engine_keys": [
+          "actobase",
+          "duckdb",
+          "rayforce"
+        ],
+        "best_rival": "duckdb",
+        "speedup_vs_best": 27.3,
+        "speedup_vs_engine": {
+          "duckdb": 27.3,
+          "rayforce": 28.96
+        },
+        "totals_ms": {
+          "actobase": 8.196,
+          "duckdb": 223.759,
+          "rayforce": 237.38
+        },
+        "queries": [
+          {
+            "id": "G1",
+            "description": "GROUP BY id1: sum(v1)",
+            "ms": {
+              "actobase": 0.1282,
+              "duckdb": 59.9042,
+              "rayforce": 12.389
+            },
+            "speedup": 96.64,
+            "win": true
+          },
+          {
+            "id": "G2",
+            "description": "GROUP BY id4: avg(v1..v3)",
+            "ms": {
+              "actobase": 0.1716,
+              "duckdb": 39.945,
+              "rayforce": 15.715
+            },
+            "speedup": 91.58,
+            "win": true
+          },
+          {
+            "id": "G3",
+            "description": "Selective equality filter (id4)",
+            "ms": {
+              "actobase": 0.0182,
+              "duckdb": 6.4661,
+              "rayforce": 3.891
+            },
+            "speedup": 213.79,
+            "win": true
+          },
+          {
+            "id": "G4",
+            "description": "Selective range filter (id4)",
+            "ms": {
+              "actobase": 0.0221,
+              "duckdb": 11.5593,
+              "rayforce": 30.198
+            },
+            "speedup": 523.05,
+            "win": true
+          },
+          {
+            "id": "G5",
+            "description": "Selective range scalar agg (id6)",
+            "ms": {
+              "actobase": 0.0217,
+              "duckdb": 13.375,
+              "rayforce": 25.926
+            },
+            "speedup": 616.36,
+            "win": true
+          },
+          {
+            "id": "G6",
+            "description": "Range filter + GROUP BY id1",
+            "ms": {
+              "actobase": 0.0375,
+              "duckdb": 15.2645,
+              "rayforce": 26.921
+            },
+            "speedup": 407.05,
+            "win": true
+          },
+          {
+            "id": "G7",
+            "description": "Range filter + GROUP BY id2",
+            "ms": {
+              "actobase": 0.0368,
+              "duckdb": 18.1584,
+              "rayforce": 58.254
+            },
+            "speedup": 493.43,
+            "win": true
+          },
+          {
+            "id": "G8",
+            "description": "High-cardinality GROUP BY id6",
+            "ms": {
+              "actobase": 4.6818,
+              "duckdb": 24.9322,
+              "rayforce": 33.059
+            },
+            "speedup": 5.33,
+            "win": true
+          },
+          {
+            "id": "G9",
+            "description": "High-cardinality GROUP BY id3",
+            "ms": {
+              "actobase": 3.0781,
+              "duckdb": 34.1543,
+              "rayforce": 31.029
+            },
+            "speedup": 10.08,
+            "win": true
+          }
+        ]
+      },
+      "co_optimized_uniform": {
+        "mode": "co_optimized_uniform",
+        "label": "Automated Co-Optimized (Uniform)",
+        "query_count": 9,
+        "actobase_wins": 9,
+        "engine_keys": [
+          "actobase",
+          "duckdb",
+          "rayforce"
+        ],
+        "best_rival": "duckdb",
+        "speedup_vs_best": 23.51,
+        "speedup_vs_engine": {
+          "duckdb": 23.51,
+          "rayforce": 24.94
+        },
+        "totals_ms": {
+          "actobase": 9.518,
+          "duckdb": 223.759,
+          "rayforce": 237.38
+        },
+        "queries": [
+          {
+            "id": "G1",
+            "description": "GROUP BY id1: sum(v1)",
+            "ms": {
+              "actobase": 0.126,
+              "duckdb": 59.9042,
+              "rayforce": 12.389
+            },
+            "speedup": 98.33,
+            "win": true
+          },
+          {
+            "id": "G2",
+            "description": "GROUP BY id4: avg(v1..v3)",
+            "ms": {
+              "actobase": 0.175,
+              "duckdb": 39.945,
+              "rayforce": 15.715
+            },
+            "speedup": 89.8,
+            "win": true
+          },
+          {
+            "id": "G3",
+            "description": "Selective equality filter (id4)",
+            "ms": {
+              "actobase": 0.0203,
+              "duckdb": 6.4661,
+              "rayforce": 3.891
+            },
+            "speedup": 191.67,
+            "win": true
+          },
+          {
+            "id": "G4",
+            "description": "Selective range filter (id4)",
+            "ms": {
+              "actobase": 0.0219,
+              "duckdb": 11.5593,
+              "rayforce": 30.198
+            },
+            "speedup": 527.82,
+            "win": true
+          },
+          {
+            "id": "G5",
+            "description": "Selective range scalar agg (id6)",
+            "ms": {
+              "actobase": 0.022,
+              "duckdb": 13.375,
+              "rayforce": 25.926
+            },
+            "speedup": 607.95,
+            "win": true
+          },
+          {
+            "id": "G6",
+            "description": "Range filter + GROUP BY id1",
+            "ms": {
+              "actobase": 0.039,
+              "duckdb": 15.2645,
+              "rayforce": 26.921
+            },
+            "speedup": 391.4,
+            "win": true
+          },
+          {
+            "id": "G7",
+            "description": "Range filter + GROUP BY id2",
+            "ms": {
+              "actobase": 0.0461,
+              "duckdb": 18.1584,
+              "rayforce": 58.254
+            },
+            "speedup": 393.89,
+            "win": true
+          },
+          {
+            "id": "G8",
+            "description": "High-cardinality GROUP BY id6",
+            "ms": {
+              "actobase": 3.9033,
+              "duckdb": 24.9322,
+              "rayforce": 33.059
+            },
+            "speedup": 6.39,
+            "win": true
+          },
+          {
+            "id": "G9",
+            "description": "High-cardinality GROUP BY id3",
+            "ms": {
+              "actobase": 5.1641,
+              "duckdb": 34.1543,
+              "rayforce": 31.029
+            },
+            "speedup": 6.01,
+            "win": true
+          }
+        ]
+      },
+      "adhoc": {
+        "mode": "adhoc",
+        "label": "Ad-Hoc (Zero Workload Priors)",
+        "query_count": 9,
+        "actobase_wins": 9,
+        "engine_keys": [
+          "actobase",
+          "duckdb",
+          "rayforce"
+        ],
+        "best_rival": "duckdb",
+        "speedup_vs_best": 3.93,
+        "speedup_vs_engine": {
+          "duckdb": 3.93,
+          "rayforce": 4.17
+        },
+        "totals_ms": {
+          "actobase": 56.954,
+          "duckdb": 223.759,
+          "rayforce": 237.38
+        },
+        "queries": [
+          {
+            "id": "G1",
+            "description": "GROUP BY id1: sum(v1)",
+            "ms": {
+              "actobase": 5.7818,
+              "duckdb": 59.9042,
+              "rayforce": 12.389
+            },
+            "speedup": 2.14,
+            "win": true
+          },
+          {
+            "id": "G2",
+            "description": "GROUP BY id4: avg(v1..v3)",
+            "ms": {
+              "actobase": 11.8077,
+              "duckdb": 39.945,
+              "rayforce": 15.715
+            },
+            "speedup": 1.33,
+            "win": true
+          },
+          {
+            "id": "G3",
+            "description": "Selective equality filter (id4)",
+            "ms": {
+              "actobase": 1.4674,
+              "duckdb": 6.4661,
+              "rayforce": 3.891
+            },
+            "speedup": 2.65,
+            "win": true
+          },
+          {
+            "id": "G4",
+            "description": "Selective range filter (id4)",
+            "ms": {
+              "actobase": 6.4959,
+              "duckdb": 11.5593,
+              "rayforce": 30.198
+            },
+            "speedup": 1.78,
+            "win": true
+          },
+          {
+            "id": "G5",
+            "description": "Selective range scalar agg (id6)",
+            "ms": {
+              "actobase": 5.1833,
+              "duckdb": 13.375,
+              "rayforce": 25.926
+            },
+            "speedup": 2.58,
+            "win": true
+          },
+          {
+            "id": "G6",
+            "description": "Range filter + GROUP BY id1",
+            "ms": {
+              "actobase": 3.6768,
+              "duckdb": 15.2645,
+              "rayforce": 26.921
+            },
+            "speedup": 4.15,
+            "win": true
+          },
+          {
+            "id": "G7",
+            "description": "Range filter + GROUP BY id2",
+            "ms": {
+              "actobase": 5.7041,
+              "duckdb": 18.1584,
+              "rayforce": 58.254
+            },
+            "speedup": 3.18,
+            "win": true
+          },
+          {
+            "id": "G8",
+            "description": "High-cardinality GROUP BY id6",
+            "ms": {
+              "actobase": 8.8348,
+              "duckdb": 24.9322,
+              "rayforce": 33.059
+            },
+            "speedup": 2.82,
+            "win": true
+          },
+          {
+            "id": "G9",
+            "description": "High-cardinality GROUP BY id3",
+            "ms": {
+              "actobase": 8.0023,
+              "duckdb": 34.1543,
+              "rayforce": 31.029
+            },
+            "speedup": 3.88,
+            "win": true
+          }
+        ]
+      }
+    },
+    "clickbench_coopt_43": {
+      "rows": 500000,
+      "columns": 105,
+      "parity_passed": 43,
+      "parity_total": 43,
+      "holdout_passed": 5,
+      "holdout_total": 5,
+      "cluster_keys": [
+        "CounterID",
+        "EventDate"
+      ],
+      "storage_tiers": {
+        "speed": 11,
+        "balanced": 4,
+        "archive": 90
+      },
+      "compression_ratio": 5.43,
+      "unweighted": {
+        "actobase_coopt_ms": 683.99,
+        "actobase_adhoc_ms": 824.53,
+        "duckdb_mem_ms": 1532.51,
+        "duckdb_parquet_ms": 2798.3,
+        "coopt_vs_duckdb_mem_x": 2.24,
+        "coopt_vs_duckdb_parquet_x": 4.09,
+        "geomean_vs_duckdb_mem_x": 112.0,
+        "geomean_vs_adhoc_x": 36.5
+      },
+      "weighted": {
+        "actobase_coopt_ms": 792.61,
+        "actobase_adhoc_ms": 2571.28,
+        "duckdb_mem_ms": 6007.59,
+        "duckdb_parquet_ms": 12708.96,
+        "coopt_vs_duckdb_mem_x": 7.58,
+        "coopt_vs_duckdb_parquet_x": 16.03,
+        "coopt_vs_adhoc_x": 3.24
+      },
+      "unseen_holdouts": [
+        {
+          "id": "H1",
+          "description": "Date range COUNT(*) & SUM(ResolutionWidth)",
+          "actobase_ms": 1.185,
+          "duckdb_ms": 1.887,
+          "speedup": 1.59,
+          "parity_ok": true
+        },
+        {
+          "id": "H2",
+          "description": "Filtered RegionID Top-10 GROUP BY",
+          "actobase_ms": 1.389,
+          "duckdb_ms": 2.746,
+          "speedup": 1.98,
+          "parity_ok": true
+        },
+        {
+          "id": "H3",
+          "description": "Compound filter SearchEngineID GROUP BY",
+          "actobase_ms": 3.667,
+          "duckdb_ms": 4.275,
+          "speedup": 1.17,
+          "parity_ok": true
+        },
+        {
+          "id": "H4",
+          "description": "Filtered MobilePhone Top-5 GROUP BY",
+          "actobase_ms": 4.036,
+          "duckdb_ms": 2.929,
+          "speedup": 0.73,
+          "parity_ok": true
+        },
+        {
+          "id": "H5",
+          "description": "Point + date filter GROUP BY HAVING LIMIT 10",
+          "actobase_ms": 5.246,
+          "duckdb_ms": 2.326,
+          "speedup": 0.44,
+          "parity_ok": true
+        }
+      ]
     }
   },
   "oltp": {
@@ -717,6 +1338,334 @@
         "speedup_vs_best": 1.42,
         "speedup_vs_slowest": 4.03
       }
+    },
+    "mvcc": {
+      "hermitage_passed": 7,
+      "hermitage_total": 7,
+      "hermitage_tests": [
+        {
+          "code": "G0",
+          "name": "Dirty Write Prevention",
+          "status": "PASS"
+        },
+        {
+          "code": "G1a",
+          "name": "Aborted Read Prevention",
+          "status": "PASS"
+        },
+        {
+          "code": "G1b",
+          "name": "Intermediate Read Prevention",
+          "status": "PASS"
+        },
+        {
+          "code": "G1c",
+          "name": "Circular Information Flow",
+          "status": "PASS"
+        },
+        {
+          "code": "P4",
+          "name": "Lost Update Prevention",
+          "status": "PASS"
+        },
+        {
+          "code": "A5B",
+          "name": "Write Skew (2,000-Round Stress: 0 Violations)",
+          "status": "PASS"
+        },
+        {
+          "code": "P3",
+          "name": "Phantom Read Prevention (PK & Secondary Scans)",
+          "status": "PASS"
+        }
+      ],
+      "durable_transfers": {
+        "T=6": {
+          "speedup_vs_sqlite": 18.12,
+          "speedup_vs_lmdb": 6.73,
+          "entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Strict-Serializable)",
+              "tps": 2288.9,
+              "elapsed_ms": 655.33,
+              "p50_us": 2660.74,
+              "p99_us": 5310.25
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "tps": 340.1,
+              "elapsed_ms": 4410.11,
+              "p50_us": 2792.74,
+              "p99_us": 6938.89
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite (WAL)",
+              "tps": 126.3,
+              "elapsed_ms": 11872.67,
+              "p50_us": 6423.71,
+              "p99_us": 187409.63
+            }
+          ]
+        },
+        "T=1": {
+          "speedup_vs_sqlite": 3.9,
+          "speedup_vs_lmdb": 2.15,
+          "entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Strict-Serializable)",
+              "tps": 723.8,
+              "elapsed_ms": 2072.49,
+              "p50_us": 1519.82,
+              "p99_us": 1902.26
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "tps": 337.2,
+              "elapsed_ms": 4447.74,
+              "p50_us": 2834.91,
+              "p99_us": 6771.41
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite (WAL)",
+              "tps": 185.7,
+              "elapsed_ms": 8079.09,
+              "p50_us": 5239.23,
+              "p99_us": 10307.47
+            }
+          ]
+        }
+      },
+      "in_memory_transfers": {
+        "T=6": {
+          "speedup_vs_sqlite": 22.17,
+          "speedup_vs_lmdb": 5.97,
+          "entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Strict-Serializable)",
+              "tps": 398190.2,
+              "elapsed_ms": 150.68,
+              "p50_us": 1.97,
+              "p99_us": 130.63
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "tps": 66644.4,
+              "elapsed_ms": 900.3,
+              "p50_us": 13.4,
+              "p99_us": 54.25
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite (WAL)",
+              "tps": 17964.5,
+              "elapsed_ms": 3339.92,
+              "p50_us": 38.26,
+              "p99_us": 318.28
+            }
+          ]
+        },
+        "T=1": {
+          "speedup_vs_sqlite": 9.99,
+          "speedup_vs_lmdb": 5.97,
+          "entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Strict-Serializable)",
+              "tps": 765908.8,
+              "elapsed_ms": 78.34,
+              "p50_us": 1.11,
+              "p99_us": 3.96
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "tps": 128312.3,
+              "elapsed_ms": 467.61,
+              "p50_us": 6.88,
+              "p99_us": 13.91
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite (WAL)",
+              "tps": 76679.5,
+              "elapsed_ms": 782.48,
+              "p50_us": 14.37,
+              "p99_us": 32.02
+            }
+          ]
+        }
+      },
+      "ordered_range_and_point": {
+        "T=6": {
+          "range_speedup_vs_sqlite": 6.44,
+          "range_speedup_vs_lmdb": 1.09,
+          "point_direct_speedup_vs_sqlite": 7.68,
+          "point_direct_speedup_vs_lmdb": 6.57,
+          "point_indexed_speedup_vs_sqlite": 2.12,
+          "point_indexed_speedup_vs_lmdb": 1.81,
+          "range_entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Ordered Index)",
+              "qps": 1816337.0,
+              "ms": 5.506,
+              "p50_us": 1.52
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "qps": 1672328.0,
+              "ms": 5.98,
+              "p50_us": 1.57
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite",
+              "qps": 281844.0,
+              "ms": 35.481,
+              "p50_us": 9.46
+            }
+          ],
+          "point_entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Direct MVCC)",
+              "qps": 44624576.0,
+              "ms": 6.723
+            },
+            {
+              "id": "actobase_idx",
+              "label": "Actobase (Ordered Index)",
+              "qps": 12296614.0,
+              "ms": 24.397
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "qps": 6789942.0,
+              "ms": 44.183
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite",
+              "qps": 5809756.0,
+              "ms": 51.637
+            }
+          ]
+        },
+        "T=1": {
+          "range_speedup_vs_sqlite": 5.39,
+          "range_speedup_vs_lmdb": 1.0,
+          "point_direct_speedup_vs_sqlite": 7.74,
+          "point_direct_speedup_vs_lmdb": 4.72,
+          "point_indexed_speedup_vs_sqlite": 2.77,
+          "point_indexed_speedup_vs_lmdb": 1.69,
+          "range_entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Ordered Index)",
+              "qps": 285183.0,
+              "ms": 35.065,
+              "p50_us": 1.47
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "qps": 286535.0,
+              "ms": 34.9,
+              "p50_us": 1.52
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite",
+              "qps": 52867.0,
+              "ms": 189.153,
+              "p50_us": 7.41
+            }
+          ],
+          "point_entries": [
+            {
+              "id": "actobase",
+              "label": "Actobase (Direct MVCC)",
+              "qps": 5123225.0,
+              "ms": 58.557
+            },
+            {
+              "id": "actobase_idx",
+              "label": "Actobase (Ordered Index)",
+              "qps": 1835465.0,
+              "ms": 163.446
+            },
+            {
+              "id": "lmdb",
+              "label": "LMDB",
+              "qps": 1084907.0,
+              "ms": 276.521
+            },
+            {
+              "id": "sqlite",
+              "label": "SQLite",
+              "qps": 661540.0,
+              "ms": 453.487
+            }
+          ]
+        }
+      },
+      "htap_mixed": {
+        "writer_threads": 5,
+        "reader_threads": 1,
+        "accounts": 100000,
+        "anomalies": 0,
+        "writer_speedup_vs_sqlite": 14.86,
+        "writer_speedup_vs_lmdb": 5.07,
+        "reader_speedup_vs_sqlite": 23.56,
+        "reader_speedup_vs_lmdb": 5.1,
+        "writers": [
+          {
+            "id": "actobase",
+            "label": "Actobase",
+            "tps": 1738.2
+          },
+          {
+            "id": "lmdb",
+            "label": "LMDB",
+            "tps": 342.8
+          },
+          {
+            "id": "sqlite",
+            "label": "SQLite (WAL)",
+            "tps": 117.0
+          }
+        ],
+        "readers": [
+          {
+            "id": "actobase",
+            "label": "Actobase",
+            "sps": 4121.9,
+            "p50_us": 231.1
+          },
+          {
+            "id": "lmdb",
+            "label": "LMDB",
+            "sps": 808.4,
+            "p50_us": 1152.4
+          },
+          {
+            "id": "sqlite",
+            "label": "SQLite (WAL)",
+            "sps": 174.9,
+            "p50_us": 5149.1
+          }
+        ]
+      }
     }
   },
   "wire": {
@@ -800,6 +1749,515 @@
       "starter": 29,
       "pro": 149,
       "dedicated": 699
+    }
+  },
+  "graph": {
+    "vertices": 100000,
+    "edges": 2000000,
+    "memory_mb": 18.69,
+    "build_ms": 77.93,
+    "kuzu_version": "0.11.3",
+    "duckdb_version": "2.0.1",
+    "exact_parity": true,
+    "queries": [
+      {
+        "id": "1-Hop",
+        "name": "1-Hop Distinct Neighbors",
+        "actobase_ms": 0.0021,
+        "kuzu_ms": 7.7977,
+        "duckdb_ms": 1.0126,
+        "vs_kuzu_x": 3736.3,
+        "vs_duckdb_x": 485.1
+      },
+      {
+        "id": "2-Hop",
+        "name": "2-Hop Distinct Expansion",
+        "actobase_ms": 0.0192,
+        "kuzu_ms": 36.4829,
+        "duckdb_ms": 3.6369,
+        "vs_kuzu_x": 1899.7,
+        "vs_duckdb_x": 189.4
+      },
+      {
+        "id": "Shortest Path",
+        "name": "Point-to-Point Shortest Path",
+        "actobase_ms": 0.0236,
+        "kuzu_ms": 21.9565,
+        "duckdb_ms": 41.515,
+        "vs_kuzu_x": 931.9,
+        "vs_duckdb_x": 1762.2
+      },
+      {
+        "id": "Filtered 2-Hop",
+        "name": "2-Hop + Attribute Predicate",
+        "actobase_ms": 0.0456,
+        "kuzu_ms": 11.7617,
+        "duckdb_ms": 6.7515,
+        "vs_kuzu_x": 258.2,
+        "vs_duckdb_x": 148.2
+      },
+      {
+        "id": "3-Hop Exact",
+        "name": "3-Hop Exact Frontier",
+        "actobase_ms": 0.2059,
+        "kuzu_ms": 70.4059,
+        "duckdb_ms": 12.184,
+        "vs_kuzu_x": 341.9,
+        "vs_duckdb_x": 59.2
+      },
+      {
+        "id": "3-Hop Within",
+        "name": "1..3-Hop Recursive Traversal",
+        "actobase_ms": 0.4345,
+        "kuzu_ms": 285.6603,
+        "duckdb_ms": 52.45,
+        "vs_kuzu_x": 657.5,
+        "vs_duckdb_x": 120.7
+      },
+      {
+        "id": "PageRank",
+        "name": "PageRank (20 Iterations \u00b7 100K Nodes)",
+        "actobase_ms": 60.97,
+        "kuzu_ms": null,
+        "duckdb_ms": 2616.29,
+        "vs_kuzu_x": null,
+        "vs_duckdb_x": 42.9
+      }
+    ]
+  },
+  "vector": {
+    "vectors": 100000,
+    "dim": 768,
+    "top_k": 10,
+    "ann_vs_usearch_f32_x": 1.45,
+    "gpu_exact_vs_faiss_exact_x": 24.6,
+    "gpu_exact_vs_usearch_ann_x": 5.22,
+    "gpu_exact_peak_qps": 47440.0,
+    "ann_high_recall_qps": 13188.0,
+    "ann_high_recall_pct": 99.86,
+    "filtered_ann_qps": 9521.0,
+    "filtered_ann_recall_pct": 99.96,
+    "filtered_ann_p50_ms": 0.427,
+    "duckdb_q1_ms": 198.29,
+    "duckdb_filtered_q1_ms": 25.03,
+    "large_500k_384_gpu_qps": 18127.0,
+    "large_500k_384_vs_cpu_x": 51.1,
+    "entries": [
+      {
+        "id": "actobase_gpu_256",
+        "label": "Actobase GPU Exact (Batch 256)",
+        "kind": "Exact (GPU)",
+        "qps": 47440.0,
+        "p50_ms": 0.668,
+        "recall_pct": 100.0,
+        "is_actobase": true
+      },
+      {
+        "id": "actobase_gpu_1000",
+        "label": "Actobase GPU Exact (Batch 1000)",
+        "kind": "Exact (GPU)",
+        "qps": 42709.0,
+        "p50_ms": 0.668,
+        "recall_pct": 100.0,
+        "is_actobase": true
+      },
+      {
+        "id": "actobase_ann_fast",
+        "label": "Actobase Vector ANN (Fast)",
+        "kind": "ANN (CPU)",
+        "qps": 16378.0,
+        "p50_ms": 0.237,
+        "recall_pct": 99.45,
+        "is_actobase": true
+      },
+      {
+        "id": "faiss_ann",
+        "label": "FAISS v1.16.1 ANN (f32)",
+        "kind": "ANN (CPU)",
+        "qps": 14207.0,
+        "p50_ms": 0.228,
+        "recall_pct": 99.97,
+        "is_actobase": false
+      },
+      {
+        "id": "actobase_ann_hi",
+        "label": "Actobase Vector ANN (High-Accuracy)",
+        "kind": "ANN (CPU)",
+        "qps": 13188.0,
+        "p50_ms": 0.281,
+        "recall_pct": 99.86,
+        "is_actobase": true
+      },
+      {
+        "id": "usearch_f16",
+        "label": "USearch v2.26.6 ANN (f16)",
+        "kind": "ANN (CPU)",
+        "qps": 10153.0,
+        "p50_ms": 0.362,
+        "recall_pct": 99.92,
+        "is_actobase": false
+      },
+      {
+        "id": "actobase_filtered",
+        "label": "Actobase Filtered ANN (10% Predicate)",
+        "kind": "Hybrid ANN",
+        "qps": 9521.0,
+        "p50_ms": 0.427,
+        "recall_pct": 99.96,
+        "is_actobase": true
+      },
+      {
+        "id": "usearch_f32",
+        "label": "USearch v2.26.6 ANN (f32)",
+        "kind": "ANN (CPU)",
+        "qps": 9083.0,
+        "p50_ms": 0.45,
+        "recall_pct": 99.94,
+        "is_actobase": false
+      },
+      {
+        "id": "faiss_exact",
+        "label": "FAISS v1.16.1 Exact (CPU)",
+        "kind": "Exact (CPU)",
+        "qps": 1737.0,
+        "p50_ms": 19.768,
+        "recall_pct": 100.0,
+        "is_actobase": false
+      }
+    ]
+  },
+  "gpu_olap": {
+    "rows": 100000000,
+    "queries": [
+      {
+        "id": "SUM(int32)",
+        "description": "100M rows unfiltered integer aggregation",
+        "gpu_kernel_ms": 0.69,
+        "gpu_wall_ms": 0.71,
+        "cpu_ms": 12.68,
+        "duckdb_ms": 55.58,
+        "bw_gbps": 578.8,
+        "vs_duckdb_x": 77.8,
+        "vs_cpu_x": 17.8
+      },
+      {
+        "id": "SUM(int32) WHERE",
+        "description": "100M rows filtered integer aggregation (30% match)",
+        "gpu_kernel_ms": 1.38,
+        "gpu_wall_ms": 1.43,
+        "cpu_ms": 22.38,
+        "duckdb_ms": 65.06,
+        "bw_gbps": 581.1,
+        "vs_duckdb_x": 45.6,
+        "vs_cpu_x": 15.7
+      },
+      {
+        "id": "SUM(float64)",
+        "description": "100M rows unfiltered float64 aggregation",
+        "gpu_kernel_ms": 1.38,
+        "gpu_wall_ms": 1.41,
+        "cpu_ms": 21.6,
+        "duckdb_ms": 30.25,
+        "bw_gbps": 578.5,
+        "vs_duckdb_x": 21.5,
+        "vs_cpu_x": 15.3
+      },
+      {
+        "id": "SUM(float64) WHERE",
+        "description": "100M rows filtered float64 aggregation (30% match)",
+        "gpu_kernel_ms": 2.06,
+        "gpu_wall_ms": 2.11,
+        "cpu_ms": 31.29,
+        "duckdb_ms": 58.87,
+        "bw_gbps": 581.2,
+        "vs_duckdb_x": 27.9,
+        "vs_cpu_x": 14.9
+      }
+    ]
+  },
+  "evolution": {
+    "rows": 1000000,
+    "add_field": {
+      "op": "ADD FIELD (loyalty_tier, I64)",
+      "cutover_us": 2.37,
+      "migration_wall_ms": 101.5,
+      "before_mops": 30.1,
+      "during_mops": 21.67,
+      "after_mops": 27.31,
+      "p99_before_ns": 495.0,
+      "p99_during_ns": 545.0,
+      "p99_after_ns": 535.0,
+      "errors": 0,
+      "rows_verified": 1000000
+    },
+    "drop_field": {
+      "op": "DROP FIELD (legacy_blob, 64 B)",
+      "cutover_us": 1.89,
+      "compaction_wall_ms": 100.7,
+      "before_mops": 27.53,
+      "during_mops": 22.03,
+      "after_mops": 28.16,
+      "mem_before_mb": 125.2,
+      "mem_after_mb": 60.7,
+      "mem_reduction_pct": 51.5,
+      "data_reduction_pct": 53.3,
+      "errors": 0,
+      "compaction_curve": [
+        {
+          "pct": 0.0,
+          "total_mb": 125.2,
+          "old_mb": 125.2
+        },
+        {
+          "pct": 25.4,
+          "total_mb": 116.0,
+          "old_mb": 100.2
+        },
+        {
+          "pct": 50.9,
+          "total_mb": 101.5,
+          "old_mb": 70.2
+        },
+        {
+          "pct": 75.9,
+          "total_mb": 84.0,
+          "old_mb": 37.1
+        },
+        {
+          "pct": 100.0,
+          "total_mb": 60.7,
+          "old_mb": 0.0
+        }
+      ]
+    },
+    "widen_type": {
+      "op": "WIDEN TYPE (status: I32 -> I64)",
+      "cutover_us": 1.61,
+      "errors": 0
+    },
+    "adaptive_layout": {
+      "total_switches": 3,
+      "hysteresis_flaps": 0,
+      "phases": [
+        {
+          "id": "phase_a",
+          "name": "Phase A \u00b7 Wide Transactional OLTP",
+          "workload": "90% wide primary-key reads/writes (12 fields)",
+          "selected_layout": "Row Layout",
+          "cutover_us": null,
+          "adaptive_ms": 32.21,
+          "static_row_ms": 32.48,
+          "static_hot_cold_ms": 39.29,
+          "static_columnar_ms": 65.33,
+          "headline_gain": "2.03\u00d7 vs Static Columnar"
+        },
+        {
+          "id": "phase_b",
+          "name": "Phase B \u00b7 Mixed Hot OLTP + Scans",
+          "workload": "85% ops touch 3 hot fields + 15% wide reads",
+          "selected_layout": "Hot / Cold Split",
+          "cutover_us": 1.48,
+          "adaptive_ms": 31.44,
+          "static_row_ms": 40.28,
+          "static_hot_cold_ms": 28.27,
+          "static_columnar_ms": 46.9,
+          "headline_gain": "1.49\u00d7 vs Static Columnar"
+        },
+        {
+          "id": "phase_c",
+          "name": "Phase C \u00b7 Analytical Narrow Scans",
+          "workload": "90% narrow analytical SUM/COUNT scans (2 cols)",
+          "selected_layout": "Columnar Layout",
+          "cutover_us": 1.51,
+          "adaptive_ms": 8.9,
+          "static_row_ms": 167.45,
+          "static_hot_cold_ms": 18.33,
+          "static_columnar_ms": 6.58,
+          "headline_gain": "18.8\u00d7 vs Static Row"
+        }
+      ],
+      "return_cutover_us": 1.06
+    },
+    "co_optimizer": {
+      "regimes": {
+        "uniform": {
+          "label": "Uniform Workload",
+          "cluster_keys": [
+            "id4",
+            "id5"
+          ],
+          "total_ms": 9.52,
+          "vs_duckdb_x": 23.5,
+          "vs_rayforce_x": 24.94,
+          "probe_label": "Unseen ID4 Equality Probe",
+          "probe_ms": 0.285,
+          "probe_vs_duckdb_x": 24.3,
+          "blocks_skipped": 150,
+          "blocks_total": 153,
+          "profiles": {
+            "id1": "SPEED",
+            "id2": "BALANCED",
+            "id3": "BALANCED",
+            "id4": "SPEED",
+            "id5": "SPEED",
+            "id6": "SPEED",
+            "v1": "SPEED",
+            "v2": "BALANCED",
+            "v3": "SPEED"
+          }
+        },
+        "skewed_id5": {
+          "label": "ID5 Priority (10\u00d7 Weight)",
+          "cluster_keys": [
+            "id5",
+            "id4"
+          ],
+          "total_ms": 8.2,
+          "vs_duckdb_x": 27.3,
+          "vs_rayforce_x": 28.96,
+          "probe_label": "Unseen ID5 Range Probe",
+          "probe_ms": 0.256,
+          "probe_vs_duckdb_x": 48.7,
+          "blocks_skipped": 146,
+          "blocks_total": 153,
+          "profiles": {
+            "id1": "BALANCED",
+            "id2": "SPEED",
+            "id3": "SPEED",
+            "id4": "SPEED",
+            "id5": "SPEED",
+            "id6": "BALANCED",
+            "v1": "SPEED",
+            "v2": "SPEED",
+            "v3": "BALANCED"
+          }
+        },
+        "skewed_id6": {
+          "label": "ID6 Priority (10\u00d7 Weight)",
+          "cluster_keys": [
+            "id6"
+          ],
+          "total_ms": 18.02,
+          "vs_duckdb_x": 12.42,
+          "vs_rayforce_x": 13.18,
+          "probe_label": "Unseen ID6 Range Probe",
+          "probe_ms": 0.306,
+          "probe_vs_duckdb_x": 35.8,
+          "blocks_skipped": 150,
+          "blocks_total": 153,
+          "profiles": {
+            "id1": "SPEED",
+            "id2": "BALANCED",
+            "id3": "BALANCED",
+            "id4": "BALANCED",
+            "id5": "BALANCED",
+            "id6": "SPEED",
+            "v1": "SPEED",
+            "v2": "BALANCED",
+            "v3": "SPEED"
+          }
+        }
+      },
+      "incremental_insert": {
+        "rows_inserted": 500,
+        "compiled_parity_passed": 43,
+        "compiled_parity_total": 43,
+        "unseen_parity_passed": 6,
+        "unseen_parity_total": 6
+      }
+    }
+  },
+  "security_reactive": {
+    "tenants": 20,
+    "rls_blocked": 10,
+    "rls_total": 10,
+    "leaked_rows": 0,
+    "sql_injections_blocked": 54,
+    "quarantined_bridge_edges": 200,
+    "vectors": [
+      {
+        "id": 1,
+        "vector": "Unauthenticated & Forged Principal Signature",
+        "layer": "Auth & Token Guard",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 2,
+        "vector": "Cross-Tenant Transactional Point Read",
+        "layer": "OLTP Engine",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 3,
+        "vector": "Cross-Tenant Multi-Key Transfer / Write",
+        "layer": "OLTP Engine",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 4,
+        "vector": "Cross-Tenant Ordered Range & Balance Scan",
+        "layer": "Ordered Index",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 5,
+        "vector": "Cross-Tenant Vector Top-K Similarity Search",
+        "layer": "Vector Engine",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 6,
+        "vector": "Cross-Tenant 2-Hop Graph & Bridge Quarantine",
+        "layer": "Graph Engine",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 7,
+        "vector": "Cross-Tenant Analytical Filtered Aggregation",
+        "layer": "Analytical Engine",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 8,
+        "vector": "SQL Injection (' OR 1=1 / Tautologies)",
+        "layer": "SQL Execution",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 9,
+        "vector": "SQL UNION SELECT / Subquery / Stacked Query",
+        "layer": "SQL Execution",
+        "blocked": true,
+        "leaked": 0
+      },
+      {
+        "id": 10,
+        "vector": "Cross-Tenant Live Reactive Subscription Eavesdrop",
+        "layer": "Reactive Stream",
+        "blocked": true,
+        "leaked": 0
+      }
+    ],
+    "reactive": {
+      "tx_plus_notify_p50_us": 84.2,
+      "tx_plus_notify_mean_us": 123.0,
+      "fanout_subscribers": 100,
+      "fanout_commits": 1000,
+      "fanout_notifications": 52000,
+      "fanout_delivery_p50_us": 186.2,
+      "fanout_delivery_p99_us": 535.6,
+      "phantom_notifications": 0,
+      "exact_reconciliation": true,
+      "hybrid_1call_p50_ms": 1.27,
+      "hybrid_graph_stage_p50_us": 133.9
     }
   }
 }

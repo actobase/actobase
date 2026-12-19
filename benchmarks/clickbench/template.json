@@ -1,0 +1,12 @@
+{
+  "system": "Actobase",
+  "proprietary": "yes",
+  "hardware": "cpu",
+  "tuned": "no",
+  "category": "challenger",
+  "tags": [
+    "column-oriented",
+    "HTTP/3",
+    "SQL"
+  ]
+}

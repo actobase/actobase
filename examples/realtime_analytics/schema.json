@@ -1,0 +1,60 @@
+{
+  "name": "RealtimeAnalytics",
+  "tables": [
+    {
+      "name": "WebEvents",
+      "pk": "event_id",
+      "layout": "columnar",
+      "columns": [
+        {
+          "name": "event_id",
+          "dtype": "u64"
+        },
+        {
+          "name": "tenant_id",
+          "dtype": "u32",
+          "card_hint": 16
+        },
+        {
+          "name": "region",
+          "dtype": "dict_str",
+          "card_hint": 8
+        },
+        {
+          "name": "event_type",
+          "dtype": "dict_str",
+          "card_hint": 6
+        },
+        {
+          "name": "plan_tier",
+          "dtype": "u32",
+          "card_hint": 4
+        },
+        {
+          "name": "status_code",
+          "dtype": "u32",
+          "card_hint": 5
+        },
+        {
+          "name": "revenue_cents",
+          "dtype": "i64"
+        },
+        {
+          "name": "latency_ms",
+          "dtype": "f64"
+        },
+        {
+          "name": "is_converted",
+          "dtype": "bool"
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_events_tenant",
+          "column": "tenant_id",
+          "unique": false
+        }
+      ]
+    }
+  ]
+}

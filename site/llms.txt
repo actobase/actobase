@@ -1,6 +1,6 @@
 # Actobase (https://actobase.com)
 
-> The compiled cloud database with 100% SQLite 3 semantic parity (622 files, 5.73M active queries), 43/43 ClickBench SQL parity, 50 machine-checked formal proofs, 120/120 crash-recovery fault seeds, HTTP/3 + 74.3 GB/s ACTOWIRE v1 binary framing, 1-call instant agent onboarding, dual HTTP 402 (x402 + Stripe) billing, and an 8.36 KiB WebAssembly edge runtime.
+> One unified, self-optimizing cloud database for analytics, strict-serializable transactions, native graph traversals, vector and GPU search, live reactive subscriptions, and autonomous AI agents—with zero manual indexes and zero schema-migration downtime.
 
 ## Links
 - Website: https://actobase.com
@@ -42,16 +42,31 @@ acto agent-manifest --format mcp
 - `POST /v1/query` — Execute SQL (`application/x-actowire-query` or `application/json`) and receive an `ACTOWIRE v1` binary response
 - `POST /v1/metered/query` — Execute metered SQL with native HTTP 402 (`x402` + Stripe) settlement
 
-## Verified Benchmarks
-- SQLite 3 sqllogictest corpus: 622/622 files, 210,786/210,786 statements, 5,729,092/5,729,093 active queries (7.20M raw), 100.0% SQLite 3 semantic parity in 72.29 s (79.3K q/s sustained, 580.4K q/s peak)
-- Analytical SQL parity: 43/43 verbatim ClickBench SQL queries (100% parity); compiled SQL 99.87% pass at 96.2K q/s; 1,000/1,000 differential fuzzing; 150/150 TLP 3VL invariant
-- Formal proofs & crash durability: 50 machine-checked formal proofs, 120/120 deterministic crash-recovery fault seeds, 180,000 simulated ops, 600 crash recoveries, 0 data-safety failures
-- 100M GroupBy (Q1–Q10): 4.45 s (10/10 wins, 5.37× vs DuckDB, 5.81× vs chDB, 8.18× vs DataFusion, 14.54× vs Polars)
-- 10M GroupBy (Q1–Q10): 453 ms (10/10 wins, 4.91× vs chDB)
-- 10M Joins (J1–J5): 321 ms (5/5 wins, 1.90× vs chDB)
-- ClickBench SQL speed sweep (7 queries): 3.38 ms (7/7 sweep, 9.95× vs chDB, 11.98× vs DataFusion, 12.19× vs DuckDB, 13.17× vs Polars)
-- Durable NVMe OLTP (6 cores): 2.53× vs redb, 3.52× vs SQLite (WAL), 3.77× vs LMDB, 4.39× vs fjall
-- ACTOWIRE v1 (1M rows): 74.3 GB/s zero-copy decode (2,687× faster than JSON, 2.31× smaller)
-- Cloud HTTP/3 latency: 0.257 ms ping, 0.698 ms 100K query, 5.68 ms 10M query
-- Onboarding lifecycle: 0.64 ms instant signup (586 B, 147 tokens), 1.24 ms 1-call project bootstrap (672 B, 168 tokens), 1.77 ms x402 challenge + settle
-- Edge WebAssembly: 8.36 KiB gzipped (12.7× vs sql.js on Node, 108.2× on Bun)
+## Verified Capabilities & Benchmarks
+- **Analytics & Automated Workload Co-Optimization**:
+  - 10M Selective & Rollup Suite (G1–G9): 8.20 ms Co-Optimized (28.96× faster than RayforceDB v3.6.0 at 237.4 ms, 27.3× faster than DuckDB v2.0.1 at 223.8 ms); 9.52 ms Uniform Co-Opt (24.9× vs RayforceDB v3.6.0); 56.95 ms Ad-Hoc with zero priors (4.17× vs RayforceDB v3.6.0, 3.93× vs DuckDB)
+  - 100M GroupBy (Q1–Q10): 4.45 s (10/10 sweep; 5.37× vs DuckDB, 5.81× vs chDB, 8.18× vs DataFusion, 14.54× vs Polars)
+  - 10M GroupBy (Q1–Q10, 6-engine): 1.13 s (#1 total time; 1.27× vs RayforceDB v3.6.0, 2.11× vs DuckDB, 2.98× vs DataFusion, 3.40× vs chDB, 4.22× vs Polars)
+  - 10M Joins (J1–J5): 321 ms (5/5 sweep; 1.90× vs chDB, 2.18× vs DuckDB, 9.05× vs Polars)
+  - ClickBench SQL: 7/7 speed sweep in 3.38 ms (9.95× vs chDB, 12.19× vs DuckDB); 43/43 verbatim SQL parity (100%) + 5/5 unseen holdout parity; Automated Co-Optimizer achieves 7.58× weighted speedup vs DuckDB In-Memory (16.03× vs DuckDB Parquet, 112.0× geometric-mean speedup) with automatic 105-column tiering
+- **Strict-Serializable Transactions (MVCC) & Live HTAP**:
+  - Hermitage Isolation Suite: 7/7 Strict-Serializable (G0, G1a, G1b, G1c, P4, A5B with 0 violations across 2,000 stress rounds, P3 phantom prevention)
+  - Durable Multi-Key Transfers (6T): 2,289 TPS (18.1× vs SQLite (WAL), 6.73× vs LMDB)
+  - In-Memory Strict-Serializable (6T / 1T): 398,190 TPS (22.2× vs SQLite (WAL), 5.97× vs LMDB) / 765,909 TPS (1.11 µs p50)
+  - Ordered Range Scans (6T, Limit 50): 1.82M QPS (6.44× vs SQLite, 1.09× vs LMDB); Direct Point Lookups: 44.6M QPS (7.68× vs SQLite)
+  - Mixed HTAP (5 Writers + 1 Analytical Snapshot Reader): 1,738 writer TPS (14.9× vs SQLite (WAL)), 4,122 snapshot scans/s (23.6× vs SQLite (WAL), 5.10× vs LMDB), 0 anomalies
+  - Durable NVMe 5-Engine Suite (6T): 2.53× vs redb, 3.52× vs SQLite (WAL), 3.77× vs LMDB, 4.39× vs fjall
+- **Native Graph, Vector & GPU Acceleration**:
+  - Native Graph (100K nodes, 2M edges, 100% parity): 3,736× faster 1-hop (0.0021 ms), 1,900× 2-hop (0.0192 ms), 932× shortest path (0.0236 ms), 258× filtered 2-hop (0.0456 ms) vs Kuzu v0.11.3; 1,762× shortest path and 42.9× PageRank (60.97 ms) vs DuckDB v2.0.1
+  - Vector Search (100K × 768D): 42,709 QPS GPU Exact at batch=1,000 (100% recall, 24.6× faster than FAISS v1.16.1 CPU Exact at 1,737 QPS; 47,440 QPS peak at batch=256); 13,188 QPS CPU Vector ANN at 99.86% recall (1.45× faster than USearch v2.26.6 f32); 9,521 QPS filtered ANN (10% selectivity, 99.96% recall, 58.6× vs DuckDB filtered); 18,127 QPS GPU Exact on 500K × 384D
+  - 100M-Row GPU Columnar Aggregations: 0.69 ms compute / 0.71 ms total for SUM(int32) (77.8× vs DuckDB, 578.8 GB/s, exact bit parity); 1.38 ms filtered SUM(int32) (45.6× vs DuckDB, 581.1 GB/s)
+- **Zero-Downtime Online Schema Evolution & Workload-Adaptive Storage**:
+  - Online Schema Migrations (1M live rows): 2.37 µs ADD FIELD cutover (21.7M–30.1M ops/s, 0 errors), 1.89 µs DROP FIELD cutover (-51.5% total RAM reclaimed live), 1.61 µs WIDEN TYPE cutover
+  - Workload-Adaptive Layout: Automatically transitions Row ↔ Hot/Cold ↔ Columnar in 1.06–1.51 µs with 0 oscillation flaps, beating Static Row by 18.8× on narrow analytical scans and Static Columnar by 2.03× on wide OLTP
+  - Priority-Shift Co-Optimization: Automatically re-clusters and adjusts per-column storage tiers when query weights change, pruning up to 98.0% of blocks on unseen queries (35.8×–48.7× vs DuckDB)
+- **SQL Parity, Formal Proofs, Security, Reactive, Wire & Edge**:
+  - SQLite 3 sqllogictest Corpus: 622/622 files, 210,786/210,786 statements, 5,729,092/5,729,093 active queries (7.20M raw), 100.0% SQLite 3 semantic parity in 72.29 s (79.3K q/s sustained, 580.4K q/s peak); 1,000/1,000 differential fuzzing; 150/150 TLP 3VL
+  - Formal Verification & Durability: 50 machine-checked formal proofs, 120/120 crash-recovery fault seeds, 180,000 simulated ops, 600 crash recoveries, 0 data-safety failures
+  - Multi-Tenant Row-Level Security & Live Reactive: 10/10 adversarial cross-tenant attack vectors blocked (0 leaked rows across OLTP, SQL, Graph, Vector, OLAP, and Reactive streams); 84.2 µs p50 commit + reactive notify, 186.2 µs p50 across 100 concurrent subscribers (52,000 deliveries, 0 phantoms); 1.27 ms p50 1-call hybrid OLTP + Reactive + Vector + Graph endpoint
+  - HTTP/3 + ACTOWIRE v1: 74.3 GB/s zero-copy decode (2,687× faster than JSON, 2.31× smaller); 0.257 ms HTTP/3 ping, 0.698 ms 100K query, 5.68 ms 10M query
+  - Edge WebAssembly: 8.36 KiB gzipped (12.7× vs sql.js on Node, 108.2× on Bun); 3.12 ms 1M-row embedded rollup (4.98× vs DuckDB, 668× vs SQLite)

@@ -1,0 +1,153 @@
+{
+  "name": "AgentRagKnowledgeGraph",
+  "tables": [
+    {
+      "name": "KnowledgeChunks",
+      "pk": "chunk_id",
+      "layout": "columnar",
+      "columns": [
+        {
+          "name": "chunk_id",
+          "dtype": "u64"
+        },
+        {
+          "name": "tenant_id",
+          "dtype": "u32",
+          "card_hint": 16
+        },
+        {
+          "name": "doc_id",
+          "dtype": "u64"
+        },
+        {
+          "name": "topic",
+          "dtype": "dict_str",
+          "card_hint": 6
+        },
+        {
+          "name": "token_count",
+          "dtype": "u32"
+        },
+        {
+          "name": "relevance_score",
+          "dtype": "f64"
+        },
+        {
+          "name": "is_verified",
+          "dtype": "bool"
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_chunks_tenant",
+          "column": "tenant_id",
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "EntityEdges",
+      "pk": "edge_id",
+      "layout": "columnar",
+      "columns": [
+        {
+          "name": "edge_id",
+          "dtype": "u64"
+        },
+        {
+          "name": "tenant_id",
+          "dtype": "u32",
+          "card_hint": 16
+        },
+        {
+          "name": "src_chunk",
+          "dtype": "rel",
+          "target": "KnowledgeChunks"
+        },
+        {
+          "name": "dst_chunk",
+          "dtype": "rel",
+          "target": "KnowledgeChunks"
+        },
+        {
+          "name": "relation_type",
+          "dtype": "dict_str",
+          "card_hint": 4
+        },
+        {
+          "name": "weight",
+          "dtype": "f64"
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_edges_tenant",
+          "column": "tenant_id",
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "AgentSessions",
+      "pk": "session_id",
+      "layout": "row",
+      "columns": [
+        {
+          "name": "session_id",
+          "dtype": "u64"
+        },
+        {
+          "name": "tenant_id",
+          "dtype": "u32",
+          "card_hint": 16
+        },
+        {
+          "name": "agent_role",
+          "dtype": "dict_str",
+          "card_hint": 4
+        },
+        {
+          "name": "tokens_used",
+          "dtype": "u64"
+        },
+        {
+          "name": "latency_ms",
+          "dtype": "f64"
+        }
+      ],
+      "indices": []
+    }
+  ],
+  "vector_indexes": [
+    {
+      "name": "idx_chunk_embedding",
+      "table": "KnowledgeChunks",
+      "dimensions": 768,
+      "metric": "cosine",
+      "dtype": "float32",
+      "tenant_filter_column": "tenant_id"
+    }
+  ],
+  "graph_relations": [
+    {
+      "name": "knowledge_links",
+      "edge_table": "EntityEdges",
+      "source_column": "src_chunk",
+      "target_column": "dst_chunk",
+      "tenant_isolation_column": "tenant_id",
+      "default_max_hops": 2
+    }
+  ],
+  "rls_policies": [
+    {
+      "name": "strict_tenant_isolation",
+      "tables": [
+        "KnowledgeChunks",
+        "EntityEdges",
+        "AgentSessions"
+      ],
+      "predicate": "tenant_id = current_principal.tenant_id",
+      "quarantine_cross_tenant_edges": true
+    }
+  ]
+}

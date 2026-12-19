@@ -1055,10 +1055,149 @@ def test_cli_control_api_commands() -> None:
         assert err401["recovery"]["cli"] == "acto signup --instant --json"
 
 
+def test_runnable_developer_examples() -> None:
+    examples_root = REPO_ROOT / "examples"
+
+    # 1. Existing ledger_quickstart scaffold runs cleanly through `acto local-run`
+    lq_dir = examples_root / "ledger_quickstart"
+    rc, out, err = _run_cli_capture(
+        [
+            "local-run",
+            "--schema",
+            str(lq_dir / "acto.schema.json"),
+            "--data",
+            str(lq_dir / "sample_data.json"),
+            "--sql-file",
+            str(lq_dir / "starter_query.sql"),
+            "--json",
+        ]
+    )
+    assert rc == 0, err
+    assert json.loads(out)["result"]["n_rows"] == 4
+
+    # 2. Real-time web analytics example
+    proc_an = subprocess.run(
+        [sys.executable, str(examples_root / "realtime_analytics" / "run_analytics.py"), "--rows", "2000", "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert proc_an.returncode == 0, f"realtime_analytics failed: {proc_an.stderr}\n{proc_an.stdout}"
+    an_res = json.loads(proc_an.stdout)
+    assert an_res["parity"]["all_passed"] is True
+    assert set(an_res["generated_sdks"].keys()) == {"python", "typescript", "c"}
+    assert an_res["batch"]["rows"] == 2000
+
+    # 3. Multi-tenant fintech ledger OLTP example
+    proc_fl = subprocess.run(
+        [sys.executable, str(examples_root / "fintech_ledger_oltp" / "run_ledger.py"), "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert proc_fl.returncode == 0, f"fintech_ledger_oltp failed: {proc_fl.stderr}\n{proc_fl.stdout}"
+    fl_res = json.loads(proc_fl.stdout)
+    assert fl_res["sqlite_parity_passed"] is True
+    assert fl_res["transfers"]["committed"] > 0
+    assert fl_res["transfers"]["rejected_cross_tenant"] > 0
+
+    # 4. Multi-model AI agent RAG + graph + RLS example
+    proc_rg = subprocess.run(
+        [sys.executable, str(examples_root / "ai_agent_rag_graph" / "run_rag_graph.py"), "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert proc_rg.returncode == 0, f"ai_agent_rag_graph failed: {proc_rg.stderr}\n{proc_rg.stdout}"
+    rg_res = json.loads(proc_rg.stdout)
+    assert rg_res["rls_enforcement"]["cross_tenant_bridge_edges_quarantined"] == 12
+    assert rg_res["rls_enforcement"]["cross_tenant_leaks"] == 0
+    assert rg_res["agent_manifest_inspection"]["mcp_tool_count"] >= 15
+
+    # 5. Autonomous AI-agent 401/402 x402 + Stripe billing example (offline mock)
+    proc_x4 = subprocess.run(
+        [sys.executable, str(examples_root / "x402_autonomous_agent" / "run_agent_billing.py"), "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert proc_x4.returncode == 0, f"x402_autonomous_agent failed: {proc_x4.stderr}\n{proc_x4.stdout}"
+    x4_res = json.loads(proc_x4.stdout)
+    assert x4_res["step5_x402_settlement"]["receipt_success"] is True
+    assert x4_res["step6_nonce_replay_blocked"] is True
+    assert x4_res["step7_stripe_and_key_rotation"]["keep_alive_sockets_opened"] == 1
+
+
+def test_benchmarks_repro_kit() -> None:
+    bench_root = REPO_ROOT / "benchmarks"
+    repro_py = bench_root / "repro.py"
+    assert repro_py.is_file()
+
+    # 1. --help works cleanly
+    proc_help = subprocess.run(
+        [sys.executable, str(repro_py), "--help"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    assert proc_help.returncode == 0, proc_help.stderr
+    assert "--local-smoke" in proc_help.stdout
+    assert "--self-test-local" in proc_help.stdout
+    assert "--url" in proc_help.stdout
+
+    # 2. --self-test-local executes full ACTOWIRE v1 + SQL parity verification
+    with tempfile.TemporaryDirectory() as td:
+        out_json = Path(td) / "repro_smoke.json"
+        proc_run = subprocess.run(
+            [
+                sys.executable,
+                str(repro_py),
+                "--self-test-local",
+                "--rows",
+                "2000",
+                "--trials",
+                "2",
+                "--out",
+                str(out_json),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        assert proc_run.returncode == 0, f"repro.py --self-test-local failed: {proc_run.stderr}\n{proc_run.stdout}"
+        report = json.loads(proc_run.stdout)
+        assert report["mode"] == "local_smoke"
+        assert report["wire_format"] == "ACTOWIRE-v1"
+        assert len(report["queries"]) == 5
+        assert report["parity"]["all_passed"] is True
+        assert out_json.is_file() and json.loads(out_json.read_text(encoding="utf-8")) == report
+
+    # 3. ClickBench submission template & driver script sanity checks
+    cb_dir = bench_root / "clickbench"
+    cb_tpl = json.loads((cb_dir / "template.json").read_text(encoding="utf-8"))
+    assert cb_tpl["system"] == "Actobase"
+    assert cb_tpl["proprietary"] == "yes"
+    assert cb_tpl["tuned"] == "no"
+    query_sh = cb_dir / "query.sh"
+    assert query_sh.is_file()
+    if shutil.which("bash"):
+        proc_syn = subprocess.run(["bash", "-n", str(query_sh)], capture_output=True, text=True, check=False)
+        assert proc_syn.returncode == 0, proc_syn.stderr
+        proc_qh = subprocess.run(["bash", str(query_sh), "--help"], capture_output=True, text=True, check=False)
+        assert proc_qh.returncode == 0, proc_qh.stderr
+
+
 def test_zero_internal_ip_or_local_path_leaks() -> None:
     forbidden = [
         # Local paths and internal repo modules
         r"/home/[a-zA-Z0-9_-]+/",
+        r"/home/",
         r"/mnt/back" + r"up26",
         r"actoc\.schema_" + r"ir",
         r"actoc\.sql_" + r"jit",
@@ -1067,6 +1206,9 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         r"submission/db-" + r"benchmark",
         r"work" + r"graph",
         r"control_" + r"plane",
+        r"151\.115\.90\." + r"219",
+        r"4pa" + r"pps",
+        r"action" + r"basis",
         # Internal engine implementation words
         r"\bC" + r"11\b",
         r"\bG" + r"CC\b",
@@ -1082,6 +1224,8 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         r"\bAli" + r"en\b",
         r"lib/" + r"sql\.aln",
         r"actobase-" + r"h3d",
+        r"actobase_" + r"h3c",
+        r"libacto" + r"base",
         r"bit" + r"col",
         r"\bs" + r"lab\b",
         r"\bra" + r"dix\b",
@@ -1089,17 +1233,39 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         r"acto" + r"bin",
         r"acto" + r"col",
         r"Lean\s+" + r"4",
+        r"BUG-",
+        r"write-" + r"ahead",
+        r"\bZS" + r"TD\b",
+        r"BIT" + r"PACK",
+        r"Zone" + r"Map",
+        r"\bcty" + r"pes\b",
+        r"\bCU" + r"DA\b",
+        r"cuB" + r"LAS",
+        r"sm_" + r"75",
+        r"RTX\s*20" + r"80",
+        r"\bCS" + r"R\b",
+        r"\bHN" + r"SW\b",
+        r"\bS" + r"Q8\b",
+        r"\bSP" + r"SC\b",
+        r"seq" + r"lock",
+        r"Dek" + r"ker",
+        r"FNV-" + r"1a",
+        r"Wy" + r"hash",
+        r"ngtc" + r"p2",
+        r"OpenSSL\s+" + r"3\.6",
         r"prop" + r"ext",
         r"Classical\." + r"choice",
         r"Quot\." + r"sound",
-        # Host hardware leaks
+        # Host hardware and OS leaks
         r"i7-" + r"5820K",
-        r"Linux\s+7\.0\." + r"0",
+        r"\bUbu" + r"ntu\b",
+        r"Linux\s+" + r"7",
         r"/dev/" + r"nvme",
         # Disclaimers, meta language, stale claims, broken links, removed fields
         r"Private\s+" + r"Beta",
         r"Stage\s+" + r"[123]",
         r"\bM" + r"VP\b",
+        r"\bproto" + r"type\b",
         r"IP-" + r"safe",
         r"ip_" + r"safe",
         r"ip_" + r"boundary",
@@ -1112,17 +1278,37 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         r"#method" + r"ology",
         r"cost_micro_" + r"usdc",
     ]
+    forbidden_case_sensitive = [
+        r"\bA" + r"RT\b",
+    ]
     rx = re.compile("|".join(forbidden), re.IGNORECASE)
+    rx_cs = re.compile("|".join(forbidden_case_sensitive))
     skip_dirs = {".git", "__pycache__", ".pytest_cache"}
+    text_suffixes = {
+        ".py",
+        ".ts",
+        ".h",
+        ".c",
+        ".md",
+        ".json",
+        ".html",
+        ".css",
+        ".js",
+        ".txt",
+        ".toml",
+        ".sh",
+        ".sql",
+        ".csv",
+    }
 
     for p in REPO_ROOT.rglob("*"):
         if any(part in skip_dirs for part in p.parts):
             continue
-        if p.is_file() and p.suffix in {".py", ".ts", ".h", ".c", ".md", ".json", ".html", ".css", ".js", ".txt", ".toml"}:
+        if p.is_file() and (p.suffix in text_suffixes or p.parent.name == "clickbench"):
             if p.name == "test_public_sdk.py":
                 continue
             txt = p.read_text(encoding="utf-8", errors="ignore")
-            m = rx.search(txt)
+            m = rx.search(txt) or rx_cs.search(txt)
             assert m is None, f"Forbidden internal/meta pattern {m.group(0)!r} leaked in {p.relative_to(REPO_ROOT)}"
 
 
@@ -1134,5 +1320,7 @@ if __name__ == "__main__":
     test_local_shim_and_cli_workflow()
     test_control_client_lifecycle_keepalive_and_402()
     test_cli_control_api_commands()
+    test_runnable_developer_examples()
+    test_benchmarks_repro_kit()
     test_zero_internal_ip_or_local_path_leaks()
     print("PUBLIC_SDK_TESTS_OK")
