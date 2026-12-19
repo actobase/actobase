@@ -4,20 +4,33 @@
 
 ## Links
 - Website: https://actobase.com
+- Zero-Dependency CLI Installer: https://actobase.com/install.sh
 - Benchmark Data: https://actobase.com/bench_data.json
 - OpenAPI 3.1: https://actobase.com/openapi.json
 - MCP + OpenAPI Agent Manifest: https://actobase.com/.well-known/agent-manifest.json
 - Open SDK, Wire Spec & CLI: https://github.com/actobase/actobase
 
-## 1-Call Agent Onboarding & Quickstart
-```bash
-pip install git+https://github.com/actobase/actobase.git
-acto signup --instant --json
-acto init my_app --json
-acto codegen --schema my_app/acto.schema.json --out my_app/sdk --json
-acto local-run --schema my_app/acto.schema.json --data my_app/sample_data.json --sql @my_app/starter_query.sql --json
-acto agent-manifest --format mcp
+## 10-Second Quickstart (Default: `curl | sh`)
+```sh
+curl -fsSL https://actobase.com/install.sh | sh
+actobase init
+actobase sql "SELECT 42 AS answer"
 ```
+
+### Offline Sandbox, Data Loading & Diagnostics
+```sh
+actobase init --local
+actobase load data.csv --table items
+actobase sql "SELECT COUNT(*) FROM items"
+actobase status
+actobase doctor
+```
+
+### Ecosystem Clients & Zero-Install Agent HTTP/3
+- **uv / Python:** `uvx --from git+https://github.com/actobase/actobase.git actobase init` (or `uv pip install git+https://github.com/actobase/actobase.git`)
+- **Bun / Node:** Zero-dependency `fetch("https://api.actobase.com/v1/signup", ...)` or generate typed TS client via `actobase codegen --schema acto.schema.json --out ./sdk --targets typescript`
+- **Rust / C:** Generate typed C + `ACTOWIRE v1` client via `actobase codegen --schema acto.schema.json --out ./sdk --targets c` (usable from Rust FFI / C) or call `POST $ACTOBASE_ENDPOINT_URL/v1/query` directly over HTTP/3
+- **Zero-Install Agent HTTP/3:** `curl --http3 -X POST https://api.actobase.com/v1/signup -H "Content-Type: application/json" -d '{"instant":true}'`
 
 ## Cloud Onboarding, Projects, Keys & Billing API (`https://api.actobase.com`)
 - `POST /v1/signup` — 1-call instant (`{"instant":true}`) or email signup provisioning an unpaid Free Sandbox tenant (`plan: "free"`, `billing_state: "unpaid"`, `requested_plan_tier`) with `tenant_id`, `project_id`, `api_key`, `endpoint`, and `stripe_checkout_url` (0.64 ms p50 · 586 wire bytes · ~147 tokens); paid tiers activate exclusively after verified Stripe checkout

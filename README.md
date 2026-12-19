@@ -10,19 +10,34 @@
 
 ---
 
-## 60-Second Quickstart
+## 10-Second Quickstart (`curl | sh` Default)
 
-```bash
-# 1. Install the open Python SDK & `acto` CLI
-pip install git+https://github.com/actobase/actobase.git
+Zero venvs, zero package-manager conflicts, zero web forms — from a cold terminal to live SQL in 3 lines:
 
-# 2. Provision an instant sandbox tenant & save credentials (0600 permissions)
-acto signup --instant --save --json
+```sh
+curl -fsSL https://actobase.com/install.sh | sh
+actobase init
+actobase sql "SELECT 42 AS answer"
+```
 
-# 3. Verify benchmarks & exact SQL parity locally in < 1 second (zero setup)
+- **Instant offline sandbox:** `actobase init --local` -> `actobase load data.csv --table items` -> `actobase sql "SELECT COUNT(*) FROM items"`
+- **Health & lifecycle:** `actobase status` · `actobase doctor` · `actobase upgrade pro` · `actobase logout`
+- **Clean uninstall:** `curl -fsSL https://actobase.com/install.sh | sh -s -- --uninstall`
+
+### Language SDKs & Zero-Install Agent HTTP/3
+
+| Ecosystem | Install / Run | Notes |
+|---|---|---|
+| **CLI (`curl \| sh`, default)** | `curl -fsSL https://actobase.com/install.sh \| sh` | Standalone zero-dependency POSIX installer with fail-closed SHA256 verification (`~/.actobase/bin/actobase`) |
+| **uv / Python** | `uvx --from git+https://github.com/actobase/actobase.git actobase init` · `uv pip install git+https://github.com/actobase/actobase.git` | Python SDK + CLI (`actobase` & `acto` entrypoints) |
+| **Bun / Node** | Native `fetch("https://api.actobase.com/v1/signup")` or `actobase codegen --targets typescript` | Zero-dependency TypeScript client over HTTP/3 + `ACTOWIRE v1` |
+| **Rust / C** | `actobase codegen --targets c` (C header + `ACTOWIRE v1` client, callable from Rust FFI or C) | Direct HTTP/3 data-plane access (`POST /v1/query`, `POST /v1/ingest/{table}`) |
+| **Agent HTTP/3 (Zero-Install)** | `curl --http3 -X POST https://api.actobase.com/v1/signup -H "Content-Type: application/json" -d '{"instant":true}'` | 1-call `0.64 ms` signup (`586 B`, `~147` tokens) + `HTTP 402` (`x402` / Stripe) |
+
+### Run Local Benchmarks & Standalone Examples
+
+```sh
 python3 benchmarks/repro.py --local-smoke
-
-# 4. Run any standalone developer example immediately
 python3 examples/declarative_app_quickstart/run_demo.py
 python3 examples/realtime_analytics/run_analytics.py
 python3 examples/fintech_ledger_oltp/run_ledger.py
@@ -159,6 +174,8 @@ actobase/
 ├── spec/ACTOWIRE_V1.md              # Formal binary wire layout specification
 ├── tests/test_public_sdk.py         # Full test suite (SDK, CLI, examples, repro harness, guards)
 ├── site/                            # Static site deployed to https://actobase.com
+│   ├── install.sh                   # POSIX curl | sh installer (fail-closed SHA256, --uninstall)
+│   └── cli/actobase                 # Standalone zero-dependency CLI executable (+ actobase.sha256)
 ├── BENCHMARKS.md                    # Full multi-model benchmark tables and methodology
 └── LICENSE                          # MIT License
 ```

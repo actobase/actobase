@@ -33,6 +33,7 @@ if str(PKG_PARENT) not in sys.path:
 
 from actobase import (
     ACTOWIRE_MAGIC,
+    ActoClientError,
     ActoCloudClient,
     ActoControlClient,
     AuthRequiredError,
@@ -83,8 +84,14 @@ def _run_cli_capture(argv: List[str]) -> Tuple[int, str, str]:
 class _MockControlServer:
     """Self-contained HTTP/1.1 keep-alive mock mirroring the hardened Actobase Control Plane API contract."""
 
-    def __init__(self, *, disable_direct_rotate_route: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        disable_direct_rotate_route: bool = False,
+        endpoint_override: Optional[str] = None,
+    ) -> None:
         self.disable_direct_rotate_route = disable_direct_rotate_route
+        self.endpoint_override = endpoint_override
         self.tenants: Dict[str, Dict[str, Any]] = {}
         self.keys: Dict[str, str] = {}  # api_key -> tenant_id
         self.projects: Dict[str, Dict[str, Any]] = {}  # project_id -> dict
@@ -256,7 +263,11 @@ class _MockControlServer:
                     pid = f"prj_{secrets.token_hex(6)}"
                     raw_key = f"acto_live_{secrets.token_hex(16)}"
                     requested_plan = str(body.get("plan_tier") or "starter")
-                    endpoint = "https://eu-central.data.actobase.com:443"
+                    endpoint = (
+                        server_self.endpoint_override
+                        if server_self.endpoint_override is not None
+                        else "https://eu-central.data.actobase.com:443"
+                    )
                     server_self.tenants[tid] = {
                         "tenant_id": tid,
                         "email": email,
@@ -610,11 +621,24 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     for tool in mf["mcp_tools"]:
         tool_names.append(tool["name"])
         cmd = tool.get("cli_command")
-        assert isinstance(cmd, str) and cmd.startswith("acto "), f"Invalid cli_command on {tool['name']}: {cmd!r}"
+        assert isinstance(cmd, str) and cmd.startswith(("actobase ", "acto ")), (
+            f"Invalid cli_command on {tool['name']}: {cmd!r}"
+        )
         tokens = shlex.split(cmd)[1:]
         concrete = [re.sub(r"<[^>]+>", "starter" if tok == "<tier>" else "dummy_val", tok) for tok in tokens]
         parsed = parser.parse_args(concrete)
         assert parsed.command is not None
+
+    # Installer metadata & standalone CLI SHA256 digest consistency
+    assert mf["installer"]["default_command"] == "curl -fsSL https://actobase.com/install.sh | sh"
+    cli_bin_p = REPO_ROOT / "site" / "cli" / "actobase"
+    cli_sha_p = REPO_ROOT / "site" / "cli" / "actobase.sha256"
+    assert cli_bin_p.is_file() and cli_sha_p.is_file()
+    import hashlib
+
+    expected_sha = cli_sha_p.read_text(encoding="utf-8").strip().split()[0].lower()
+    actual_sha = hashlib.sha256(cli_bin_p.read_bytes()).hexdigest().lower()
+    assert actual_sha == expected_sha, f"site/cli/actobase.sha256 mismatch: {actual_sha} != {expected_sha}"
 
     # B1: site/app.js MCP comment matches exact canonical tool names
     app_js = site_app_path.read_text(encoding="utf-8")
@@ -1215,6 +1239,722 @@ def test_benchmarks_repro_kit() -> None:
         assert proc_qh.returncode == 0, proc_qh.stderr
 
 
+def test_posix_installer_and_standalone_cli_e2e() -> None:
+    import functools
+    from http.server import SimpleHTTPRequestHandler
+
+    install_sh = REPO_ROOT / "site" / "install.sh"
+    assert install_sh.is_file()
+
+    # 1. Strict POSIX sh -n syntax check (0 warnings/errors)
+    proc_syn = subprocess.run(["sh", "-n", str(install_sh)], capture_output=True, text=True, check=False)
+    assert proc_syn.returncode == 0 and proc_syn.stderr == "", f"install.sh syntax check failed: {proc_syn.stderr}"
+
+    class _QuietSiteHandler(SimpleHTTPRequestHandler):
+        def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A002
+            _ = (fmt, args)
+
+    site_dir = REPO_ROOT / "site"
+    site_handler = functools.partial(_QuietSiteHandler, directory=str(site_dir))
+    site_httpd = ThreadingHTTPServer(("127.0.0.1", 0), site_handler)
+    site_httpd.daemon_threads = True
+    site_url = f"http://127.0.0.1:{site_httpd.server_address[1]}"
+    site_thread = threading.Thread(target=site_httpd.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+    site_thread.start()
+
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            fake_home = tmp / "userhome"
+            fake_home.mkdir()
+            cfg_dir = tmp / "cfg"
+
+            base_env = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "HOME": str(fake_home),
+                "ACTOBASE_INSTALL_BASE_URL": site_url,
+                "ACTOBASE_CONFIG_DIR": str(cfg_dir),
+            }
+
+            # (a1) Valid install into isolated temp HOME
+            p_inst = subprocess.run(
+                ["sh", str(install_sh)],
+                capture_output=True,
+                text=True,
+                env=base_env,
+                timeout=15,
+                check=False,
+            )
+            assert p_inst.returncode == 0, f"install.sh failed: {p_inst.stderr}\n{p_inst.stdout}"
+            assert "SHA256 verified" in p_inst.stdout
+            assert "export PATH=" in p_inst.stdout
+
+            installed_bin = fake_home / ".actobase" / "bin" / "actobase"
+            installed_alias = fake_home / ".actobase" / "bin" / "acto"
+            assert installed_bin.is_file()
+            assert stat.S_IMODE(os.stat(installed_bin).st_mode) == 0o755
+            assert installed_alias.is_symlink()
+
+            p_ver = subprocess.run([str(installed_bin), "--version"], capture_output=True, text=True, env=base_env, check=False)
+            assert p_ver.returncode == 0 and p_ver.stdout.strip() == "actobase 1.2.0"
+
+            # (a2) Tampered SHA256 must fail closed without installing
+            bad_site = tmp / "tampered_site"
+            (bad_site / "cli").mkdir(parents=True)
+            shutil.copy2(site_dir / "cli" / "actobase", bad_site / "cli" / "actobase")
+            (bad_site / "cli" / "actobase.sha256").write_text("0" * 64 + "  actobase\n", encoding="utf-8")
+            bad_httpd = ThreadingHTTPServer(
+                ("127.0.0.1", 0),
+                functools.partial(_QuietSiteHandler, directory=str(bad_site)),
+            )
+            bad_httpd.daemon_threads = True
+            bad_url = f"http://127.0.0.1:{bad_httpd.server_address[1]}"
+            bad_thread = threading.Thread(target=bad_httpd.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+            bad_thread.start()
+            try:
+                bad_home = tmp / "badhome"
+                bad_home.mkdir()
+                p_bad = subprocess.run(
+                    ["sh", str(install_sh)],
+                    capture_output=True,
+                    text=True,
+                    env={**base_env, "HOME": str(bad_home), "ACTOBASE_INSTALL_BASE_URL": bad_url},
+                    timeout=15,
+                    check=False,
+                )
+                assert p_bad.returncode != 0, "Tampered SHA256 must fail closed!"
+                assert "mismatch" in p_bad.stderr.lower()
+                assert not (bad_home / ".actobase" / "bin" / "actobase").exists()
+            finally:
+                bad_httpd.shutdown()
+                bad_httpd.server_close()
+                bad_thread.join(timeout=5.0)
+
+            # (b) End-to-end local offline sandbox flow using installed standalone `actobase`
+            def run_bin(cmd_args: List[str]) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [str(installed_bin), *cmd_args],
+                    capture_output=True,
+                    text=True,
+                    env=base_env,
+                    timeout=15,
+                    check=False,
+                )
+
+            r_init_l = run_bin(["init", "--local", "--json"])
+            assert r_init_l.returncode == 0, r_init_l.stderr
+            init_l = json.loads(r_init_l.stdout)
+            assert init_l["mode"] == "local" and init_l["verified_select_1"] is True
+            creds_file = cfg_dir / "credentials.json"
+            assert creds_file.is_file() and stat.S_IMODE(os.stat(creds_file).st_mode) == 0o600
+
+            r_sql = run_bin(["sql", "SELECT 42 AS answer", "--json"])
+            assert r_sql.returncode == 0, r_sql.stderr
+            sql_res = json.loads(r_sql.stdout)
+            assert sql_res["columns"] == ["answer"] and sql_res["rows"] == [[42]]
+
+            # Human ASCII table output
+            r_sql_h = run_bin(["sql", "SELECT 42 AS answer"])
+            assert r_sql_h.returncode == 0 and "answer" in r_sql_h.stdout and "42" in r_sql_h.stdout
+
+            # Load CSV + NDJSON and query
+            sample_csv = tmp / "sample.csv"
+            sample_csv.write_text("id,name,price\n1,alpha,10.5\n2,beta,20.0\n3,gamma,30.25\n", encoding="utf-8")
+            r_load = run_bin(["load", str(sample_csv), "--table", "items", "--json"])
+            assert r_load.returncode == 0, r_load.stderr
+            load_res = json.loads(r_load.stdout)
+            assert load_res["table"] == "items" and load_res["rows_loaded"] == 3
+
+            r_cnt = run_bin(["sql", "SELECT COUNT(*) AS n, SUM(id) AS s FROM items", "--json"])
+            assert r_cnt.returncode == 0, r_cnt.stderr
+            assert json.loads(r_cnt.stdout)["rows"] == [[3, 6]]
+
+            sample_nd = tmp / "events.ndjson"
+            sample_nd.write_text('{"k":"a","v":5}\n{"k":"b","v":9}\n', encoding="utf-8")
+            r_nd = run_bin(["load", str(sample_nd), "--table", "ev", "--json"])
+            assert r_nd.returncode == 0 and json.loads(r_nd.stdout)["rows_loaded"] == 2
+
+            r_st = run_bin(["status", "--json"])
+            assert r_st.returncode == 0
+            st_res = json.loads(r_st.stdout)
+            assert st_res["authenticated"] is True and st_res["mode"] == "local" and "items" in st_res["tables"]
+
+            r_doc = run_bin(["doctor", "--json"])
+            assert r_doc.returncode == 0 and json.loads(r_doc.stdout)["status"] == "ok"
+
+            r_upg = run_bin(["upgrade", "pro", "--json"])
+            assert r_upg.returncode == 0 and json.loads(r_upg.stdout)["plan_tier"] == "pro"
+
+            r_out = run_bin(["logout", "--json"])
+            assert r_out.returncode == 0 and json.loads(r_out.stdout)["removed"] is True
+            assert not creds_file.exists()
+
+            # (c1) End-to-end cloud flow WITH a real persistent data-plane endpoint_url
+            with _MockDataPlaneServer() as dp_srv, _MockControlServer(endpoint_override=dp_srv.base_url) as mock_srv:
+                dp_srv.valid_keys = mock_srv.keys
+                r_init_c = run_bin(["init", "--api-url", mock_srv.base_url, "--json"])
+                assert r_init_c.returncode == 0, r_init_c.stderr
+                init_c = json.loads(r_init_c.stdout)
+                assert init_c["mode"] == "cloud"
+                assert init_c["endpoint"] == dp_srv.base_url
+                assert init_c["plan"] == "free" and init_c["billing_state"] == "unpaid"
+                assert init_c["verified_select_1"] is True
+                assert creds_file.is_file() and stat.S_IMODE(os.stat(creds_file).st_mode) == 0o600
+                assert len(dp_srv.query_log) >= 1, "init must verify SELECT 1 on provisioned data-plane endpoint"
+
+                # Cloud load -> /v1/schema + /v1/ingest/items?mode=replace (application/vnd.actobase.wire, ACW1)
+                r_cload = run_bin(["load", str(sample_csv), "--table", "items", "--json"])
+                assert r_cload.returncode == 0, r_cload.stderr
+                cload = json.loads(r_cload.stdout)
+                assert cload["mode"] == "cloud" and cload["rows_loaded"] == 3 and cload["wire_bytes"] > 0
+                assert any(
+                    path == "/v1/ingest/items" and "mode=replace" in qs and "application/vnd.actobase.wire" in ct
+                    for path, qs, ct in dp_srv.ingest_log
+                ), f"Expected /v1/ingest/items?mode=replace with application/vnd.actobase.wire, got {dp_srv.ingest_log}"
+
+                # Subsequent cloud SQL MUST see the persisted rows via ACW1 binary decode!
+                r_csql = run_bin(["sql", "SELECT COUNT(*) AS n, SUM(id) AS s FROM items", "--json"])
+                assert r_csql.returncode == 0, r_csql.stderr
+                csql = json.loads(r_csql.stdout)
+                assert csql["mode"] == "cloud" and csql["rows"] == [[3, 6]] and csql["wire_bytes"] > 0
+
+                # Cloud DDL + DML works directly against data plane (never rejected with 403)
+                r_ddl = run_bin(["sql", "CREATE TABLE notes (id INTEGER, body TEXT)", "--json"])
+                assert r_ddl.returncode == 0, r_ddl.stderr
+                r_dml = run_bin(["sql", "INSERT INTO notes VALUES (1, 'persisted')", "--json"])
+                assert r_dml.returncode == 0, r_dml.stderr
+                r_sel = run_bin(["sql", "SELECT id, body FROM notes", "--json"])
+                assert r_sel.returncode == 0, r_sel.stderr
+                assert json.loads(r_sel.stdout)["rows"] == [[1, "persisted"]]
+
+                r_cst = run_bin(["status", "--json"])
+                assert r_cst.returncode == 0 and json.loads(r_cst.stdout)["authenticated"] is True
+
+                r_cupg = run_bin(["upgrade", "pro", "--json"])
+                assert r_cupg.returncode == 0 and json.loads(r_cupg.stdout)["url"].startswith("https://checkout.stripe.com/")
+
+                r_cdoc = run_bin(["doctor", "--json"])
+                assert r_cdoc.returncode == 0 and json.loads(r_cdoc.stdout)["status"] == "ok"
+
+                # Also verify packages/actobase/cli.py against the exact same provisioned cloud data plane!
+                pkg_cloud_cfg = tmp / "pkg_cloud_cfg" / "credentials.json"
+                rc, out, err = _run_cli_capture(
+                    ["init", "--api-url", mock_srv.base_url, "--config-path", str(pkg_cloud_cfg), "--json"]
+                )
+                assert rc == 0, err
+                assert json.loads(out)["endpoint"] == dp_srv.base_url
+                rc, out, err = _run_cli_capture(
+                    ["load", str(sample_csv), "--table", "pkg_items", "--config-path", str(pkg_cloud_cfg), "--json"]
+                )
+                assert rc == 0, err
+                assert json.loads(out)["rows_loaded"] == 3
+                rc, out, err = _run_cli_capture(
+                    ["sql", "SELECT COUNT(*) AS n, SUM(id) AS s FROM pkg_items", "--config-path", str(pkg_cloud_cfg), "--json"]
+                )
+                assert rc == 0, err
+                assert json.loads(out)["rows"] == [[3, 6]]
+                rc, out, err = _run_cli_capture(
+                    ["sql", "CREATE TABLE pkg_t (x INTEGER)", "--config-path", str(pkg_cloud_cfg), "--json"]
+                )
+                assert rc == 0, err
+
+                r_cout = run_bin(["logout", "--json"])
+                assert r_cout.returncode == 0 and not creds_file.exists()
+
+            # (c2) Without a distinct data-plane endpoint_url: read-only SELECT works, load & DDL fail closed!
+            with _MockControlServer(endpoint_override="") as cp_only:
+                r_init_cp = run_bin(["init", "--api-url", cp_only.base_url, "--json"])
+                assert r_init_cp.returncode == 0, r_init_cp.stderr
+                r_ro = run_bin(["sql", "SELECT 1 AS ok", "--json"])
+                assert r_ro.returncode == 0 and json.loads(r_ro.stdout)["rows"] == [[1]]
+                r_bad_load = run_bin(["load", str(sample_csv), "--table", "items", "--json"])
+                assert r_bad_load.returncode != 0, "load without data-plane endpoint must fail closed!"
+                assert json.loads(r_bad_load.stderr)["code"] == "DATA_PLANE_REQUIRED"
+                r_bad_ddl = run_bin(["sql", "CREATE TABLE x (id INT)", "--json"])
+                assert r_bad_ddl.returncode != 0, "DDL without data-plane endpoint must fail closed!"
+                assert json.loads(r_bad_ddl.stderr)["code"] == "DATA_PLANE_REQUIRED"
+
+                # Same fail-closed guarantees on packages/actobase/cli.py
+                pkg_cp_cfg = tmp / "pkg_cp_cfg" / "credentials.json"
+                rc, out, err = _run_cli_capture(
+                    ["init", "--api-url", cp_only.base_url, "--config-path", str(pkg_cp_cfg), "--json"]
+                )
+                assert rc == 0, err
+                rc, out, err = _run_cli_capture(
+                    ["load", str(sample_csv), "--table", "items", "--config-path", str(pkg_cp_cfg), "--json"]
+                )
+                assert rc != 0 and json.loads(err)["code"] == "DATA_PLANE_REQUIRED"
+                rc, out, err = _run_cli_capture(
+                    ["sql", "CREATE TABLE x (id INT)", "--config-path", str(pkg_cp_cfg), "--json"]
+                )
+                assert rc != 0 and json.loads(err)["code"] == "DATA_PLANE_REQUIRED"
+                run_bin(["logout", "--json"])
+
+            # (d) Uninstall cleans up installed binary + alias cleanly
+            p_un = subprocess.run(
+                ["sh", str(install_sh), "--uninstall"],
+                capture_output=True,
+                text=True,
+                env=base_env,
+                timeout=15,
+                check=False,
+            )
+            assert p_un.returncode == 0, p_un.stderr
+            assert not installed_bin.exists() and not installed_alias.exists()
+
+            # (e) Verify Python package CLI (`actobase.cli`) matches the exact simplified UX
+            pkg_cfg = tmp / "pkg_cfg" / "credentials.json"
+            rc, out, err = _run_cli_capture(["init", "--local", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0, err
+            assert json.loads(out)["verified_select_1"] is True
+            assert stat.S_IMODE(os.stat(pkg_cfg).st_mode) == 0o600
+
+            rc, out, err = _run_cli_capture(["sql", "SELECT 42 AS answer", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0, err
+            assert json.loads(out)["rows"] == [[42]]
+
+            rc, out, err = _run_cli_capture(["load", str(sample_csv), "--table", "items", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0, err
+            assert json.loads(out)["rows_loaded"] == 3
+
+            rc, out, err = _run_cli_capture(["status", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0 and json.loads(out)["authenticated"] is True
+
+            rc, out, err = _run_cli_capture(["doctor", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0 and json.loads(out)["status"] == "ok"
+
+            rc, out, err = _run_cli_capture(["logout", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0 and not pkg_cfg.exists()
+    finally:
+        site_httpd.shutdown()
+        site_httpd.server_close()
+        site_thread.join(timeout=5.0)
+
+
+class _MockDataPlaneServer:
+    """Persistent SQLite-backed mock data-plane speaking /ping, /v1/schema, /v1/ingest/{table}, and /v1/query (ACW1)."""
+
+    def __init__(self) -> None:
+        import sqlite3
+
+        self.conn = sqlite3.connect(":memory:", check_same_thread=False)
+        self.lock = threading.Lock()
+        self.valid_keys: Dict[str, str] = {}
+        self.schema_log: List[Dict[str, Any]] = []
+        self.ingest_log: List[Tuple[str, str, str]] = []
+        self.query_log: List[str] = []
+
+        dp_self = self
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A002
+                _ = (fmt, args)
+
+            def _send_bytes(self, status: int, content_type: str, body: bytes) -> None:
+                self.send_response(status)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _send_json(self, status: int, obj: Dict[str, Any]) -> None:
+                self._send_bytes(status, "application/json", json.dumps(obj, separators=(",", ":")).encode("utf-8"))
+
+            def _is_authed(self) -> bool:
+                if not dp_self.valid_keys:
+                    return True
+                auth = self.headers.get("Authorization") or ""
+                return auth.startswith("Bearer ") and auth[7:].strip() in dp_self.valid_keys
+
+            def do_GET(self) -> None:  # noqa: N802
+                path = self.path.split("?", 1)[0]
+                if path == "/ping":
+                    self._send_json(HTTPStatus.OK, {"status": "ok", "protocol": "HTTP/3", "wire_format": "ACTOWIRE-v1"})
+                    return
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+
+            def do_POST(self) -> None:  # noqa: N802
+                if not self._is_authed():
+                    self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                    return
+                parts = self.path.split("?", 1)
+                path = parts[0]
+                qs = parts[1] if len(parts) > 1 else ""
+                length = int(self.headers.get("Content-Length") or "0")
+                raw = self.rfile.read(length) if length > 0 else b""
+                ct = self.headers.get("Content-Type") or ""
+
+                if path == "/v1/schema":
+                    sc = json.loads(raw.decode("utf-8"))
+                    dp_self.schema_log.append(sc)
+                    with dp_self.lock:
+                        for tbl in sc.get("tables", []):
+                            tname = tbl["name"]
+                            col_defs = []
+                            for col in tbl.get("columns", []):
+                                dt = col.get("dtype", "dict_str")
+                                st = "REAL" if dt == "f64" else ("INTEGER" if dt in ("i32", "i64", "u32", "u64", "bool") else "TEXT")
+                                col_defs.append(f'"{col["name"]}" {st}')
+                            dp_self.conn.execute(f'DROP TABLE IF EXISTS "{tname}"')
+                            dp_self.conn.execute(f'CREATE TABLE "{tname}" ({", ".join(col_defs)})')
+                        dp_self.conn.commit()
+                    self._send_json(HTTPStatus.OK, {"status": "ok", "schema": sc.get("name"), "tables": [t["name"] for t in sc.get("tables", [])]})
+                    return
+
+                if path.startswith("/v1/ingest/"):
+                    tname = path[len("/v1/ingest/") :]
+                    dp_self.ingest_log.append((path, qs, ct))
+                    batch = decode_columnar(raw, copy=True)
+                    col_names = batch.col_names
+                    n_rows = batch.n_rows
+                    with dp_self.lock:
+                        if "mode=replace" in qs:
+                            dp_self.conn.execute(f'DELETE FROM "{tname}"')
+                        if n_rows > 0 and col_names:
+                            decoded_cols: List[List[Any]] = []
+                            for cname, dt in zip(col_names, batch.col_dtypes):
+                                arr = batch.columns[cname]
+                                vm = batch.valid_masks.get(cname)
+                                if dt == "dict_str":
+                                    dlist = batch.dicts.get(cname, [])
+                                    vals: List[Any] = [dlist[int(c)] if int(c) < len(dlist) else "" for c in arr.tolist()]
+                                elif dt == "bool":
+                                    vals = [int(v) for v in arr.tolist()]
+                                else:
+                                    vals = arr.tolist()
+                                if vm is not None:
+                                    vml = vm.tolist()
+                                    for ri in range(n_rows):
+                                        if not vml[ri]:
+                                            vals[ri] = None
+                                decoded_cols.append(vals)
+                            q_cols = ", ".join(f'"{c}"' for c in col_names)
+                            ph = ", ".join("?" for _ in col_names)
+                            dp_self.conn.executemany(
+                                f'INSERT INTO "{tname}" ({q_cols}) VALUES ({ph})',
+                                [tuple(decoded_cols[ci][ri] for ci in range(len(col_names))) for ri in range(n_rows)],
+                            )
+                        dp_self.conn.commit()
+                    self._send_json(HTTPStatus.OK, {"status": "ok", "table": tname, "n_rows": n_rows})
+                    return
+
+                if path == "/v1/query":
+                    if "application/json" in ct or raw.lstrip().startswith(b"{"):
+                        sql_str = str(json.loads(raw.decode("utf-8")).get("sql") or "")
+                    else:
+                        sql_str = raw.decode("utf-8")
+                    dp_self.query_log.append(sql_str)
+                    with dp_self.lock:
+                        try:
+                            cur = dp_self.conn.execute(sql_str)
+                            if cur.description:
+                                cols = [d[0] for d in cur.description]
+                                rows = cur.fetchall()
+                            else:
+                                dp_self.conn.commit()
+                                cols = []
+                                rows = []
+                            cur.close()
+                        except Exception as exc:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"status": "error", "error": str(exc)})
+                            return
+
+                    n_rows = len(rows)
+                    specs: List[Tuple[str, str]] = []
+                    col_arrays: Dict[str, Any] = {}
+                    dicts_map: Dict[str, List[str]] = {}
+                    valid_masks: Dict[str, np.ndarray] = {}
+                    for ci, cname in enumerate(cols):
+                        vals = [r[ci] for r in rows]
+                        has_null = any(v is None for v in vals)
+                        if has_null:
+                            valid_masks[cname] = np.asarray([0 if v is None else 1 for v in vals], dtype=np.uint8)
+                        non_null = [v for v in vals if v is not None]
+                        if any(isinstance(v, str) for v in non_null):
+                            specs.append((cname, "dict_str"))
+                            s2i: Dict[str, int] = {}
+                            dl: List[str] = []
+                            codes = []
+                            for v in vals:
+                                if v is None:
+                                    codes.append(0)
+                                    continue
+                                sv = str(v)
+                                cid = s2i.get(sv)
+                                if cid is None:
+                                    cid = len(dl)
+                                    s2i[sv] = cid
+                                    dl.append(sv)
+                                codes.append(cid)
+                            col_arrays[cname] = np.asarray(codes, dtype=np.dtype("<u4"))
+                            dicts_map[cname] = dl
+                        elif any(isinstance(v, float) for v in non_null):
+                            specs.append((cname, "f64"))
+                            col_arrays[cname] = np.asarray([0.0 if v is None else float(v) for v in vals], dtype=np.dtype("<f8"))
+                        else:
+                            specs.append((cname, "i64"))
+                            col_arrays[cname] = np.asarray([0 if v is None else int(v) for v in vals], dtype=np.dtype("<i8"))
+
+                    qmeta = QueryMeta(total_groups=n_rows, result_n_rows=n_rows, exec_ms=0.1, wall_ms=0.2, cache_hit=True, status=0)
+                    frame = encode_columnar(
+                        col_arrays,
+                        specs,
+                        dicts=dicts_map or None,
+                        valid_masks=valid_masks or None,
+                        include_col_names=True,
+                        query_meta=qmeta,
+                    )
+                    self._send_bytes(HTTPStatus.OK, "application/x-actowire", frame)
+                    return
+
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+
+        self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._httpd.daemon_threads = True
+        self.base_url = f"http://127.0.0.1:{self._httpd.server_address[1]}"
+        self._thread = threading.Thread(target=self._httpd.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+
+    def __enter__(self) -> "_MockDataPlaneServer":
+        self._thread.start()
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self._httpd.shutdown()
+        self._httpd.server_close()
+        self._thread.join(timeout=5.0)
+        self.conn.close()
+
+
+def test_quality_gate_blockers_regression() -> None:
+    import functools
+    import importlib.machinery
+    import importlib.util
+    from http.server import SimpleHTTPRequestHandler
+
+    install_sh = REPO_ROOT / "site" / "install.sh"
+    standalone_cli = REPO_ROOT / "site" / "cli" / "actobase"
+
+    # Load standalone CLI module cleanly to inspect defaults & curl header injection guard
+    loader = importlib.machinery.SourceFileLoader("standalone_actobase_cli", str(standalone_cli))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    assert spec is not None
+    sa_mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(sa_mod)
+
+    # Blocker 1: ApiClient defaults to prefer_h3=True
+    with sa_mod.ApiClient("https://api.actobase.com", auto_load_credentials=False) as sa_c:
+        assert sa_c.prefer_h3 is True, "Standalone ApiClient must default to prefer_h3=True"
+
+    # Blocker 5: CRLF header injection rejected BEFORE writing curl -K config in BOTH clients
+    for bad_hdrs in (
+        {"Authorization": "Bearer ok\r\nurl = http://evil.invalid"},
+        {"X-Bad\nName": "val"},
+        {"X-Null": "abc\x00def"},
+    ):
+        cloud_c = ActoCloudClient("https://api.actobase.com", api_key="k", transport="h3-curl")
+        cloud_c._curl_bin = "/usr/bin/curl"
+        cloud_c._curl_has_h3 = True
+        try:
+            cloud_c._request_h3_curl("GET", "https://api.actobase.com/ping", body=b"", headers=bad_hdrs)
+            raise AssertionError(f"ActoCloudClient accepted CRLF/NUL header: {bad_hdrs}")
+        except ActoClientError:
+            pass
+
+        with sa_mod.ApiClient("https://api.actobase.com", auto_load_credentials=False) as sa_c:
+            try:
+                sa_c._request_curl_h3("/usr/bin/curl", "GET", "/ping", body_bytes=None, headers=bad_hdrs)
+                raise AssertionError(f"Standalone ApiClient accepted CRLF/NUL header: {bad_hdrs}")
+            except sa_mod.ActoError as exc:
+                assert exc.code == "INVALID_HEADER"
+
+    # Blocker 3: install.sh hardening checks (dash -n, unset HOME, unsafe INSTALL_DIR, CRLF sha256, mktemp, https proto, traps)
+    sh_text = install_sh.read_text(encoding="utf-8")
+    assert ".tmp.$$" not in sh_text, "install.sh must not use predictable .tmp.$$ staging paths"
+    assert "mktemp " in sh_text
+    assert "--proto '=https' --tlsv1.2" in sh_text
+    assert "trap 'cleanup; exit 130' INT" in sh_text
+    assert "trap 'cleanup; exit 143' TERM" in sh_text
+    assert "trap 'cleanup; exit 129' HUP" in sh_text
+    if shutil.which("dash"):
+        p_dash = subprocess.run(["dash", "-n", str(install_sh)], capture_output=True, text=True, check=False)
+        assert p_dash.returncode == 0 and p_dash.stderr == "", f"dash -n failed: {p_dash.stderr}"
+
+    clean_env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+    p_nohome = subprocess.run(["sh", str(install_sh)], capture_output=True, text=True, env=clean_env, check=False)
+    assert p_nohome.returncode != 0 and "HOME" in p_nohome.stderr
+    p_rootdir = subprocess.run(
+        ["sh", str(install_sh)],
+        capture_output=True,
+        text=True,
+        env={**clean_env, "ACTOBASE_INSTALL_DIR": "/"},
+        check=False,
+    )
+    assert p_rootdir.returncode != 0
+    p_emptydir = subprocess.run(
+        ["sh", str(install_sh)],
+        capture_output=True,
+        text=True,
+        env={**clean_env, "ACTOBASE_INSTALL_DIR": ""},
+        check=False,
+    )
+    assert p_emptydir.returncode != 0
+
+    class _QuietSiteHandler(SimpleHTTPRequestHandler):
+        def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A002
+            _ = (fmt, args)
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+
+        # Blocker 3: CRLF actobase.sha256 verifies & installs cleanly
+        crlf_site = tmp / "crlf_site"
+        (crlf_site / "cli").mkdir(parents=True)
+        shutil.copy2(standalone_cli, crlf_site / "cli" / "actobase")
+        sha_raw = (REPO_ROOT / "site" / "cli" / "actobase.sha256").read_text(encoding="utf-8").strip()
+        (crlf_site / "cli" / "actobase.sha256").write_bytes((sha_raw + "\r\n").encode("utf-8"))
+        crlf_httpd = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_QuietSiteHandler, directory=str(crlf_site)))
+        crlf_httpd.daemon_threads = True
+        crlf_url = f"http://127.0.0.1:{crlf_httpd.server_address[1]}"
+        crlf_t = threading.Thread(target=crlf_httpd.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+        crlf_t.start()
+        try:
+            crlf_home = tmp / "crlf_home"
+            crlf_home.mkdir()
+            p_crlf = subprocess.run(
+                ["sh", str(install_sh)],
+                capture_output=True,
+                text=True,
+                env={**clean_env, "HOME": str(crlf_home), "ACTOBASE_INSTALL_BASE_URL": crlf_url},
+                timeout=15,
+                check=False,
+            )
+            assert p_crlf.returncode == 0, f"CRLF sha256 install failed: {p_crlf.stderr}"
+            assert (crlf_home / ".actobase" / "bin" / "actobase").is_file()
+        finally:
+            crlf_httpd.shutdown()
+            crlf_httpd.server_close()
+            crlf_t.join(timeout=5.0)
+
+        # Blocker 2: Whitespace-padded CSV headers + NaN/Inf + duplicate column names in BOTH CLIs!
+        tricky_csv = tmp / "tricky.csv"
+        tricky_csv.write_text(
+            " id , name , price , tag , a , a_1 , a \n"
+            "1, alpha, 10.5, nan, 1, 2, 3\n"
+            "2, beta, 20.0, inf, 4, 5, 6\n"
+            "3, gamma, 30.25, -inf, 7, 8, 9\n",
+            encoding="utf-8",
+        )
+
+        def _reject_nonfinite(const_str: str) -> Any:
+            raise ValueError(f"Non-standard JSON constant emitted: {const_str}")
+
+        # Test standalone CLI (local + status missing local.db + doctor flag override)
+        sa_cfg_dir = tmp / "sa_cfg"
+        sa_env = {**clean_env, "HOME": str(tmp), "ACTOBASE_CONFIG_DIR": str(sa_cfg_dir)}
+        r0 = subprocess.run([str(standalone_cli), "init", "--local", "--json"], capture_output=True, text=True, env=sa_env, check=False)
+        assert r0.returncode == 0, r0.stderr
+        sa_db = sa_cfg_dir / "local.db"
+        assert sa_db.is_file() and stat.S_IMODE(os.stat(sa_db).st_mode) == 0o600
+
+        r_ld = subprocess.run([str(standalone_cli), "load", str(tricky_csv), "--table", "tricky", "--json"], capture_output=True, text=True, env=sa_env, check=False)
+        assert r_ld.returncode == 0, r_ld.stderr
+        ld_obj = json.loads(r_ld.stdout, parse_constant=_reject_nonfinite)
+        col_names = [c["name"] for c in ld_obj["columns"]]
+        col_types = {c["name"]: c["dtype"] for c in ld_obj["columns"]}
+        assert col_names == ["id", "name", "price", "tag", "a", "a_1", "a_2"], f"Unexpected deduped columns: {col_names}"
+        assert col_types["tag"] == "dict_str", f"NaN/Inf column must stay dict_str, got {col_types}"
+        assert col_types["price"] == "f64"
+
+        r_q = subprocess.run(
+            [str(standalone_cli), "sql", "SELECT id, name, price, tag, a, a_1, a_2 FROM tricky ORDER BY id", "--json"],
+            capture_output=True,
+            text=True,
+            env=sa_env,
+            check=False,
+        )
+        assert r_q.returncode == 0, r_q.stderr
+        q_obj = json.loads(r_q.stdout, parse_constant=_reject_nonfinite)
+        assert q_obj["rows"][0][0] == 1
+        assert q_obj["rows"][0][1] is not None and "alpha" in q_obj["rows"][0][1]
+        assert q_obj["rows"][0][2] == 10.5
+        assert isinstance(q_obj["rows"][0][3], str) and "nan" in q_obj["rows"][0][3].lower()
+        assert q_obj["rows"][0][4:] == [1, 2, 3]
+        assert q_obj["rows"][2][4:] == [7, 8, 9]
+
+        # Blocker 5: doctor --api-url/--api-key overrides saved local credentials!
+        with _MockControlServer() as mock_cp:
+            su_c = ActoControlClient(mock_cp.base_url, auto_load_credentials=False).signup(instant=True)
+            r_doc_ov = subprocess.run(
+                [str(standalone_cli), "doctor", "--api-url", mock_cp.base_url, "--api-key", su_c["api_key"], "--json"],
+                capture_output=True,
+                text=True,
+                env=sa_env,
+                check=False,
+            )
+            assert r_doc_ov.returncode == 0, r_doc_ov.stderr
+            doc_ov = json.loads(r_doc_ov.stdout)
+            ep_chk = [c for c in doc_ov["checks"] if c["name"] == "endpoint"][0]
+            assert mock_cp.base_url in ep_chk["detail"], f"doctor did not override local mode: {ep_chk}"
+
+            # Also verify package CLI doctor override
+            pkg_cfg = tmp / "pkg_b5" / "credentials.json"
+            rc, out, err = _run_cli_capture(["init", "--local", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0, err
+            pkg_db = pkg_cfg.parent / "local.db"
+            assert pkg_db.is_file() and stat.S_IMODE(os.stat(pkg_db).st_mode) == 0o600
+            rc, out, err = _run_cli_capture(
+                ["doctor", "--config-path", str(pkg_cfg), "--api-url", mock_cp.base_url, "--api-key", su_c["api_key"], "--json"]
+            )
+            assert rc == 0, err
+            pkg_ep = [c for c in json.loads(out)["checks"] if c["name"] == "endpoint"][0]
+            assert mock_cp.base_url in pkg_ep["detail"]
+
+            # Blocker 2 on package CLI too
+            rc, out, err = _run_cli_capture(["load", str(tricky_csv), "--table", "tricky", "--config-path", str(pkg_cfg), "--json"])
+            assert rc == 0, err
+            pkg_ld = json.loads(out, parse_constant=_reject_nonfinite)
+            assert [c["name"] for c in pkg_ld["columns"]] == ["id", "name", "price", "tag", "a", "a_1", "a_2"]
+            assert {c["name"]: c["dtype"] for c in pkg_ld["columns"]}["tag"] == "dict_str"
+            rc, out, err = _run_cli_capture(
+                ["sql", "SELECT id, name, price, tag, a, a_1, a_2 FROM tricky ORDER BY id", "--config-path", str(pkg_cfg), "--json"]
+            )
+            assert rc == 0, err
+            pkg_rows = json.loads(out, parse_constant=_reject_nonfinite)["rows"]
+            assert pkg_rows[0][1] is not None and "alpha" in pkg_rows[0][1] and pkg_rows[0][2] == 10.5
+            assert pkg_rows[0][4:] == [1, 2, 3]
+
+            # Blocker 5: deleting local.db -> status returns status=="error" AND never recreates local.db (BOTH CLIs!)
+            sa_db.unlink()
+            r_st_err = subprocess.run([str(standalone_cli), "status", "--json"], capture_output=True, text=True, env=sa_env, check=False)
+            assert r_st_err.returncode != 0
+            assert json.loads(r_st_err.stdout)["status"] == "error"
+            assert not sa_db.exists(), "standalone status must NOT silently recreate deleted local.db!"
+
+            pkg_db.unlink()
+            rc, out, err = _run_cli_capture(["status", "--config-path", str(pkg_cfg), "--json"])
+            assert rc != 0
+            assert json.loads(out)["status"] == "error"
+            assert not pkg_db.exists(), "package status must NOT silently recreate deleted local.db!"
+
+    # Blocker 4: Zero phantom registry install commands + correct default_project_id in site/app.js
+    phantom_rx = re.compile(r"bun add actobase|npm i actobase|cargo add actobase|uvx actobase\b|uv pip install actobase\b|pip install actobase\b")
+    for check_p in (
+        REPO_ROOT / "site" / "app.js",
+        REPO_ROOT / "site" / "index.html",
+        REPO_ROOT / "site" / "llms.txt",
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "packages" / "actobase" / "agent_manifest.json",
+        REPO_ROOT / "site" / ".well-known" / "agent-manifest.json",
+    ):
+        txt = check_p.read_text(encoding="utf-8")
+        m = phantom_rx.search(txt)
+        assert m is None, f"Phantom registry command {m.group(0)!r} found in {check_p.relative_to(REPO_ROOT)}"
+    app_js_text = (REPO_ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert 'db.default_project_id or "default"' in app_js_text
+
+
 def test_zero_internal_ip_or_local_path_leaks() -> None:
     forbidden = [
         # Local paths and internal repo modules
@@ -1306,6 +2046,7 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         r"50\s+formal\s+" + r"proofs",
         r"50\s+machine-checked",
         r"cost_micro_" + r"usdc",
+        r"\bwave\s+" + r"\d",
     ]
     forbidden_case_sensitive = [
         r"\bA" + r"RT\b",
@@ -1329,12 +2070,13 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         ".sh",
         ".sql",
         ".csv",
+        ".sha256",
     }
 
     for p in REPO_ROOT.rglob("*"):
         if any(part in skip_dirs for part in p.parts):
             continue
-        if p.is_file() and (p.suffix in text_suffixes or p.parent.name == "clickbench"):
+        if p.is_file() and (p.suffix in text_suffixes or p.parent.name in {"clickbench", "cli"}):
             if p.name == "test_public_sdk.py":
                 continue
             txt = p.read_text(encoding="utf-8", errors="ignore")
@@ -1352,5 +2094,7 @@ if __name__ == "__main__":
     test_cli_control_api_commands()
     test_runnable_developer_examples()
     test_benchmarks_repro_kit()
+    test_posix_installer_and_standalone_cli_e2e()
+    test_quality_gate_blockers_regression()
     test_zero_internal_ip_or_local_path_leaks()
     print("PUBLIC_SDK_TESTS_OK")

@@ -63,17 +63,16 @@
             </div>
           </div>
 
-          <div class="hero-console" aria-label="Actobase CLI and live benchmark highlights">
+          <div class="hero-console" aria-label="Actobase 3-line quickstart and live benchmark highlights">
             <div class="console-bar">
               <div class="console-dots"><span></span><span></span><span></span></div>
-              <span>acto · HTTP/3 + ACTOWIRE v1</span>
+              <span>actobase · zero-dep install · HTTP/3</span>
+              <button id="hero-copy" class="console-copy" type="button" aria-label="Copy install commands">Copy</button>
             </div>
             <div class="console-body">
-              <pre class="console-cmd"><code><span class="cmd-p">$</span> pip install git+https://github.com/actobase/actobase.git
-<span class="cmd-p">$</span> acto signup --instant --json
-<span class="cmd-p">$</span> acto init ledger &amp;&amp; acto codegen --schema ledger/acto.schema.json --out ledger/sdk
-<span class="cmd-p">$</span> acto local-run --schema ledger/acto.schema.json --data ledger/sample_data.json \
-    --sql <span class="cmd-s">"SELECT tier, SUM(amount) FROM Ledger GROUP BY tier ORDER BY 2 DESC"</span></code></pre>
+              <pre class="console-cmd"><code id="hero-cmd"><span class="cmd-p">$</span> curl -fsSL https://actobase.com/install.sh | sh
+<span class="cmd-p">$</span> actobase init
+<span class="cmd-p">$</span> actobase sql <span class="cmd-s">"SELECT 42 AS answer"</span></code></pre>
               <div id="hero-console-metrics" class="console-metrics"></div>
             </div>
           </div>
@@ -331,7 +330,7 @@
               </ul>
             </div>
             <div class="persona-foot">
-              <button class="btn btn-primary btn-sm" type="button" data-jump-qs="mcp">Copy Agent Quickstart &rarr;</button>
+              <button class="btn btn-primary btn-sm" type="button" data-jump-qs="agent">Copy Agent Quickstart &rarr;</button>
             </div>
           </article>
         </div>
@@ -363,7 +362,7 @@
             </p>
           </div>
           <div class="meter-actions">
-            <button class="btn btn-primary btn-sm" type="button" data-jump-qs="cloud">View HTTP 402 Flow</button>
+            <button class="btn btn-primary btn-sm" type="button" data-jump-qs="agent">View HTTP 402 Flow</button>
             <a class="btn btn-outline btn-sm" href="https://github.com/actobase/actobase" target="_blank" rel="noopener">Explore GitHub &rarr;</a>
           </div>
         </div>
@@ -376,22 +375,21 @@
         <div class="section-head">
           <div>
             <div class="eyebrow">Quickstart</div>
-            <h2 class="section-title">From 1-call signup to production SQL in seconds.</h2>
+            <h2 class="section-title">Three commands from cold terminal to live SQL.</h2>
           </div>
           <p class="section-sub">
-            Provision an instant cloud tenant in 0.64&nbsp;ms, connect with zero-dependency typed SDKs, or run locally with identical semantics.
+            Zero package-manager conflicts, zero venvs, zero web forms. Install once with <code>curl | sh</code> or connect from your language runtime or AI agent.
           </p>
         </div>
 
         <div class="qs-box">
           <div class="qs-head">
-            <div id="qs-tabs" class="seg" role="tablist" aria-label="Quickstart language">
-              <button class="seg-btn is-active" type="button" data-qs="cli">CLI</button>
-              <button class="seg-btn" type="button" data-qs="cloud">Cloud &amp; HTTP 402</button>
-              <button class="seg-btn" type="button" data-qs="python">Python</button>
-              <button class="seg-btn" type="button" data-qs="typescript">TypeScript</button>
-              <button class="seg-btn" type="button" data-qs="c">C</button>
-              <button class="seg-btn" type="button" data-qs="mcp">AI Agents (MCP)</button>
+            <div id="qs-tabs" class="seg" role="tablist" aria-label="Quickstart install method">
+              <button class="seg-btn is-active" type="button" data-qs="install">curl | sh <span class="qs-badge">Default</span></button>
+              <button class="seg-btn" type="button" data-qs="bun">Bun / Node</button>
+              <button class="seg-btn" type="button" data-qs="python">uv / Python</button>
+              <button class="seg-btn" type="button" data-qs="rust">Rust / C</button>
+              <button class="seg-btn" type="button" data-qs="agent">Agent HTTP/3</button>
             </div>
             <button id="qs-copy" class="btn btn-ghost btn-sm" type="button">Copy</button>
           </div>

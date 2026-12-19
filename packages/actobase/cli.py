@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -37,9 +39,15 @@ from .client import (
     ActoCloudClient,
     ActoControlClient,
     AuthRequiredError,
+    DEFAULT_API_URL,
     PaymentRequiredError,
+    load_credentials,
+    resolve_config_dir,
+    resolve_credentials_path,
+    save_credentials,
 )
 
+CLI_VERSION = "1.2.0"
 MANIFEST_PATH = CLI_DIR / "agent_manifest.json"
 
 _VALID_TARGETS = ("python", "typescript", "c")
@@ -876,6 +884,873 @@ def _make_control_client(
     )
 
 
+def _sanitize_ident(raw: str, fallback: str = "data") -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_]+", "_", raw.strip()).strip("_")
+    if not cleaned:
+        cleaned = fallback
+    if cleaned[0].isdigit():
+        cleaned = f"t_{cleaned}"
+    return cleaned[:128]
+
+
+def _dedupe_column_names(raw_cols: Sequence[str]) -> List[str]:
+    col_names: List[str] = []
+    seen: set[str] = set()
+    for raw_c in raw_cols:
+        base = _sanitize_ident(raw_c, fallback="col")
+        cand = base
+        suffix = 1
+        while cand.lower() in seen:
+            cand = f"{base}_{suffix}"
+            suffix += 1
+        seen.add(cand.lower())
+        col_names.append(cand)
+    return col_names
+
+
+def _is_readonly_select(sql_str: str) -> bool:
+    s = sql_str.strip()
+    while s:
+        if s.startswith("--"):
+            nl = s.find("\n")
+            s = "" if nl == -1 else s[nl + 1 :].lstrip()
+        elif s.startswith("/*"):
+            end = s.find("*/")
+            if end == -1:
+                return False
+            s = s[end + 2 :].lstrip()
+        else:
+            break
+    if not s:
+        return False
+    in_sq = False
+    in_dq = False
+    i = 0
+    semi_pos: List[int] = []
+    while i < len(s):
+        ch = s[i]
+        if ch == "'" and not in_dq:
+            if in_sq and i + 1 < len(s) and s[i + 1] == "'":
+                i += 2
+                continue
+            in_sq = not in_sq
+        elif ch == '"' and not in_sq:
+            in_dq = not in_dq
+        elif ch == ";" and not in_sq and not in_dq:
+            semi_pos.append(i)
+        i += 1
+    if len(semi_pos) > 1 or (len(semi_pos) == 1 and s[semi_pos[0] + 1 :].strip()):
+        return False
+    m = re.match(r"^([A-Za-z]+)\b", s)
+    if not m:
+        return False
+    kw = m.group(1).upper()
+    if kw in ("SELECT", "VALUES"):
+        return True
+    if kw == "WITH":
+        return re.search(r"\b(INSERT|UPDATE|DELETE|CREATE|DROP|ALTER|REPLACE)\b", s, re.IGNORECASE) is None
+    return False
+
+
+def _resolve_data_plane_url(
+    args: argparse.Namespace,
+    creds: Mapping[str, Any],
+    control_api_url: str,
+) -> Optional[str]:
+    env_ep = os.environ.get("ACTOBASE_ENDPOINT_URL", "").strip().rstrip("/")
+    if env_ep and env_ep.startswith(("http://", "https://")) and env_ep != control_api_url.rstrip("/"):
+        return env_ep
+    explicit_url = getattr(args, "api_url", None)
+    saved_api_url = str(creds.get("api_url") or "").rstrip("/")
+    if explicit_url and saved_api_url and explicit_url.rstrip("/") != saved_api_url:
+        return None
+    ep = str(creds.get("endpoint_url") or "").strip().rstrip("/")
+    if ep and ep.startswith(("http://", "https://")) and ep != control_api_url.rstrip("/"):
+        return ep
+    return None
+
+
+def _wire_batch_to_rows(batch: Any) -> Tuple[List[str], List[List[Any]]]:
+    cols = list(batch.col_names)
+    n_rows = int(batch.n_rows)
+    if n_rows == 0 or not cols:
+        return cols, []
+    col_lists: List[List[Any]] = []
+    for cname, dt in zip(cols, batch.col_dtypes):
+        arr = batch.columns[cname]
+        vm = batch.valid_masks.get(cname)
+        if dt == "dict_str":
+            dlist = batch.dicts.get(cname, [])
+            vals: List[Any] = [dlist[int(c)] if int(c) < len(dlist) else "" for c in arr.tolist()]
+        elif dt == "bool":
+            vals = [bool(v) for v in arr.tolist()]
+        else:
+            vals = arr.tolist()
+        if vm is not None:
+            vm_list = vm.tolist()
+            for ri in range(n_rows):
+                if not vm_list[ri]:
+                    vals[ri] = None
+        col_lists.append(vals)
+    rows = [[col_lists[ci][ri] for ci in range(len(cols))] for ri in range(n_rows)]
+    return cols, rows
+
+
+def _encode_load_wire_frame(
+    table_name: str,
+    schema_cols: Sequence[Mapping[str, Any]],
+    coerced_cols: Mapping[str, Sequence[Any]],
+) -> bytes:
+    import numpy as np
+    from .schema import Column, Table
+    from .wire import encode_columnar
+
+    tbl = Table(
+        name=table_name,
+        layout="columnar",
+        columns=[
+            Column(name=str(c["name"]), dtype=str(c["dtype"]), nullable=bool(c.get("nullable", False)))
+            for c in schema_cols
+        ],
+    )
+    cols_np: Dict[str, Any] = {}
+    dicts_map: Dict[str, List[str]] = {}
+    valid_masks: Dict[str, np.ndarray] = {}
+    for c in schema_cols:
+        cname = str(c["name"])
+        dt = str(c["dtype"])
+        vals = list(coerced_cols[cname])
+        has_null = any(v is None for v in vals)
+        if has_null:
+            valid_masks[cname] = np.asarray([0 if v is None else 1 for v in vals], dtype=np.uint8)
+        if dt == "dict_str":
+            str_to_id: Dict[str, int] = {}
+            dlist: List[str] = []
+            codes: List[int] = []
+            for v in vals:
+                if v is None:
+                    codes.append(0)
+                    continue
+                sv = str(v)
+                cid = str_to_id.get(sv)
+                if cid is None:
+                    cid = len(dlist)
+                    str_to_id[sv] = cid
+                    dlist.append(sv)
+                codes.append(cid)
+            cols_np[cname] = np.asarray(codes, dtype=np.dtype("<u4"))
+            dicts_map[cname] = dlist
+        elif dt == "f64":
+            cols_np[cname] = np.asarray([0.0 if v is None else float(v) for v in vals], dtype=np.dtype("<f8"))
+        elif dt == "bool":
+            cols_np[cname] = np.asarray([0 if v is None else (1 if bool(v) else 0) for v in vals], dtype=np.uint8)
+        else:
+            cols_np[cname] = np.asarray([0 if v is None else int(v) for v in vals], dtype=np.dtype("<i8"))
+    return encode_columnar(
+        cols_np,
+        tbl,
+        dicts=dicts_map or None,
+        valid_masks=valid_masks or None,
+        include_col_names=True,
+    )
+
+
+def _infer_dtype_and_coerce(raw_vals: Sequence[Any], *, is_csv: bool) -> Tuple[str, str, List[Any]]:
+    """Infer `(actobase_dtype, sqlite_type, coerced_values)` from raw column values."""
+    non_empty = [
+        v
+        for v in raw_vals
+        if v is not None and not (is_csv and isinstance(v, str) and v.strip() == "")
+    ]
+    if not non_empty:
+        return (
+            "dict_str",
+            "TEXT",
+            [None if (v is None or (is_csv and isinstance(v, str) and v.strip() == "")) else str(v) for v in raw_vals],
+        )
+
+    if all(isinstance(v, bool) for v in non_empty):
+        return "bool", "INTEGER", [None if v is None else (1 if v else 0) for v in raw_vals]
+
+    if is_csv:
+        all_int = True
+        all_float = True
+        for v in non_empty:
+            s = str(v).strip()
+            try:
+                iv = int(s)
+                if iv < -(1 << 63) or iv > (1 << 63) - 1:
+                    all_int = False
+            except ValueError:
+                all_int = False
+            try:
+                fv = float(s)
+                if not math.isfinite(fv):
+                    all_float = False
+            except ValueError:
+                all_float = False
+        if all_int:
+            return (
+                "i64",
+                "INTEGER",
+                [None if (v is None or str(v).strip() == "") else int(str(v).strip()) for v in raw_vals],
+            )
+        if all_float:
+            return (
+                "f64",
+                "REAL",
+                [None if (v is None or str(v).strip() == "") else float(str(v).strip()) for v in raw_vals],
+            )
+        return (
+            "dict_str",
+            "TEXT",
+            [None if (v is None or str(v).strip() == "") else str(v) for v in raw_vals],
+        )
+
+    if all(isinstance(v, int) and not isinstance(v, bool) and -(1 << 63) <= v <= (1 << 63) - 1 for v in non_empty):
+        return "i64", "INTEGER", [None if v is None else int(v) for v in raw_vals]
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) for v in non_empty):
+        return "f64", "REAL", [None if v is None else float(v) for v in raw_vals]
+    return "dict_str", "TEXT", [None if v is None else str(v) for v in raw_vals]
+
+
+def _read_load_records(file_path: Path) -> Tuple[List[str], List[List[Any]], bool]:
+    """Read `.csv`, `.ndjson`/`.jsonl`, or `.json` into `(col_names, col_values_by_index, is_csv)`."""
+    if not file_path.is_file():
+        raise ActoCliError(f"Data file not found: {file_path}", code="DATA_FILE_NOT_FOUND")
+    ext = file_path.suffix.lower()
+    if ext == ".csv":
+        import csv
+
+        with file_path.open("r", encoding="utf-8", newline="") as fh:
+            reader = csv.reader(fh)
+            header = next(reader, None)
+            if not header:
+                raise ActoCliError(f"CSV file has no header row: {file_path}", code="INVALID_CSV")
+            col_positions = [(i, h.strip()) for i, h in enumerate(header) if h is not None and h.strip()]
+            if not col_positions:
+                raise ActoCliError(f"CSV file has no usable header columns: {file_path}", code="INVALID_CSV")
+            cols = [name for _, name in col_positions]
+            col_lists: List[List[Any]] = [[] for _ in col_positions]
+            for row in reader:
+                if not row or all(cell == "" for cell in row):
+                    continue
+                for ci, (pos, _name) in enumerate(col_positions):
+                    col_lists[ci].append(row[pos] if pos < len(row) else None)
+        return cols, col_lists, True
+
+    if ext in (".ndjson", ".jsonl"):
+        rows_nd: List[Dict[str, Any]] = []
+        col_order: List[str] = []
+        seen: set[str] = set()
+        for lineno, line in enumerate(file_path.read_text(encoding="utf-8").splitlines(), 1):
+            text = line.strip()
+            if not text:
+                continue
+            try:
+                obj = json.loads(text)
+            except json.JSONDecodeError as exc:
+                raise ActoCliError(f"Invalid NDJSON on line {lineno} of {file_path}: {exc}", code="INVALID_JSON") from exc
+            if not isinstance(obj, dict):
+                raise ActoCliError(f"NDJSON line {lineno} must be a JSON object.", code="INVALID_ROW")
+            for k in obj.keys():
+                if k not in seen:
+                    seen.add(k)
+                    col_order.append(str(k))
+            rows_nd.append(obj)
+        if not col_order:
+            raise ActoCliError(f"NDJSON file contains no records: {file_path}", code="EMPTY_DATA")
+        return col_order, [[r.get(c) for r in rows_nd] for c in col_order], False
+
+    if ext == ".json":
+        try:
+            payload = json.loads(file_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ActoCliError(f"Invalid JSON in {file_path}: {exc}", code="INVALID_JSON") from exc
+        if isinstance(payload, dict) and isinstance(payload.get("rows"), list):
+            payload = payload["rows"]
+        elif isinstance(payload, dict) and isinstance(payload.get("columns"), dict):
+            col_map = payload["columns"]
+            cols = [str(k) for k in col_map.keys()]
+            if not cols:
+                raise ActoCliError(f"JSON file contains no columns: {file_path}", code="EMPTY_DATA")
+            return cols, [list(col_map[c]) for c in cols], False
+        if not isinstance(payload, list):
+            raise ActoCliError(
+                f"Expected JSON array of row objects in {file_path}.",
+                code="INVALID_JSON_SHAPE",
+            )
+        col_order = []
+        seen = set()
+        for idx, row in enumerate(payload):
+            if not isinstance(row, dict):
+                raise ActoCliError(f"Row {idx} in {file_path} must be a JSON object.", code="INVALID_ROW")
+            for k in row.keys():
+                if k not in seen:
+                    seen.add(k)
+                    col_order.append(str(k))
+        if not col_order:
+            raise ActoCliError(f"JSON file contains no rows: {file_path}", code="EMPTY_DATA")
+        return col_order, [[r.get(c) for r in payload] for c in col_order], False
+
+    raise ActoCliError(
+        f"Unsupported data file extension {ext!r}; use .csv, .ndjson, .jsonl, or .json.",
+        code="UNSUPPORTED_DATA_FORMAT",
+    )
+
+
+def _ensure_local_db(db_path: Path) -> None:
+    import sqlite3
+
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(db_path.parent, 0o700)
+    except OSError:
+        pass
+    if not db_path.exists():
+        open_flags = os.O_CREAT | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(str(db_path), open_flags, 0o600)
+        try:
+            try:
+                os.fchmod(fd, 0o600)
+            except OSError:
+                pass
+        finally:
+            os.close(fd)
+    else:
+        try:
+            os.chmod(db_path, 0o600)
+        except OSError:
+            pass
+    conn = sqlite3.connect(str(db_path))
+    try:
+        conn.execute("SELECT 1").fetchone()
+    finally:
+        conn.close()
+    try:
+        os.chmod(db_path, 0o600)
+    except OSError:
+        pass
+
+
+def _exec_local_sql(db_path: Path, sql_str: str) -> Dict[str, Any]:
+    import sqlite3
+    import time
+
+    t0 = time.perf_counter()
+    conn = sqlite3.connect(str(db_path))
+    try:
+        cur = conn.execute(sql_str)
+        if cur.description:
+            cols = [d[0] for d in cur.description]
+            rows = [list(r) for r in cur.fetchall()]
+        else:
+            conn.commit()
+            cols = ["rows_affected"]
+            rows = [[max(0, int(cur.rowcount))]]
+        cur.close()
+    finally:
+        conn.close()
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+    return {
+        "columns": cols,
+        "rows": rows,
+        "row_count": len(rows),
+        "latency_ms": latency_ms,
+    }
+
+
+def _run_quick_init(
+    args: argparse.Namespace,
+    *,
+    local: bool,
+) -> Dict[str, Any]:
+    import os
+    import stat
+    import time
+
+    cfg_path = resolve_credentials_path(getattr(args, "config_path", None))
+    cfg_dir = resolve_config_dir(getattr(args, "config_path", None))
+
+    if local:
+        db_path = cfg_dir / "local.db"
+        _ensure_local_db(db_path)
+        probe = _exec_local_sql(db_path, "SELECT 1 AS ok")
+        endpoint_str = f"local://{db_path}"
+        save_credentials(
+            {
+                "mode": "local",
+                "endpoint_url": endpoint_str,
+                "local_db": str(db_path),
+                "plan": "local",
+                "billing_state": "local",
+            },
+            cfg_path,
+            merge=False,
+        )
+        mode_oct = oct(stat.S_IMODE(os.stat(cfg_path).st_mode))
+        return {
+            "status": "ok",
+            "mode": "local",
+            "endpoint": endpoint_str,
+            "local_db": str(db_path),
+            "plan": "local",
+            "credentials_path": str(cfg_path),
+            "credentials_mode": mode_oct,
+            "latency_ms": probe["latency_ms"],
+            "verified_select_1": probe["rows"] == [[1]],
+        }
+
+    with _make_control_client(args, auto_load_credentials=False) as client:
+        su = client.signup(instant=True, tier=args.plan, save=False)
+        dp_ep = str(su.get("endpoint") or su.get("endpoint_url") or "").strip().rstrip("/") or None
+        save_credentials(
+            {
+                "mode": "cloud",
+                "api_key": su.get("api_key"),
+                "tenant_id": su.get("tenant_id"),
+                "api_url": client.api_url,
+                "endpoint_url": dp_ep,
+                "default_project_id": su.get("project_id"),
+                "plan": su.get("plan", "free"),
+                "billing_state": su.get("billing_state", "unpaid"),
+                "stripe_checkout_url": su.get("stripe_checkout_url"),
+            },
+            cfg_path,
+            merge=False,
+        )
+        t0 = time.perf_counter()
+        verified = False
+        if dp_ep and dp_ep.startswith(("http://", "https://")) and dp_ep != client.api_url.rstrip("/"):
+            try:
+                dp_client = ActoCloudClient(
+                    endpoint=dp_ep,
+                    api_key=str(su.get("api_key") or ""),
+                    transport="auto",
+                    insecure=bool(getattr(args, "insecure", False)),
+                )
+                dp_res = dp_client.query("SELECT 1 AS ok", content_type="text/plain; charset=utf-8")
+                if "batch" in dp_res:
+                    _c, _r = _wire_batch_to_rows(dp_res["batch"])
+                    verified = bool(_r)
+                else:
+                    verified = bool(dp_res.get("rows") or (dp_res.get("query_result") or {}).get("rows"))
+            except ActoClientError as exc:
+                if exc.status_code is not None:
+                    raise
+        if not verified:
+            pid = su.get("project_id")
+            if pid:
+                try:
+                    boot = client.bootstrap_project(str(pid), query_sql="SELECT 1 AS ok")
+                    qr = boot.get("query_result") or {}
+                    verified = bool(qr.get("rows"))
+                except ActoClientError as exc:
+                    if exc.status_code == 404:
+                        client.verify_auth()
+                        verified = True
+                    else:
+                        raise
+            else:
+                client.verify_auth()
+                verified = True
+        latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        mode_oct = oct(stat.S_IMODE(os.stat(cfg_path).st_mode))
+        return {
+            "status": "ok",
+            "mode": "cloud",
+            "api_url": client.api_url,
+            "endpoint": dp_ep or client.api_url,
+            "tenant_id": su.get("tenant_id"),
+            "project_id": su.get("project_id"),
+            "plan": su.get("plan", "free"),
+            "billing_state": su.get("billing_state", "unpaid"),
+            "requested_plan_tier": su.get("requested_plan_tier", args.plan),
+            "stripe_checkout_url": su.get("stripe_checkout_url"),
+            "credentials_path": str(cfg_path),
+            "credentials_mode": mode_oct,
+            "latency_ms": latency_ms,
+            "verified_select_1": verified,
+        }
+
+
+def _run_quick_sql(args: argparse.Namespace, sql_str: str) -> Dict[str, Any]:
+    import time
+
+    cfg_path = resolve_credentials_path(getattr(args, "config_path", None))
+    creds = load_credentials(cfg_path)
+    explicit_url = getattr(args, "api_url", None)
+    explicit_key = getattr(args, "api_key", None)
+
+    if creds.get("mode") == "local" and not explicit_url and not explicit_key:
+        db_path = Path(str(creds.get("local_db") or (resolve_config_dir(getattr(args, "config_path", None)) / "local.db")))
+        if not db_path.is_file():
+            raise ActoCliError(
+                f"Local sandbox database not found at {db_path}.",
+                code="LOCAL_DB_NOT_FOUND",
+                hint="Run: actobase init --local",
+            )
+        qres = _exec_local_sql(db_path, sql_str)
+        return {
+            "status": "ok",
+            "mode": "local",
+            "sql": sql_str,
+            **qres,
+        }
+
+    if not creds and not explicit_key and not explicit_url and not os.environ.get("ACTOBASE_ENDPOINT_URL"):
+        raise ActoCliError(
+            "No Actobase credentials found.",
+            code="NOT_INITIALIZED",
+            hint="Run `actobase init` (cloud) or `actobase init --local` (offline sandbox).",
+        )
+
+    with _make_control_client(args, auto_load_credentials=True) as client:
+        dp_url = _resolve_data_plane_url(args, creds, client.api_url)
+        if dp_url:
+            dp_client = ActoCloudClient(
+                endpoint=dp_url,
+                api_key=client.api_key,
+                transport="auto",
+                insecure=bool(getattr(args, "insecure", False)),
+            )
+            dp_res = dp_client.query(sql_str, content_type="text/plain; charset=utf-8")
+            if "batch" in dp_res:
+                cols, rows = _wire_batch_to_rows(dp_res["batch"])
+                out: Dict[str, Any] = {
+                    "status": "ok",
+                    "mode": "cloud",
+                    "endpoint": dp_url,
+                    "protocol": dp_res.get("protocol"),
+                    "wire_bytes": int(dp_res.get("wire_bytes", 0)),
+                    "sql": sql_str,
+                    "columns": cols,
+                    "rows": rows,
+                    "row_count": len(rows),
+                    "latency_ms": round(float(dp_res.get("wall_ms", 0.0)), 3),
+                }
+                if dp_res.get("exec_ms") is not None:
+                    out["exec_ms"] = round(float(dp_res["exec_ms"]), 4)
+                return out
+            qobj = dp_res.get("query_result") if isinstance(dp_res.get("query_result"), dict) else dp_res
+            cols = list(qobj.get("columns", [])) if isinstance(qobj, dict) else []
+            rows = list(qobj.get("rows", [])) if isinstance(qobj, dict) else []
+            return {
+                "status": "ok",
+                "mode": "cloud",
+                "endpoint": dp_url,
+                "protocol": dp_res.get("protocol"),
+                "sql": sql_str,
+                "columns": cols,
+                "rows": rows,
+                "row_count": int(qobj.get("row_count", len(rows))) if isinstance(qobj, dict) else len(rows),
+                "latency_ms": round(float(dp_res.get("wall_ms", 0.0)), 3),
+            }
+
+        if not _is_readonly_select(sql_str):
+            raise ActoCliError(
+                "DDL/DML SQL statements require a provisioned data-plane endpoint_url.",
+                code="DATA_PLANE_REQUIRED",
+                hint="Run `actobase init` against a cluster with a provisioned data plane, set ACTOBASE_ENDPOINT_URL, or use `actobase init --local`.",
+            )
+
+        t0 = time.perf_counter()
+        pid = client.default_project_id
+        qres_obj: Optional[Dict[str, Any]] = None
+        if pid:
+            try:
+                boot = client.bootstrap_project(pid, query_sql=sql_str)
+                qres_obj = boot.get("query_result")
+            except ActoClientError as exc:
+                if exc.status_code != 404:
+                    raise
+        if qres_obj is None:
+            resp = client._request_json("POST", "/v1/query", payload={"sql": sql_str})
+            qres_obj = resp.get("query_result") if isinstance(resp.get("query_result"), dict) else resp
+        latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        cols = list(qres_obj.get("columns", [])) if isinstance(qres_obj, dict) else []
+        rows = list(qres_obj.get("rows", [])) if isinstance(qres_obj, dict) else []
+        return {
+            "status": "ok",
+            "mode": "cloud",
+            "endpoint": client.api_url,
+            "sql": sql_str,
+            "columns": cols,
+            "rows": rows,
+            "row_count": int(qres_obj.get("row_count", len(rows))) if isinstance(qres_obj, dict) else len(rows),
+            "latency_ms": latency_ms,
+        }
+
+
+def _run_quick_load(args: argparse.Namespace) -> Dict[str, Any]:
+    import sqlite3
+    import time
+
+    t0 = time.perf_counter()
+    data_path = Path(args.file)
+    raw_cols, raw_col_lists, is_csv = _read_load_records(data_path)
+    table_name = _sanitize_ident(args.table or data_path.stem)
+    col_names = _dedupe_column_names(raw_cols)
+
+    coerced_cols: Dict[str, List[Any]] = {}
+    schema_cols: List[Dict[str, Any]] = []
+    sqlite_defs: List[str] = []
+    for col_vals, safe_c in zip(raw_col_lists, col_names):
+        acto_dt, sql_dt, coerced = _infer_dtype_and_coerce(col_vals, is_csv=is_csv)
+        coerced_cols[safe_c] = coerced
+        schema_cols.append({"name": safe_c, "dtype": acto_dt, "nullable": any(v is None for v in coerced)})
+        sqlite_defs.append(f'"{safe_c}" {sql_dt}')
+
+    n_rows = len(raw_col_lists[0]) if raw_col_lists else 0
+    schema_dict = {
+        "name": table_name,
+        "tables": [{"name": table_name, "layout": "columnar", "columns": schema_cols}],
+    }
+
+    cfg_path = resolve_credentials_path(getattr(args, "config_path", None))
+    creds = load_credentials(cfg_path)
+    explicit_url = getattr(args, "api_url", None)
+    explicit_key = getattr(args, "api_key", None)
+
+    if creds.get("mode") == "local" and not explicit_url and not explicit_key:
+        db_path = Path(str(creds.get("local_db") or (resolve_config_dir(getattr(args, "config_path", None)) / "local.db")))
+        _ensure_local_db(db_path)
+        conn = sqlite3.connect(str(db_path))
+        try:
+            conn.execute(f'DROP TABLE IF EXISTS "{table_name}"')
+            conn.execute(f'CREATE TABLE "{table_name}" ({", ".join(sqlite_defs)})')
+            if n_rows > 0:
+                q_cols = ", ".join(f'"{c}"' for c in col_names)
+                placeholders = ", ".join("?" for _ in col_names)
+                conn.executemany(
+                    f'INSERT INTO "{table_name}" ({q_cols}) VALUES ({placeholders})',
+                    [tuple(coerced_cols[c][ri] for c in col_names) for ri in range(n_rows)],
+                )
+            conn.commit()
+        finally:
+            conn.close()
+        return {
+            "status": "ok",
+            "mode": "local",
+            "table": table_name,
+            "rows_loaded": n_rows,
+            "columns": schema_cols,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+    if not creds and not explicit_key and not explicit_url and not os.environ.get("ACTOBASE_ENDPOINT_URL"):
+        raise ActoCliError(
+            "No Actobase credentials found.",
+            code="NOT_INITIALIZED",
+            hint="Run `actobase init` (cloud) or `actobase init --local` (offline sandbox).",
+        )
+
+    with _make_control_client(args, auto_load_credentials=True) as client:
+        dp_url = _resolve_data_plane_url(args, creds, client.api_url)
+        if not dp_url:
+            raise ActoCliError(
+                "Cloud data loading requires a provisioned data-plane endpoint_url (control bootstrap is stateless and cannot persist loaded tables).",
+                code="DATA_PLANE_REQUIRED",
+                hint="Run `actobase init` against a cluster with a provisioned data plane, set ACTOBASE_ENDPOINT_URL, or use `actobase init --local`.",
+            )
+        wire_frame = _encode_load_wire_frame(table_name, schema_cols, coerced_cols)
+        dp_client = ActoCloudClient(
+            endpoint=dp_url,
+            api_key=client.api_key,
+            transport="auto",
+            insecure=bool(getattr(args, "insecure", False)),
+        )
+        dp_client.create_schema(schema_dict)
+        ing = dp_client.ingest_wire(
+            table_name,
+            wire_frame,
+            mode="replace",
+            content_type="application/vnd.actobase.wire",
+        )
+        return {
+            "status": "ok",
+            "mode": "cloud",
+            "endpoint": dp_url,
+            "protocol": ing.get("client_protocol"),
+            "table": table_name,
+            "rows_loaded": n_rows,
+            "wire_bytes": len(wire_frame),
+            "columns": schema_cols,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+
+
+def _run_status(args: argparse.Namespace) -> Dict[str, Any]:
+    import os
+    import sqlite3
+    import stat
+    import time
+
+    cfg_path = resolve_credentials_path(getattr(args, "config_path", None))
+    creds = load_credentials(cfg_path)
+    if not creds and not getattr(args, "api_key", None):
+        return {
+            "status": "ok",
+            "authenticated": False,
+            "mode": "unconfigured",
+            "credentials_path": str(cfg_path),
+            "hint": "Run `actobase init` (cloud) or `actobase init --local` (offline).",
+        }
+
+    mode_oct = oct(stat.S_IMODE(os.stat(cfg_path).st_mode)) if cfg_path.is_file() else None
+    if creds.get("mode") == "local" and not getattr(args, "api_url", None) and not getattr(args, "api_key", None):
+        db_path = Path(str(creds.get("local_db") or (resolve_config_dir(getattr(args, "config_path", None)) / "local.db")))
+        if not db_path.is_file():
+            return {
+                "status": "error",
+                "authenticated": False,
+                "mode": "local",
+                "endpoint": creds.get("endpoint_url"),
+                "hint": "Local DB missing; run `actobase init --local`.",
+            }
+        probe = _exec_local_sql(db_path, "SELECT 1 AS ok")
+        conn = sqlite3.connect(str(db_path))
+        try:
+            tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()]
+        finally:
+            conn.close()
+        return {
+            "status": "ok",
+            "authenticated": True,
+            "mode": "local",
+            "plan": "local",
+            "endpoint": f"local://{db_path}",
+            "tables": tables,
+            "credentials_mode": mode_oct,
+            "latency_ms": probe["latency_ms"],
+        }
+
+    with _make_control_client(args, auto_load_credentials=True) as client:
+        t0 = time.perf_counter()
+        info = client.verify_auth()
+        latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        return {
+            "status": "ok",
+            "authenticated": bool(info.get("authenticated", True)),
+            "mode": "cloud",
+            "api_url": client.api_url,
+            "endpoint": info.get("endpoint_url") or client.endpoint_url or client.api_url,
+            "tenant_id": info.get("tenant_id") or client.tenant_id,
+            "project_id": client.default_project_id,
+            "plan": info.get("plan_tier") or creds.get("plan", "free"),
+            "billing_state": info.get("billing_state") or creds.get("billing_state", "unpaid"),
+            "credentials_mode": mode_oct,
+            "latency_ms": latency_ms,
+        }
+
+
+def _run_doctor(args: argparse.Namespace) -> Dict[str, Any]:
+    import os
+    import shutil
+    import stat
+    import subprocess
+    import time
+
+    checks: List[Dict[str, Any]] = []
+    checks.append(
+        {
+            "name": "cli_version",
+            "ok": True,
+            "detail": f"actobase {CLI_VERSION} (Python {sys.version.split()[0]})",
+        }
+    )
+
+    curl_bin = shutil.which("curl")
+    h3_ok = False
+    curl_detail = "curl not found (using Python stdlib HTTPS fallback)"
+    if curl_bin:
+        try:
+            proc = subprocess.run([curl_bin, "--version"], capture_output=True, text=True, timeout=3.0, check=False)
+            h3_ok = "HTTP3" in proc.stdout or "nghttp3" in proc.stdout
+            first_line = proc.stdout.splitlines()[0] if proc.stdout else curl_bin
+            curl_detail = f"{first_line} ({'HTTP/3 enabled' if h3_ok else 'HTTPS fallback'})"
+        except Exception as exc:
+            curl_detail = f"curl check failed: {exc}"
+    checks.append({"name": "curl_http3", "ok": bool(curl_bin), "http3": h3_ok, "detail": curl_detail})
+
+    cfg_path = resolve_credentials_path(getattr(args, "config_path", None))
+    creds = load_credentials(cfg_path)
+    if cfg_path.is_file():
+        perm = stat.S_IMODE(os.stat(cfg_path).st_mode)
+        perm_ok = perm == 0o600
+        checks.append(
+            {
+                "name": "credentials",
+                "ok": perm_ok,
+                "mode": oct(perm),
+                "detail": f"{cfg_path} (mode {oct(perm)})" + ("" if perm_ok else " — expected 0o600"),
+            }
+        )
+    else:
+        checks.append(
+            {
+                "name": "credentials",
+                "ok": True,
+                "mode": None,
+                "detail": "not initialized yet (run `actobase init` or `actobase init --local`)",
+            }
+        )
+
+    explicit_url = getattr(args, "api_url", None)
+    explicit_key = getattr(args, "api_key", None)
+    if creds.get("mode") == "local" and not explicit_url and not explicit_key:
+        db_path = Path(str(creds.get("local_db") or (resolve_config_dir(getattr(args, "config_path", None)) / "local.db")))
+        if db_path.is_file():
+            probe = _exec_local_sql(db_path, "SELECT 1 AS ok")
+            checks.append(
+                {
+                    "name": "endpoint",
+                    "ok": probe["rows"] == [[1]],
+                    "latency_ms": probe["latency_ms"],
+                    "detail": f"local://{db_path} reachable ({probe['latency_ms']:.2f} ms)",
+                }
+            )
+        else:
+            checks.append({"name": "endpoint", "ok": False, "detail": f"local DB missing: {db_path}"})
+    elif explicit_url or explicit_key or creds.get("api_url"):
+        try:
+            with _make_control_client(args, auto_load_credentials=True) as client:
+                t0 = time.perf_counter()
+                client.verify_auth()
+                lat = round((time.perf_counter() - t0) * 1000.0, 3)
+                checks.append(
+                    {
+                        "name": "endpoint",
+                        "ok": True,
+                        "latency_ms": lat,
+                        "detail": f"{client.api_url} authenticated ({lat:.2f} ms)",
+                    }
+                )
+        except Exception as exc:
+            checks.append({"name": "endpoint", "ok": False, "detail": f"unreachable: {exc}"})
+    else:
+        checks.append({"name": "endpoint", "ok": True, "detail": f"default {DEFAULT_API_URL} (not yet initialized)"})
+
+    return {
+        "status": "ok" if all(c["ok"] for c in checks) else "warn",
+        "version": CLI_VERSION,
+        "checks": checks,
+    }
+
+
+def _run_logout(args: argparse.Namespace) -> Dict[str, Any]:
+    cfg_path = resolve_credentials_path(getattr(args, "config_path", None))
+    removed = False
+    if cfg_path.is_file():
+        cfg_path.unlink()
+        removed = True
+    return {
+        "status": "ok",
+        "removed": removed,
+        "credentials_path": str(cfg_path),
+    }
+
+
 # ---------------------------------------------------------------------------
 # CLI Argument Parsing & Formatting
 # ---------------------------------------------------------------------------
@@ -921,11 +1796,81 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     parser = argparse.ArgumentParser(
-        prog="acto",
-        description="Actobase CLI & Agent AX/DX API (cloud onboarding + local dev + HTTP/3 ACTOWIRE v1).",
+        prog="actobase",
+        description="Actobase CLI — 1-command database onboarding, SQL, data loading, and HTTP/3 SDK.",
         parents=[cp_common],
     )
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"actobase {CLI_VERSION}",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    # sql (alias: query)
+    p_sql = sub.add_parser(
+        "sql",
+        aliases=["query"],
+        parents=[cp_common],
+        help="Run a SQL query using saved 0600 credentials (cloud or local sandbox).",
+    )
+    p_sql.add_argument("sql", nargs="?", default=None, help="SQL query string, @file.sql, or '-' for stdin.")
+    p_sql.add_argument("--sql-file", default=None, help="Path to SQL query file.")
+
+    # load
+    p_load = sub.add_parser(
+        "load",
+        parents=[cp_common],
+        help="Auto-create schema and load a .csv, .ndjson, or .json file into a table.",
+    )
+    p_load.add_argument("file", help="Path to .csv, .ndjson, .jsonl, or .json file.")
+    p_load.add_argument("--table", default=None, help="Target table name (defaults to file stem).")
+
+    # status (alias: whoami)
+    sub.add_parser(
+        "status",
+        aliases=["whoami"],
+        parents=[cp_common],
+        help="Show active endpoint, plan/tier, auth health, and latency.",
+    )
+
+    # doctor
+    sub.add_parser(
+        "doctor",
+        parents=[cp_common],
+        help="Check CLI version, curl HTTP/3 support, 0600 credentials, and endpoint reachability.",
+    )
+
+    # upgrade
+    p_upg = sub.add_parser(
+        "upgrade",
+        parents=[cp_common],
+        help="Open/print Stripe Checkout upgrade URL or settle via x402 payment proof.",
+    )
+    p_upg.add_argument(
+        "tier",
+        nargs="?",
+        choices=("starter", "pro", "dedicated"),
+        default=None,
+        help="Target plan tier (starter, pro, dedicated).",
+    )
+    p_upg.add_argument(
+        "--plan",
+        choices=("starter", "pro", "dedicated"),
+        default=None,
+        help="Target plan tier (alias for positional tier).",
+    )
+    p_upg.add_argument("--email", default=None, help="Optional billing email.")
+    p_upg.add_argument("--x402-payment", default=None, help="Optional x402 X-PAYMENT proof header.")
+    p_upg.add_argument("--query", default=None, help="Optional SQL query when settling via --x402-payment.")
+
+    # logout
+    sub.add_parser(
+        "logout",
+        parents=[cp_common],
+        help="Remove saved credentials cleanly.",
+    )
 
     # signup
     p_signup = sub.add_parser(
@@ -1072,15 +2017,22 @@ def _build_parser() -> argparse.ArgumentParser:
     p_bill_query.add_argument("--schema", default=None, help="Optional path to schema JSON file.")
     p_bill_query.add_argument("--x402-payment", default=None, help="Optional base64 X-PAYMENT proof header.")
 
-    # init
+    # init (1-command cloud/local setup when dir omitted; project scaffold when dir provided)
     p_init = sub.add_parser(
         "init",
-        parents=[common],
-        help="Scaffold acto.schema.json, starter query, typed bindings config, and sample data.",
+        parents=[cp_common],
+        help="1-command instant cloud (or --local offline) DB setup, or scaffold a project when <dir> is given.",
     )
-    p_init.add_argument("dir", help="Target directory to initialize.")
-    p_init.add_argument("--name", default="ActoStarter", help="Schema name (default: ActoStarter).")
-    p_init.add_argument("--force", action="store_true", help="Overwrite existing scaffold files.")
+    p_init.add_argument("dir", nargs="?", default=None, help="Optional target directory to scaffold starter files.")
+    p_init.add_argument("--local", action="store_true", help="Initialize an instant offline local SQL sandbox.")
+    p_init.add_argument(
+        "--plan",
+        choices=("starter", "pro", "dedicated"),
+        default="starter",
+        help="Target upgrade plan metadata for instant cloud signup (default: starter).",
+    )
+    p_init.add_argument("--name", default="ActoStarter", help="Schema name when scaffolding <dir> (default: ActoStarter).")
+    p_init.add_argument("--force", action="store_true", help="Overwrite existing scaffold files when scaffolding <dir>.")
 
     # codegen
     p_cg = sub.add_parser(
@@ -1342,16 +2294,127 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             raise ActoCliError(f"Unknown billing action: {args.billing_action}", code="UNKNOWN_COMMAND")
 
         if args.command == "init":
-            res = init_project(args.dir, schema_name=args.name, force=args.force)
+            if args.dir is not None and not args.local:
+                res = init_project(args.dir, schema_name=args.name, force=args.force)
+                if as_json:
+                    _print_json(res)
+                else:
+                    print(f"Initialized Actobase project `{res['schema_name']}` in {res['project_dir']}")
+                    for label, path in res["files"].items():
+                        print(f"  - {label:16s}: {path}")
+                    print("Next steps:")
+                    for cmd in res["next_commands"]:
+                        print(f"  $ {cmd}")
+                return 0
+            res = _run_quick_init(args, local=bool(args.local))
             if as_json:
-                _print_json(res)
+                _print_json(res, compact=True)
             else:
-                print(f"Initialized Actobase project `{res['schema_name']}` in {res['project_dir']}")
-                for label, path in res["files"].items():
-                    print(f"  - {label:16s}: {path}")
-                print("Next steps:")
-                for cmd in res["next_commands"]:
-                    print(f"  $ {cmd}")
+                print(f"Endpoint    : {res['endpoint']}")
+                print(f"Credentials : {res['credentials_path']} ({res['credentials_mode']}, plan={res['plan']})")
+                print(f"Latency     : {res['latency_ms']:.2f} ms (SELECT 1 verified)")
+                print('Try         : actobase sql "SELECT 42 AS answer"')
+            return 0
+
+        if args.command in ("sql", "query"):
+            raw_sql = args.sql
+            if raw_sql == "-":
+                raw_sql = sys.stdin.read()
+            sql_str = _resolve_sql(raw_sql, args.sql_file)
+            res = _run_quick_sql(args, sql_str)
+            if as_json:
+                _print_json(res, compact=True)
+            else:
+                if res["rows"]:
+                    print(format_ascii_table(res["columns"], res["rows"]))
+                else:
+                    print("(0 rows)")
+                print(f"({res['row_count']} rows · {res['latency_ms']:.2f} ms · {res['mode']})")
+            return 0
+
+        if args.command == "load":
+            res = _run_quick_load(args)
+            if as_json:
+                _print_json(res, compact=True)
+            else:
+                print(
+                    f"Loaded {res['rows_loaded']} rows into {res['table']} "
+                    f"({len(res['columns'])} columns · {res['latency_ms']:.2f} ms · {res['mode']})"
+                )
+            return 0
+
+        if args.command in ("status", "whoami"):
+            res = _run_status(args)
+            if as_json:
+                _print_json(res, compact=True)
+            else:
+                if res.get("status") == "error":
+                    print(f"Status: error ({res.get('hint', 'local DB missing')})")
+                elif not res.get("authenticated"):
+                    print(f"Status: not initialized ({res.get('hint', 'run actobase init')})")
+                else:
+                    print(f"Mode     : {res['mode']}")
+                    print(f"Endpoint : {res.get('endpoint')}")
+                    print(f"Plan     : {res.get('plan')} ({res.get('billing_state', 'ok')})")
+                    print(f"Health   : ok ({res['latency_ms']:.2f} ms)")
+            return 1 if res.get("status") == "error" else 0
+
+        if args.command == "doctor":
+            res = _run_doctor(args)
+            if as_json:
+                _print_json(res, compact=True)
+            else:
+                for chk in res["checks"]:
+                    tag = "OK" if chk["ok"] else "WARN"
+                    print(f"[{tag:4s}] {chk['name']:12s}: {chk['detail']}")
+            return 0 if res["status"] == "ok" else 1
+
+        if args.command == "upgrade":
+            plan = args.tier or args.plan or "starter"
+            cfg_path = resolve_credentials_path(getattr(args, "config_path", None))
+            creds = load_credentials(cfg_path)
+            if args.x402_payment:
+                with _make_control_client(args, auto_load_credentials=True) as client:
+                    payload = {"sql": _resolve_optional_sql(args.query) or "SELECT 1 AS ok;"}
+                    res = client.settle_x402("/v1/metered/query", args.x402_payment, method="POST", payload=payload)
+            elif creds.get("mode") == "local" and not getattr(args, "api_key", None) and not getattr(args, "api_url", None):
+                res = {
+                    "status": "ok",
+                    "plan_tier": plan,
+                    "tiers_usd_monthly": {"starter": 29, "pro": 149, "dedicated": 699},
+                    "stripe_hint": f"actobase init && actobase upgrade {plan}",
+                    "x402": {
+                        "protocol": "HTTP 402 (Base USDC exact scheme)",
+                        "header": "X-PAYMENT",
+                        "endpoint": f"{DEFAULT_API_URL}/v1/metered/query",
+                    },
+                }
+            else:
+                with _make_control_client(args, auto_load_credentials=True) as client:
+                    res = client.create_checkout(plan=plan, email=args.email)
+            if as_json:
+                _print_json(res, compact=True)
+            else:
+                if res.get("url"):
+                    print(f"Stripe Checkout ({res.get('plan_tier', plan)}): {res['url']}")
+                    print("Autonomous x402 : pass X-PAYMENT (Base USDC) on HTTP 402 metered requests")
+                elif res.get("tx_hash"):
+                    print(f"Settled via x402 ok={res.get('ok')} tx={res['tx_hash']}")
+                else:
+                    print(f"Plans: Starter $29/mo · Pro $149/mo · Dedicated $699/mo")
+                    print(f"Cloud Stripe upgrade: {res.get('stripe_hint')}")
+                    print("Autonomous x402     : pass signed X-PAYMENT (Base USDC) on HTTP 402 metered endpoints")
+            return 0
+
+        if args.command == "logout":
+            res = _run_logout(args)
+            if as_json:
+                _print_json(res, compact=True)
+            else:
+                if res["removed"]:
+                    print(f"Removed credentials: {res['credentials_path']}")
+                else:
+                    print(f"No credentials present at {res['credentials_path']}")
             return 0
 
         if args.command == "codegen":

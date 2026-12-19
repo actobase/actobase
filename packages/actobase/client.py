@@ -115,13 +115,29 @@ class PaymentRequiredError(ActoClientError):
         return out
 
 
+def resolve_config_dir(config_path: Optional[Union[str, Path]] = None) -> Path:
+    """Resolve the Actobase config directory (`--config-path` parent, `ACTOBASE_CONFIG_PATH` parent, `ACTOBASE_CONFIG_DIR`, or `~/.config/actobase`)."""
+    if config_path is not None:
+        return Path(config_path).expanduser().parent
+    env_path = os.environ.get("ACTOBASE_CONFIG_PATH", "").strip()
+    if env_path:
+        return Path(env_path).expanduser().parent
+    env_dir = os.environ.get("ACTOBASE_CONFIG_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser()
+    return Path.home() / ".config" / "actobase"
+
+
 def resolve_credentials_path(config_path: Optional[Union[str, Path]] = None) -> Path:
-    """Resolve the credential cache path (`--config-path`, `ACTOBASE_CONFIG_PATH`, or `~/.config/actobase/credentials.json`)."""
+    """Resolve the credential cache path (`--config-path`, `ACTOBASE_CONFIG_PATH`, `ACTOBASE_CONFIG_DIR`, or `~/.config/actobase/credentials.json`)."""
     if config_path is not None:
         return Path(config_path).expanduser()
     env_path = os.environ.get("ACTOBASE_CONFIG_PATH", "").strip()
     if env_path:
         return Path(env_path).expanduser()
+    env_dir = os.environ.get("ACTOBASE_CONFIG_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser() / "credentials.json"
     return Path.home() / ".config" / "actobase" / "credentials.json"
 
 
@@ -165,30 +181,36 @@ def save_credentials(
             payload[key] = val
 
     raw = (json.dumps(payload, separators=(",", ":")) + "\n").encode("utf-8")
-    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.{time.time_ns()}.tmp")
-    fd = os.open(str(tmp_path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    open_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.{time.time_ns()}.{os.urandom(4).hex()}.tmp")
+    fd = os.open(str(tmp_path), open_flags, 0o600)
     try:
-        try:
-            os.fchmod(fd, 0o600)
-        except OSError:
-            pass
-        os.write(fd, raw)
+        with os.fdopen(fd, "wb") as fh:
+            try:
+                os.fchmod(fh.fileno(), 0o600)
+            except OSError:
+                pass
+            fh.write(raw)
+            fh.flush()
     except Exception:
-        try:
-            os.close(fd)
-        except OSError:
-            pass
         try:
             tmp_path.unlink(missing_ok=True)
         except OSError:
             pass
         raise
-    else:
-        os.close(fd)
 
     os.replace(tmp_path, path)
     os.chmod(path, 0o600)
     return path
+
+
+def _validate_http_headers(headers: Mapping[str, str]) -> None:
+    """Reject CR/LF/NUL control characters in HTTP header names or values."""
+    for raw_k, raw_v in headers.items():
+        ks = str(raw_k)
+        vs = str(raw_v)
+        if not ks or any(ch in ks for ch in ("\r", "\n", "\x00")) or any(ch in vs for ch in ("\r", "\n", "\x00")):
+            raise ActoClientError(f"Invalid control character in HTTP header {ks!r}.")
 
 
 def _decode_b64_json(header_val: Optional[str]) -> Optional[Dict[str, Any]]:
@@ -265,10 +287,10 @@ class ActoControlClient:
         creds: Dict[str, Any] = {}
         if auto_load_credentials:
             loaded = load_credentials(self.config_path)
-            if loaded:
+            if loaded and loaded.get("mode") != "local":
                 saved_url = str(loaded.get("api_url") or "").rstrip("/")
                 req_url = (api_url or os.environ.get("ACTOBASE_API_URL") or "").rstrip("/")
-                if self._explicit_config_path or not req_url or not saved_url or req_url == saved_url:
+                if (self._explicit_config_path and (not req_url or not saved_url or req_url == saved_url)) or not req_url or not saved_url or req_url == saved_url:
                     creds = loaded
 
         resolved_url = (
@@ -395,6 +417,7 @@ class ActoControlClient:
             headers["Connection"] = "close"
         if extra_headers:
             headers.update(extra_headers)
+        _validate_http_headers(headers)
 
         attempt = 0
         while True:
@@ -832,8 +855,14 @@ class ActoCloudClient:
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
 
+        _validate_http_headers(headers)
         if self._use_h3_curl():
-            return self._request_h3_curl(method, url, body=body, headers=headers)
+            try:
+                return self._request_h3_curl(method, url, body=body, headers=headers)
+            except ActoClientError:
+                if self.transport == "h3-curl":
+                    raise
+                return self._request_urllib(method, url, body=body, headers=headers)
         return self._request_urllib(method, url, body=body, headers=headers)
 
     def _request_h3_curl(
@@ -847,6 +876,7 @@ class ActoCloudClient:
         import subprocess
         import tempfile
 
+        _validate_http_headers(headers)
         assert self._curl_bin is not None
         with tempfile.TemporaryDirectory(prefix="actobase_h3_") as td:
             req_path = Path(td) / "req.bin"
@@ -876,15 +906,15 @@ class ActoCloudClient:
                 req_path.write_bytes(body)
                 escaped_req = str(req_path).replace("\\", "\\\\").replace('"', '\\"')
                 cfg_lines.append(f'data-binary = "@{escaped_req}"')
-            fd = os.open(str(cfg_path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            try:
+            open_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(str(cfg_path), open_flags, 0o600)
+            with os.fdopen(fd, "wb") as fh:
                 try:
-                    os.fchmod(fd, 0o600)
+                    os.fchmod(fh.fileno(), 0o600)
                 except OSError:
                     pass
-                os.write(fd, ("\n".join(cfg_lines) + "\n").encode("utf-8"))
-            finally:
-                os.close(fd)
+                fh.write(("\n".join(cfg_lines) + "\n").encode("utf-8"))
+                fh.flush()
             os.chmod(cfg_path, 0o600)
             cmd.extend(["-K", str(cfg_path), url])
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
@@ -904,27 +934,30 @@ class ActoCloudClient:
         body: bytes,
         headers: Mapping[str, str],
     ) -> tuple[int, bytes, str]:
+        import ssl
         import urllib.error
         import urllib.request
 
+        _validate_http_headers(headers)
         req = urllib.request.Request(
             url,
             data=body if method != "GET" else None,
             headers=dict(headers),
             method=method,
         )
+        ctx = ssl._create_unverified_context() if (self.insecure and url.lower().startswith("https://")) else None
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
-                return int(resp.status), resp.read(), "https"
+            with urllib.request.urlopen(req, timeout=self.timeout_s, context=ctx) as resp:
+                return int(resp.status), resp.read(), "https" if url.lower().startswith("https://") else "http"
         except urllib.error.HTTPError as e:
-            return int(e.code), e.read(), "https"
+            return int(e.code), e.read(), "https" if url.lower().startswith("https://") else "http"
         except urllib.error.URLError as e:
             raise ActoClientError(f"Connection failed to {url}: {e.reason}") from e
 
     def ping(self) -> Dict[str, Any]:
         status, data, proto = self._request("GET", "/ping")
         if status != 200:
-            raise ActoClientError(f"GET /ping failed ({status}): {data.decode('utf-8', 'replace')}")
+            raise ActoClientError(f"GET /ping failed ({status}): {data.decode('utf-8', 'replace')}", status_code=status)
         out = json.loads(data.decode("utf-8"))
         out.setdefault("client_protocol", proto)
         return out
@@ -948,22 +981,38 @@ class ActoCloudClient:
             body=payload,
             content_type="application/json",
         )
+        if status == 401:
+            raise AuthRequiredError(f"HTTP 401 Unauthorized on POST /v1/schema: {data.decode('utf-8', 'replace')}")
         if status != 200:
-            raise ActoClientError(f"POST /v1/schema failed ({status}): {data.decode('utf-8', 'replace')}")
+            raise ActoClientError(f"POST /v1/schema failed ({status}): {data.decode('utf-8', 'replace')}", status_code=status)
         out = json.loads(data.decode("utf-8"))
         out.setdefault("client_protocol", proto)
         return out
 
-    def ingest_wire(self, table_name: str, frame: bytes) -> Dict[str, Any]:
+    def ingest_wire(
+        self,
+        table_name: str,
+        frame: bytes,
+        *,
+        mode: Optional[str] = None,
+        content_type: str = "application/x-actowire",
+    ) -> Dict[str, Any]:
+        safe_table = quote(table_name, safe="")
+        path = f"/v1/ingest/{safe_table}"
+        if mode:
+            path = f"{path}?mode={quote(mode, safe='')}"
         status, data, proto = self._request(
             "POST",
-            f"/v1/ingest/{table_name}",
+            path,
             body=frame,
-            content_type="application/x-actowire",
+            content_type=content_type,
         )
+        if status == 401:
+            raise AuthRequiredError(f"HTTP 401 Unauthorized on POST {path}: {data.decode('utf-8', 'replace')}")
         if status != 200:
             raise ActoClientError(
-                f"POST /v1/ingest/{table_name} failed ({status}): {data.decode('utf-8', 'replace')}"
+                f"POST {path} failed ({status}): {data.decode('utf-8', 'replace')}",
+                status_code=status,
             )
         out = json.loads(data.decode("utf-8"))
         out.setdefault("client_protocol", proto)
@@ -976,6 +1025,8 @@ class ActoCloudClient:
         *,
         dicts: Optional[Mapping[str, Any]] = None,
         valid_masks: Optional[Mapping[str, "np.ndarray"]] = None,
+        mode: Optional[str] = None,
+        content_type: str = "application/x-actowire",
     ) -> Dict[str, Any]:
         from .wire import encode_columnar
 
@@ -992,21 +1043,29 @@ class ActoCloudClient:
             valid_masks=valid_masks,
             include_col_names=True,
         )
-        return self.ingest_wire(tbl.name, frame)
+        return self.ingest_wire(tbl.name, frame, mode=mode, content_type=content_type)
 
-    def query(self, sql: str, flags: int = 0) -> Dict[str, Any]:
+    def query(
+        self,
+        sql: str,
+        flags: int = 0,
+        *,
+        content_type: str = "application/x-actowire-query",
+    ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         _ = flags
         status, data, proto = self._request(
             "POST",
             "/v1/query",
             body=sql.encode("utf-8"),
-            content_type="application/x-actowire-query",
-            accept="application/x-actowire",
+            content_type=content_type,
+            accept="application/vnd.actobase.wire, application/x-actowire, application/json",
         )
         wall_ms = (time.perf_counter() - t0) * 1000.0
+        if status == 401:
+            raise AuthRequiredError(f"HTTP 401 Unauthorized on POST /v1/query: {data.decode('utf-8', 'replace')}")
         if status != 200:
-            raise ActoClientError(f"POST /v1/query failed ({status}): {data.decode('utf-8', 'replace')}")
+            raise ActoClientError(f"POST /v1/query failed ({status}): {data.decode('utf-8', 'replace')}", status_code=status)
         if data[:4] == b"ACW1":
             from .wire import decode_columnar
 

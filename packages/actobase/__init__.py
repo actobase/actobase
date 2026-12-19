@@ -21,11 +21,12 @@ from .client import (
     AuthRequiredError,
     PaymentRequiredError,
     load_credentials,
+    resolve_config_dir,
     resolve_credentials_path,
     save_credentials,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.2.0"
 
 _SCHEMA_EXPORTS = frozenset({"SUPPORTED_DTYPES", "Column", "IndexDef", "Schema", "Table"})
 _BINDINGS_EXPORTS = frozenset(
@@ -123,6 +124,7 @@ __all__ = [
     "emit_typescript_bindings",
     "generate_all_bindings",
     "load_credentials",
+    "resolve_config_dir",
     "resolve_credentials_path",
     "save_credentials",
     "schema_hash",

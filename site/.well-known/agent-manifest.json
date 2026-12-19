@@ -1,9 +1,9 @@
 {
   "schema_version": "1.1.0",
   "name": "actobase-agent-api",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Actobase CLI and Agent manifest exposing MCP-compatible tools and OpenAPI 3.1 HTTP/3 endpoints for 1-call instant signup, atomic project bootstrap, dual HTTP 402 (x402 + Stripe) settlement, typed SDK codegen, ACTOWIRE v1 binary ingest, local dev execution, and SQLite 3 / ClickBench parity SQL.",
-  "cli_entrypoint": "acto",
+  "cli_entrypoint": "actobase",
   "wire_protocol": {
     "name": "ACTOWIRE",
     "version": 1,
@@ -228,6 +228,192 @@
           },
           "stripe_checkout_url": {
             "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_sql",
+      "description": "Execute a SQL query directly using saved 0600 credentials (cloud or --local offline sandbox) with zero required flags.",
+      "cli_command": "actobase sql \"SELECT 42 AS answer\" --json",
+      "http_endpoint": "POST /v1/projects/{id}/bootstrap",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "sql"
+        ],
+        "properties": {
+          "sql": {
+            "type": "string",
+            "description": "SQL query string (or @file.sql)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "mode",
+          "columns",
+          "rows",
+          "row_count",
+          "latency_ms"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "cloud",
+              "local"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array"
+          },
+          "row_count": {
+            "type": "integer"
+          },
+          "latency_ms": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_load",
+      "description": "Auto-infer typed schema and load a .csv, .ndjson, .jsonl, or .json file into a table in one command.",
+      "cli_command": "actobase load <file.csv> --table <name> --json",
+      "http_endpoint": "POST /v1/projects/{id}/bootstrap",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Path to .csv, .ndjson, .jsonl, or .json file."
+          },
+          "table": {
+            "type": "string",
+            "description": "Optional target table name (defaults to file stem)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "mode",
+          "table",
+          "rows_loaded",
+          "columns",
+          "latency_ms"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "cloud",
+              "local"
+            ]
+          },
+          "table": {
+            "type": "string"
+          },
+          "rows_loaded": {
+            "type": "integer"
+          },
+          "columns": {
+            "type": "array"
+          },
+          "latency_ms": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_status",
+      "description": "Report active endpoint, plan tier, authentication health, and measured latency.",
+      "cli_command": "actobase status --json",
+      "http_endpoint": "GET /v1/auth/verify",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "authenticated",
+          "mode"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "authenticated": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "latency_ms": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "actobase_doctor",
+      "description": "Verify CLI version, curl HTTP/3 support, 0600 credentials permissions, and endpoint reachability.",
+      "cli_command": "actobase doctor --json",
+      "http_endpoint": null,
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "checks"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array"
           }
         }
       }
@@ -628,15 +814,13 @@
     },
     {
       "name": "actobase_init",
-      "description": "Scaffold a ready-to-run Actobase project directory containing acto.schema.json, starter_query.sql, acto.bindings.json, sample_data.json, and sample_data.csv.",
-      "cli_command": "acto init <dir> --json",
+      "description": "1-command instant cloud (or --local offline) database initialization saving 0600 credentials and verifying SELECT 1 latency, or scaffold a starter project when <dir> is provided.",
+      "cli_command": "actobase init --json",
       "http_endpoint": null,
       "idempotent": false,
       "inputSchema": {
         "type": "object",
-        "required": [
-          "dir"
-        ],
+        "required": [],
         "properties": {
           "dir": {
             "type": "string",
@@ -651,6 +835,11 @@
             "type": "boolean",
             "default": false,
             "description": "Overwrite existing scaffold files."
+          },
+          "local": {
+            "type": "boolean",
+            "default": false,
+            "description": "Initialize an instant offline local SQL sandbox."
           }
         }
       },
@@ -2297,5 +2486,28 @@
     }
   },
   "homepage": "https://actobase.com",
-  "repository": "https://github.com/actobase/actobase"
+  "repository": "https://github.com/actobase/actobase",
+  "cli_aliases": [
+    "actobase",
+    "acto"
+  ],
+  "installer": {
+    "default_command": "curl -fsSL https://actobase.com/install.sh | sh",
+    "url": "https://actobase.com/install.sh",
+    "cli_url": "https://actobase.com/cli/actobase",
+    "sha256_url": "https://actobase.com/cli/actobase.sha256",
+    "uninstall_command": "curl -fsSL https://actobase.com/install.sh | sh -s -- --uninstall",
+    "quickstart": [
+      "curl -fsSL https://actobase.com/install.sh | sh",
+      "actobase init",
+      "actobase sql \"SELECT 42 AS answer\""
+    ],
+    "ecosystems": {
+      "uv_python": "uvx --from git+https://github.com/actobase/actobase.git actobase init",
+      "uv_pip": "uv pip install git+https://github.com/actobase/actobase.git",
+      "bun_node_codegen": "actobase codegen --schema acto.schema.json --out ./sdk --targets typescript",
+      "c_rust_ffi_codegen": "actobase codegen --schema acto.schema.json --out ./sdk --targets c",
+      "agent_http3_zero_install": "curl --http3 -X POST https://api.actobase.com/v1/signup -H \"Content-Type: application/json\" -d '{\"instant\":true}'"
+    }
+  }
 }

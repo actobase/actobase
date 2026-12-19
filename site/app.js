@@ -12,102 +12,65 @@
     kuzu: { name: "Kuzu v0.11.3", color: "var(--eng-kuzu)" },
   };
 
+  const HERO_INSTALL_CMD = `curl -fsSL https://actobase.com/install.sh | sh
+actobase init
+actobase sql "SELECT 42 AS answer"`;
+
   const QS_SNIPPETS = {
-    cli: `# Install the open Actobase SDK & CLI
-pip install git+https://github.com/actobase/actobase.git
+    install: `curl -fsSL https://actobase.com/install.sh | sh
+actobase init
+actobase sql "SELECT 42 AS answer"`,
 
-# 1. Provision a cloud tenant, project, API key & HTTP/3 endpoint in 1 call (0.64 ms)
-acto signup --instant --json
-
-# 2. Scaffold schema, sample dataset, and zero-dependency Python, TypeScript & C SDKs
-acto init my_app && acto codegen --schema my_app/acto.schema.json --out my_app/sdk
-
-# 3. Execute locally with identical SQL semantics
-acto local-run \\
-  --schema my_app/acto.schema.json \\
-  --data my_app/sample_data.json \\
-  --sql @my_app/starter_query.sql`,
-
-    cloud: `# 1-Call Instant Signup (tenant + default project + API key + HTTP/3 endpoint + Stripe URL)
-curl -s -X POST https://api.actobase.com/v1/signup \\
-  -H "Content-Type: application/json" \\
-  -d '{"instant":true}'
-
-# 1-Call Atomic Project Bootstrap (project + schema + optional initial SQL query)
-curl -s -X POST https://api.actobase.com/v1/projects/prj_analytics/bootstrap \\
-  -H "Authorization: Bearer $ACTO_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{"name":"analytics","schema":{"name":"Analytics","tables":[{"name":"Events","pk":"id","columns":[{"name":"id","dtype":"u64"},{"name":"amount","dtype":"i64"}]}]},"initial_query":"SELECT 1 AS ok"}'
-
-# Dual HTTP 402 Payment Required (x402 Base USDC micropayment OR Stripe Checkout)
-# Unfunded metered requests return HTTP 402 with PAYMENT-REQUIRED + X-Stripe-Checkout-Url.
-# Retry with a signed X-PAYMENT proof to settle atomically in 1 roundtrip (1.77 ms p50):
-curl -s -X POST https://api.actobase.com/v1/metered/query \\
-  -H "Authorization: Bearer $ACTO_API_KEY" \\
-  -H "X-PAYMENT: $X402_SIGNED_PROOF" \\
-  -H "Content-Type: application/json" \\
-  -d '{"sql":"SELECT COUNT(*) FROM Events"}'`,
-
-    python: `import numpy as np
-from actobase import Column, LocalDevShim, Schema, Table, encode_columnar
-
-schema = Schema("Analytics", [
-    Table("Events", pk="id", columns=[
-        Column("id", "u64"),
-        Column("region", "dict_str", card_hint=16),
-        Column("amount", "i64"),
-    ])
-])
-
-db = LocalDevShim()
-db.create_schema(schema)
-frame = encode_columnar(
-    {"id": np.arange(4, dtype=np.uint64), "region": np.array([0, 1, 0, 2], dtype=np.uint32), "amount": np.array([120, 450, 380, 90], dtype=np.int64)},
-    schema.get_table("Events"),
-    dicts={"region": ["us-east", "eu-west", "ap-south"]},
-)
-db.ingest_wire("Events", frame)
-print(db.query("SELECT region, SUM(amount) AS total FROM Events GROUP BY region ORDER BY total DESC"))`,
-
-    typescript: `import { decodeActoWireV1, type LedgerRow } from "./sdk/ledgerquickstart_client";
-
-// Zero-copy decode of a 64-byte-aligned ACTOWIRE v1 HTTP/3 response (74.3 GB/s)
-const res = await fetch("https://api.actobase.com/v1/query", {
+    bun: `// Bun / Node — zero dependencies (native fetch + optional typed TS codegen)
+// Optional typed client: uvx --from git+https://github.com/actobase/actobase.git actobase codegen --schema acto.schema.json --out ./sdk --targets typescript
+const signup = await fetch("https://api.actobase.com/v1/signup", {
   method: "POST",
-  headers: {
-    Authorization: \`Bearer \${process.env.ACTOBASE_API_KEY}\`,
-    "Content-Type": "application/x-actowire-query",
-    Accept: "application/x-actowire",
-  },
-  body: "SELECT tier, SUM(amount) AS total_amount FROM Ledger GROUP BY tier ORDER BY total_amount DESC",
-});
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ instant: true }),
+}).then((r) => r.json());
 
-const batch = decodeActoWireV1(await res.arrayBuffer());
-console.log(batch.nRows, batch.columns);`,
+const res = await fetch(\`https://api.actobase.com/v1/projects/\${signup.project_id}/bootstrap\`, {
+  method: "POST",
+  headers: { Authorization: \`Bearer \${signup.api_key}\`, "Content-Type": "application/json" },
+  body: JSON.stringify({ initial_query: "SELECT 42 AS answer" }),
+}).then((r) => r.json());
+console.log({ endpoint: signup.endpoint, rows: res.query_result?.rows });`,
 
-    c: `#include "sdk/ledgerquickstart_client.h"
-#include <stdio.h>
+    python: `# uv / Python (zero-venv uvx or uv pip directly from GitHub)
+# uvx --from git+https://github.com/actobase/actobase.git actobase init
+# uv pip install git+https://github.com/actobase/actobase.git
 
-int main(void) {
-    /* Packed, 64-byte aligned native struct — zero serialization layer */
-    LedgerRow row = { .id = 1, .tier = 3, .region = 0, .amount = 5100, .score = 96.75 };
-    printf("schema=%s row.amount=%lld\\n", ACTO_SCHEMA_NAME, (long long)row.amount);
-    return 0;
-}`,
+from actobase import ActoControlClient
 
-    mcp: `# 1-call autonomous agent onboarding (0.64 ms · 586 wire bytes · ~147 tokens)
-acto signup --instant --json
+db = ActoControlClient()  # loads ~/.config/actobase/credentials.json (0600)
+pid = db.default_project_id or "default"
+print(db.bootstrap_project(pid, query_sql="SELECT 42 AS answer"))`,
 
-# Export full MCP tool definitions + OpenAPI 3.1 contract in one command
-acto agent-manifest --format mcp
+    rust: `# Generate a zero-dependency typed C + ACTOWIRE v1 client (callable from Rust FFI or C)
+uvx --from git+https://github.com/actobase/actobase.git actobase init my_app
+uvx --from git+https://github.com/actobase/actobase.git actobase codegen \\
+  --schema my_app/acto.schema.json --out my_app/sdk --targets c
 
-# Fetch directly from actobase.com over HTTP/3
+# Or query your provisioned HTTP/3 data-plane endpoint directly from Rust (reqwest / h3):
+# POST $ACTOBASE_ENDPOINT_URL/v1/query  Authorization: Bearer $ACTOBASE_API_KEY
+# Content-Type: text/plain  Body: SELECT 42 AS answer`,
+
+    agent: `# Zero-install 1-line autonomous onboarding over HTTP/3 (0.64 ms · 586 B · ~147 tokens)
+curl --http3 -s -X POST https://api.actobase.com/v1/signup -H "Content-Type: application/json" -d '{"instant":true}'
+
+# Dual HTTP 402 metered settlement (x402 Base USDC X-PAYMENT or Stripe Checkout)
+curl --http3 -s -X POST https://api.actobase.com/v1/metered/query \\
+  -H "Authorization: Bearer $ACTOBASE_API_KEY" -H "X-PAYMENT: $X402_SIGNED_PROOF" \\
+  -H "Content-Type: application/json" -d '{"sql":"SELECT 42 AS answer"}'
+
+# Discover all canonical MCP tools + OpenAPI 3.1 contract directly over HTTP/3
 curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '.mcp_tools[].name'
-# -> actobase_signup, actobase_projects_list, actobase_project_create,
-#    actobase_project_bootstrap, actobase_project_delete, actobase_keys_rotate,
-#    actobase_billing_upgrade, actobase_billing_portal, actobase_metered_query,
-#    actobase_init, actobase_create_schema, actobase_codegen,
-#    actobase_ingest_batch, actobase_local_run, actobase_cloud_query`,
+# -> actobase_signup, actobase_sql, actobase_load, actobase_status, actobase_doctor,
+#    actobase_projects_list, actobase_project_create, actobase_project_bootstrap,
+#    actobase_project_delete, actobase_keys_rotate, actobase_billing_upgrade,
+#    actobase_billing_portal, actobase_metered_query, actobase_init,
+#    actobase_create_schema, actobase_codegen, actobase_ingest_batch,
+#    actobase_local_run, actobase_cloud_query`,
   };
 
   const state = {
@@ -126,7 +89,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     ddlOp: "drop",
     shiftRegime: "skewed_id5",
     subCloud: "security",
-    qsLang: "cli",
+    qsLang: "install",
   };
 
   const esc = (s) =>
@@ -289,9 +252,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
             "Zero-dependency Python, TS & C SDKs",
             "8.36 KiB Edge WebAssembly runtime",
           ],
-          cta: "acto signup --instant",
+          cta: "actobase init",
           featured: false,
-          qsTarget: "cli",
+          qsTarget: "install",
         },
         {
           name: "Starter",
@@ -307,7 +270,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           ],
           cta: "Start Starter Plan",
           featured: false,
-          qsTarget: "cloud",
+          qsTarget: "install",
         },
         {
           name: "Pro",
@@ -323,7 +286,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           ],
           cta: "Scale with Pro",
           featured: true,
-          qsTarget: "cloud",
+          qsTarget: "install",
         },
         {
           name: "Dedicated",
@@ -339,7 +302,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           ],
           cta: "Provision Dedicated",
           featured: false,
-          qsTarget: "cloud",
+          qsTarget: "agent",
         },
       ];
 
@@ -2080,7 +2043,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
   }
 
   function setQuickstartLang(lang) {
-    state.qsLang = QS_SNIPPETS[lang] ? lang : "cli";
+    const aliasMap = { cli: "install", cloud: "agent", mcp: "agent", typescript: "bun" };
+    const resolved = aliasMap[lang] || lang;
+    state.qsLang = QS_SNIPPETS[resolved] ? resolved : "install";
     const codeEl = document.getElementById("qs-code");
     if (codeEl) codeEl.textContent = QS_SNIPPETS[state.qsLang];
     document.querySelectorAll("#qs-tabs [data-qs]").forEach((b) => {
@@ -2100,6 +2065,17 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           navigator.clipboard.writeText(txt).then(() => {
             copyBtn.textContent = "Copied";
             setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+          });
+        }
+      });
+    }
+    const heroCopy = document.getElementById("hero-copy");
+    if (heroCopy) {
+      heroCopy.addEventListener("click", () => {
+        if (navigator?.clipboard?.writeText) {
+          navigator.clipboard.writeText(HERO_INSTALL_CMD).then(() => {
+            heroCopy.textContent = "Copied";
+            setTimeout(() => { heroCopy.textContent = "Copy"; }, 1400);
           });
         }
       });

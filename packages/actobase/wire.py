@@ -325,8 +325,8 @@ def encode_columnar(
             else:
                 codes, dlist = _factorize_strings(raw)
             arr = codes
-            dict_blob = _pack_dict_table(dlist)
             dict_len = len(dlist)
+            dict_blob = _pack_dict_table(dlist) if dict_len > 0 else b""
         else:
             arr = np.ascontiguousarray(raw, dtype=np_dt)
             dict_len = 0
