@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Actobase — One Unified, Self-Optimizing Cloud Database</title>
-  <meta name="description" content="One unified, self-optimizing cloud database for analytics (43/43 native ClickBench, zero fallback), strict-serializable transactions, native graph, vector and GPU search, live reactive subscriptions, 113 machine-checked formal proofs, and autonomous AI agents.">
+  <meta name="description" content="One unified, self-optimizing cloud database and same-node app platform: 43/43 full native ClickBench, #1 CPU and GPU vector search, 6-protocol unified networking, hot-to-archive storage, strict-serializable transactions, 113 machine-checked formal proofs, and live interactive cloud TCO calculator.">
   <meta name="theme-color" content="#08080a">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -21,6 +21,7 @@
 
       <nav class="topnav" aria-label="Navigation">
         <a href="#benchmarks">Benchmarks</a>
+        <a href="#calculator">Cost Calculator</a>
         <a href="#architecture">Architecture</a>
         <a href="#pricing">Pricing</a>
         <a href="#quickstart">Quickstart</a>
@@ -42,7 +43,7 @@
           <div>
             <div class="hero-kicker">
               <span class="pulse-dot" aria-hidden="true"></span>
-              <span>Unified Cloud Database · Analytics · OLTP · Graph · Vector · AI Agents</span>
+              <span>43/43 ClickBench · #1 Vector · 6-Protocol Edge · Same-Node Cloud</span>
             </div>
 
             <h1 class="hero-title">
@@ -51,22 +52,23 @@
             </h1>
 
             <p class="hero-lead">
-              Replace five brittle data stores with one adaptive cloud engine. Execute strict-serializable
-              transactions, sub-millisecond analytics, native graph traversals, GPU-accelerated vector search,
-              and live reactive subscriptions—with zero manual indexes and zero schema-migration downtime.
+              Replace five brittle data stores with one adaptive cloud engine—and co-locate your app on the same node
+              over local IPC for 3.4&nbsp;ms 10-query page loads at up to 7&times; lower cloud TCO. Strict-serializable
+              transactions, 43/43 native ClickBench SQL, #1 CPU &amp; GPU vector search, native graph, hot-to-archive
+              storage, and 113 formal proofs—with zero manual indexes and zero schema-migration downtime.
             </p>
 
             <div class="hero-cta">
-              <a class="btn btn-primary" href="#quickstart">Start Free in 1 Call</a>
-              <a class="btn btn-outline" href="#benchmarks">Explore Benchmarks</a>
-              <a class="btn btn-ghost" href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub SDK &rarr;</a>
+              <a class="btn btn-primary" href="#quickstart">Start Free in 10s</a>
+              <a class="btn btn-outline" href="#calculator">Compare Cloud Costs</a>
+              <a class="btn btn-ghost" href="#benchmarks">Explore Benchmarks &rarr;</a>
             </div>
           </div>
 
           <div class="hero-console" aria-label="Actobase 3-line quickstart and live benchmark highlights">
             <div class="console-bar">
               <div class="console-dots"><span></span><span></span><span></span></div>
-              <span>actobase · zero-dep install · HTTP/3</span>
+              <span class="console-title">actobase · CLI · HTTP/3</span>
               <button id="hero-copy" class="console-copy" type="button" aria-label="Copy install commands">Copy</button>
             </div>
             <div class="console-body">
@@ -83,63 +85,56 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE BENCHMARK ARENA (7 TABS) -->
+    <!-- BENCHMARK SHOWCASE: FULL-SCROLL 7 EDITORIAL CHAPTERS + STICKY CENTERED CHAPTER RAIL -->
     <section id="benchmarks" class="section">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Benchmark Arena</div>
-            <h2 class="section-title">#1 across analytics, transactions, graph, and vector.</h2>
-          </div>
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Verified Benchmarks</div>
+          <h2 class="section-title">#1 across analytics, transactions, vector, graph, storage, and networking.</h2>
           <p class="section-sub">
-            Side-by-side latency, throughput, and exact result parity against dedicated category engines—with zero manual index tuning.
+            Every workload below runs head-to-head against dedicated category engines with exact result parity and zero manual index tuning.
           </p>
         </div>
 
-        <div id="bench-tabs" class="tab-bar" role="tablist" aria-label="Benchmark suites">
-          <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="analytics" type="button">
-            Analytics <span class="tab-pill">28.96&times;</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="clickbench" type="button">
-            ClickBench <span class="tab-pill">43/43 Native</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="oltp" type="button">
-            Transactions (OLTP) <span class="tab-pill">7/7 SSI</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="multimodel" type="button">
-            Graph &amp; Vector <span class="tab-pill">3,736&times;</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="evolution" type="button">
-            Zero-Downtime &amp; Self-Optimizing <span class="tab-pill">2 &mu;s</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="sql" type="button">
-            SQL &amp; 113 Formal Proofs <span class="tab-pill">113/113</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="cloud" type="button">
-            Cloud, Security &amp; Edge <span class="tab-pill">10/10 RLS</span>
-          </button>
-        </div>
+        <nav id="bench-nav" class="chapter-rail" aria-label="Benchmark chapters">
+          <div class="chapter-rail-inner">
+            <a class="chapter-pill is-active" href="#ch-analytics" data-ch="analytics">01 · Analytics</a>
+            <a class="chapter-pill" href="#ch-clickbench" data-ch="clickbench">02 · ClickBench 43/43</a>
+            <a class="chapter-pill" href="#ch-oltp" data-ch="oltp">03 · OLTP &amp; HTAP</a>
+            <a class="chapter-pill" href="#ch-multimodel" data-ch="multimodel">04 · Vector &amp; Graph</a>
+            <a class="chapter-pill" href="#ch-storage" data-ch="storage">05 · Storage &amp; DDL</a>
+            <a class="chapter-pill" href="#ch-proofs" data-ch="proofs">06 · 113 Proofs</a>
+            <a class="chapter-pill" href="#ch-network" data-ch="network">07 · 6-Protocol &amp; Cloud</a>
+          </div>
+        </nav>
 
-        <div id="bench-panel" class="bench-panel" role="tabpanel" aria-live="polite"></div>
+        <div id="bench-chapters" class="bench-chapters">
+          <article class="bench-chapter" id="ch-analytics" data-chapter="analytics"></article>
+          <article class="bench-chapter" id="ch-clickbench" data-chapter="clickbench"></article>
+          <article class="bench-chapter" id="ch-oltp" data-chapter="oltp"></article>
+          <article class="bench-chapter" id="ch-multimodel" data-chapter="multimodel"></article>
+          <article class="bench-chapter" id="ch-storage" data-chapter="storage"></article>
+          <article class="bench-chapter" id="ch-proofs" data-chapter="proofs"></article>
+          <article class="bench-chapter" id="ch-network" data-chapter="network"></article>
+        </div>
       </div>
     </section>
 
     <!-- UNIFIED ARCHITECTURE & TARGET-AUDIENCE PERSONAS -->
     <section id="architecture" class="section">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Unified Architecture</div>
-            <h2 class="section-title">One adaptive engine for every team and workload.</h2>
-          </div>
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Unified Architecture</div>
+          <h2 class="section-title">One adaptive engine for every team and workload.</h2>
           <p class="section-sub">
             Eliminate brittle ETL pipelines, stale read replicas, and multi-database security gaps with a single self-optimizing platform.
           </p>
         </div>
 
-        <!-- Inline SVG System Topology Diagram -->
+        <!-- Dual-Orientation Responsive SVG System Topology (Horizontal on Desktop/Landscape, Vertical on Mobile/Portrait — ZERO horizontal scroll) -->
         <div class="arch-banner" aria-label="Actobase unified multi-model architecture">
-          <svg class="arch-svg" viewBox="0 0 1120 264" role="img" aria-label="Unified Actobase engine serving SQL, transactions, graph, vector, and AI agents over HTTP/3 and live reactive streams">
+          <!-- Horizontal Topology (>= 900px) -->
+          <svg class="arch-svg arch-svg-horizontal" viewBox="0 0 1120 264" role="img" aria-label="Unified Actobase engine serving SQL, transactions, graph, vector, and AI agents over 6-protocol networking and live reactive streams">
             <defs>
               <linearGradient id="actoCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"></stop>
@@ -151,19 +146,16 @@
               </linearGradient>
             </defs>
 
-            <!-- Connectors Left -> Core -->
             <path d="M 278 46 C 325 46, 330 96, 378 96" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6" stroke-dasharray="4 4"></path>
             <path d="M 278 104 C 325 104, 330 120, 378 120" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
             <path d="M 278 162 C 325 162, 330 148, 378 148" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
             <path d="M 278 220 C 325 220, 330 172, 378 172" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6" stroke-dasharray="4 4"></path>
 
-            <!-- Connectors Core -> Right -->
             <path d="M 742 96 C 790 96, 795 46, 842 46" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
             <path d="M 742 120 C 790 120, 795 104, 842 104" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
             <path d="M 742 148 C 790 148, 795 162, 842 162" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
             <path d="M 742 172 C 790 172, 795 220, 842 220" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6" stroke-dasharray="4 4"></path>
 
-            <!-- Left Column: Workloads -->
             <g class="svg-node">
               <rect x="20" y="22" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <circle cx="40" cy="45" r="4" fill="var(--accent)"></circle>
@@ -178,7 +170,7 @@
               <rect x="20" y="138" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <circle cx="40" cy="161" r="4" fill="var(--eng-chdb)"></circle>
               <text x="54" y="158" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">Native Graph &amp; Vector AI</text>
-              <text x="54" y="173" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">2M edges · 47.4K QPS GPU Exact</text>
+              <text x="54" y="173" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">56.7K CPU · 47.4K GPU · 3,736&times; Graph</text>
 
               <rect x="20" y="196" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <circle cx="40" cy="219" r="4" fill="var(--eng-datafusion)"></circle>
@@ -186,14 +178,13 @@
               <text x="54" y="231" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">MCP · 0.64 ms 1-Call Signup</text>
             </g>
 
-            <!-- Center Core: Actobase Adaptive Engine -->
             <g>
               <rect x="378" y="34" width="364" height="196" rx="12" fill="url(#actoCoreGrad)" stroke="var(--accent)" stroke-width="1.5"></rect>
               <text x="560" y="64" text-anchor="middle" fill="var(--accent-bright)" font-size="11" font-weight="700" letter-spacing="1.4" font-family="var(--font-mono)">ACTOBASE ADAPTIVE CORE</text>
               <text x="560" y="88" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="800" font-family="var(--font-sans)">Self-Optimizing Storage &amp; Execution</text>
 
               <rect x="398" y="106" width="156" height="46" rx="6" fill="var(--surface)" stroke="var(--border-strong)"></rect>
-              <text x="476" y="126" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Automated Co-Optimizer</text>
+              <text x="476" y="126" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Automated Optimizer</text>
               <text x="476" y="142" text-anchor="middle" fill="var(--gold)" font-size="10" font-family="var(--font-mono)">Zero Manual Indexes</text>
 
               <rect x="566" y="106" width="156" height="46" rx="6" fill="var(--surface)" stroke="var(--border-strong)"></rect>
@@ -202,31 +193,115 @@
 
               <rect x="398" y="164" width="156" height="46" rx="6" fill="var(--surface)" stroke="var(--border-strong)"></rect>
               <text x="476" y="184" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Multi-Tenant RLS</text>
-              <text x="476" y="200" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">10/10 Blocked · 0 Leaks</text>
+              <text x="476" y="200" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">512 Tenants · 0 Leaks</text>
 
               <rect x="566" y="164" width="156" height="46" rx="6" fill="var(--surface)" stroke="var(--border-strong)"></rect>
               <text x="644" y="184" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Formally Verified Core</text>
               <text x="644" y="200" text-anchor="middle" fill="var(--ok)" font-size="10" font-family="var(--font-mono)">113 Proofs · 120 Faults</text>
             </g>
 
-            <!-- Right Column: Delivery Plane -->
             <g class="svg-node">
               <rect x="842" y="22" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
-              <text x="860" y="42" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">HTTP/3 + ACTOWIRE v1</text>
-              <text x="860" y="57" fill="var(--accent-bright)" font-size="10.5" font-family="var(--font-mono)">74.3 GB/s · 2,687&times; vs JSON</text>
+              <text x="860" y="42" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">6-Protocol Unified Server</text>
+              <text x="860" y="57" fill="var(--accent-bright)" font-size="10.5" font-family="var(--font-mono)">290K H3 · 1.57M WS · 2.01M Wire</text>
 
               <rect x="842" y="80" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <text x="860" y="100" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">Live Reactive Streams</text>
               <text x="860" y="115" fill="var(--gold)" font-size="10.5" font-family="var(--font-mono)">84 &mu;s commit push · 0 phantoms</text>
 
               <rect x="842" y="138" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
-              <text x="860" y="158" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">Edge WebAssembly &amp; SDKs</text>
-              <text x="860" y="173" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">8.36 KiB Wasm · Py / TS / C</text>
+              <text x="860" y="158" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">Hot-to-Archive Storage</text>
+              <text x="860" y="173" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">46.0 GB/s Hot · 9.42&times; Archive</text>
 
               <rect x="842" y="196" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <text x="860" y="216" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">HTTP 402 Dual Metering</text>
               <text x="860" y="231" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">x402 Base USDC + Stripe</text>
             </g>
+          </svg>
+
+          <!-- Vertical Portrait Topology (< 900px — purpose-built top-to-bottom flow, ZERO horizontal scroll) -->
+          <svg class="arch-svg arch-svg-vertical" viewBox="0 0 360 668" role="img" aria-label="Vertical unified Actobase architecture diagram">
+            <defs>
+              <linearGradient id="actoCoreGradV" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"></stop>
+                <stop offset="100%" stop-color="var(--gold)" stop-opacity="0.10"></stop>
+              </linearGradient>
+            </defs>
+
+            <!-- Layer 1: Workloads -->
+            <text x="180" y="18" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">01 · UNIFIED WORKLOADS</text>
+
+            <rect x="12" y="28" width="162" height="62" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <circle cx="26" cy="46" r="3.5" fill="var(--accent)"></circle>
+            <text x="36" y="50" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Analytical SQL</text>
+            <text x="24" y="70" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">43/43 Native ClickBench</text>
+
+            <rect x="186" y="28" width="162" height="62" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <circle cx="200" cy="46" r="3.5" fill="var(--gold)"></circle>
+            <text x="210" y="50" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Serializable OLTP</text>
+            <text x="198" y="70" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">7/7 Hermitage · HTAP</text>
+
+            <rect x="12" y="100" width="162" height="62" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <circle cx="26" cy="118" r="3.5" fill="var(--eng-chdb)"></circle>
+            <text x="36" y="122" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Vector &amp; Graph AI</text>
+            <text x="24" y="142" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">56.7K CPU · 3,736&times; Graph</text>
+
+            <rect x="186" y="100" width="162" height="62" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <circle cx="200" cy="118" r="3.5" fill="var(--eng-datafusion)"></circle>
+            <text x="210" y="122" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">AI Agents &amp; MCP</text>
+            <text x="198" y="142" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">0.64 ms 1-Call Signup</text>
+
+            <!-- Downward Connectors 1 -> 2 -->
+            <line x1="93" y1="162" x2="93" y2="196" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 3"></line>
+            <polygon points="88,194 93,203 98,194" fill="var(--accent)"></polygon>
+            <line x1="267" y1="162" x2="267" y2="196" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="3 3"></line>
+            <polygon points="262,194 267,203 272,194" fill="var(--gold)"></polygon>
+
+            <!-- Layer 2: Actobase Adaptive Core -->
+            <rect x="12" y="206" width="336" height="224" rx="12" fill="url(#actoCoreGradV)" stroke="var(--accent)" stroke-width="1.5"></rect>
+            <text x="180" y="232" text-anchor="middle" fill="var(--accent-bright)" font-size="10.5" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">ACTOBASE ADAPTIVE CORE</text>
+            <text x="180" y="254" text-anchor="middle" fill="var(--text)" font-size="15.5" font-weight="800" font-family="var(--font-sans)">Self-Optimizing Storage &amp; Execution</text>
+
+            <rect x="26" y="272" width="148" height="66" rx="7" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+            <text x="100" y="298" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">Auto-Optimizer</text>
+            <text x="100" y="318" text-anchor="middle" fill="var(--gold)" font-size="9.5" font-family="var(--font-mono)">Zero Manual Indexes</text>
+
+            <rect x="186" y="272" width="148" height="66" rx="7" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+            <text x="260" y="298" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">Online DDL</text>
+            <text x="260" y="318" text-anchor="middle" fill="var(--accent-bright)" font-size="9.5" font-family="var(--font-mono)">2 &mu;s · -51.5% RAM</text>
+
+            <rect x="26" y="348" width="148" height="66" rx="7" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+            <text x="100" y="374" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">Multi-Tenant RLS</text>
+            <text x="100" y="394" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">512 Tenants · 0 Leaks</text>
+
+            <rect x="186" y="348" width="148" height="66" rx="7" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+            <text x="260" y="374" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">Verified Core</text>
+            <text x="260" y="394" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-family="var(--font-mono)">113 Formal Proofs</text>
+
+            <!-- Downward Connectors 2 -> 3 -->
+            <line x1="93" y1="430" x2="93" y2="464" stroke="var(--accent)" stroke-width="1.6"></line>
+            <polygon points="88,462 93,471 98,462" fill="var(--accent)"></polygon>
+            <line x1="267" y1="430" x2="267" y2="464" stroke="var(--gold)" stroke-width="1.6"></line>
+            <polygon points="262,462 267,471 272,462" fill="var(--gold)"></polygon>
+
+            <!-- Layer 3: Edge, Storage & Settlement -->
+            <text x="180" y="492" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">03 · EDGE, TIERED STORAGE &amp; STREAMS</text>
+
+            <rect x="12" y="504" width="162" height="68" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <text x="24" y="528" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">6-Protocol Server</text>
+            <text x="24" y="548" fill="var(--accent-bright)" font-size="9.5" font-family="var(--font-mono)">290K H3 · 2.01M Wire</text>
+
+            <rect x="186" y="504" width="162" height="68" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <text x="198" y="528" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Reactive Streams</text>
+            <text x="198" y="548" fill="var(--gold)" font-size="9.5" font-family="var(--font-mono)">84 &mu;s Push · 0 Phantoms</text>
+
+            <rect x="12" y="582" width="162" height="68" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <text x="24" y="606" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Tiered Storage</text>
+            <text x="24" y="626" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">46.0 GB/s · 9.42&times; Arch</text>
+
+            <rect x="186" y="582" width="162" height="68" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
+            <text x="198" y="606" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">HTTP 402 Metering</text>
+            <text x="198" y="626" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">x402 USDC + Stripe</text>
           </svg>
         </div>
 
@@ -255,13 +330,13 @@
                 verified platform with zero locks, zero ETL lag, and unbypassable tenant isolation.
               </p>
               <ul class="persona-list">
-                <li><strong>2 &mu;s</strong> zero-downtime ADD/DROP/WIDEN cutover</li>
-                <li><strong>113</strong> machine-checked proofs across 6 core guarantees</li>
-                <li><strong>10/10</strong> adversarial RLS vectors blocked (0 leaks)</li>
+                <li><strong>3.4 ms</strong> 10-query same-node page load &amp; <strong>$0/seat</strong> cloud TCO</li>
+                <li><strong>2 &mu;s</strong> zero-downtime DDL &amp; <strong>512</strong> live tenants/node key rotation</li>
+                <li><strong>113</strong> machine-checked proofs &amp; <strong>10/10</strong> RLS isolation (0 leaks)</li>
               </ul>
             </div>
             <div class="persona-foot">
-              <button class="btn btn-outline btn-sm" type="button" data-jump-tab="evolution">Inspect Zero-Downtime Proofs &rarr;</button>
+              <a class="btn btn-outline btn-sm" href="#calculator">Compare Full-Stack TCO &rarr;</a>
             </div>
           </article>
 
@@ -279,7 +354,7 @@
                   <rect x="178" y="32" width="16" height="24" rx="2" fill="var(--gold)"></rect>
                   <rect x="200" y="20" width="16" height="36" rx="2" fill="var(--accent)"></rect>
                   <text x="266" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" font-family="var(--font-mono)">28.96&times;</text>
-                  <text x="266" y="49" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-family="var(--font-mono)">AUTO CO-OPT</text>
+                  <text x="266" y="49" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-family="var(--font-mono)">AUTO-OPT</text>
                 </svg>
               </div>
               <div class="bento-num">02 // FOR DATA &amp; ML TEAMS</div>
@@ -289,13 +364,13 @@
                 100% native ClickBench SQL with exact vector recall and native graph traversals.
               </p>
               <ul class="persona-list">
-                <li><strong>28.96&times;</strong> vs RayforceDB v3.6.0 &amp; <strong>43/43</strong> native ClickBench (<strong>3.61&times;</strong> vs DuckDB)</li>
-                <li><strong>0.69 ms</strong> 100M-row GPU agg (<strong>77.8&times;</strong> vs DuckDB)</li>
-                <li><strong>47.4K QPS</strong> GPU Exact Vector &amp; <strong>3,736&times;</strong> Graph vs Kuzu</li>
+                <li><strong>43/43</strong> full native ClickBench (<strong>3.88&times;</strong> vs DuckDB, <strong>41/43</strong> wins)</li>
+                <li><strong>38.7K–56.7K QPS</strong> CPU Vector (<strong>1.94&times;–4.30&times;</strong> vs FAISS &amp; USearch) + <strong>47.4K</strong> GPU Exact</li>
+                <li><strong>46.0 GB/s</strong> hot tier &rarr; <strong>9.42&times;</strong> archive tier in one unified format</li>
               </ul>
             </div>
             <div class="persona-foot">
-              <button class="btn btn-outline btn-sm" type="button" data-jump-tab="multimodel">Explore Graph &amp; Vector &rarr;</button>
+              <a class="btn btn-outline btn-sm" href="#ch-multimodel">Explore Vector &amp; Graph &rarr;</a>
             </div>
           </article>
 
@@ -324,9 +399,9 @@
                 roundtrip, and settle metered workloads programmatically via x402 USDC or Stripe.
               </p>
               <ul class="persona-list">
-                <li><strong>0.64 ms</strong> instant signup (<strong>586 B</strong> · ~147 tokens)</li>
-                <li><strong>1.27 ms</strong> 1-call OLTP + Reactive + Vector + Graph</li>
-                <li><strong>1.77 ms</strong> x402 Base USDC settlement &amp; full MCP manifest</li>
+                <li><strong>290K</strong> HTTP/3 · <strong>1.57M</strong> WebSockets · <strong>2.01M</strong> Binary QPS in one server</li>
+                <li><strong>0.64 ms</strong> instant signup (<strong>586 B</strong> · ~147 tokens) &amp; <strong>1.27 ms</strong> hybrid call</li>
+                <li><strong>1.77 ms</strong> x402 Base USDC settlement &amp; full OpenAPI/MCP manifest</li>
               </ul>
             </div>
             <div class="persona-foot">
@@ -337,14 +412,28 @@
       </div>
     </section>
 
+    <!-- INTERACTIVE MULTI-PLATFORM CLOUD COST & LATENCY CALCULATOR -->
+    <section id="calculator" class="section">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Interactive Cloud TCO &amp; Latency Calculator</div>
+          <h2 class="section-title">Model your exact stack—and cut 10-query DB latency by 30&times;.</h2>
+          <p class="section-sub">
+            Compare Actobase Integrated Same-Node Cloud against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway,
+            Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—updated live in &lt;1&nbsp;ms.
+          </p>
+        </div>
+
+        <div id="pricing-calculator-root" class="calc-mount"></div>
+      </div>
+    </section>
+
     <!-- PRICING & INSTANT START -->
     <section id="pricing" class="section">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Pricing &amp; Instant Start</div>
-            <h2 class="section-title">Start free in 0.64 ms. Scale to dedicated GPU.</h2>
-          </div>
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Pricing &amp; Instant Start</div>
+          <h2 class="section-title">Start free in 0.64 ms. Scale to dedicated GPU.</h2>
           <p class="section-sub">
             Zero-friction sandbox for instant testing, predictable monthly plans for teams, and per-query HTTP&nbsp;402 metering for agents.
           </p>
@@ -372,11 +461,9 @@
     <!-- QUICKSTART -->
     <section id="quickstart" class="section">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Quickstart</div>
-            <h2 class="section-title">Three commands from cold terminal to live SQL.</h2>
-          </div>
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Quickstart</div>
+          <h2 class="section-title">Three commands from cold terminal to live SQL.</h2>
           <p class="section-sub">
             Zero package-manager conflicts, zero venvs, zero web forms. Install once with <code>curl | sh</code> or connect from your language runtime or AI agent.
           </p>
@@ -410,10 +497,12 @@
       </div>
       <div class="footer-links">
         <a href="#benchmarks">Benchmarks</a>
+        <a href="#calculator">Calculator</a>
         <a href="#architecture">Architecture</a>
         <a href="#pricing">Pricing</a>
         <a href="#quickstart">Quickstart</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://api.actobase.com/v1/pricing/comparisons" target="_blank" rel="noopener">Pricing API</a>
         <a href="./openapi.json" target="_blank" rel="noopener">OpenAPI</a>
         <a href="./.well-known/agent-manifest.json" target="_blank" rel="noopener">Agent Manifest</a>
         <a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
@@ -421,6 +510,7 @@
     </div>
   </footer>
 
+  <script src="./pricing-calc.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

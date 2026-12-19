@@ -2,7 +2,8 @@
 
 **The unified compiled cloud database for OLAP, ACID OLTP, Vector Search, Graph Analytics, and Autonomous AI Agents** — served over encrypted HTTP/3 (`QUIC`, `ALPN h3`) + `ACTOWIRE v1` binary framing, with zero-dependency typed SDKs (Python, TypeScript, C), an in-memory `LocalDevShim`, 1-call instant agent onboarding, and dual HTTP 402 (`x402` + Stripe) metered billing.
 
-- **Website & Interactive Benchmarks:** [https://actobase.com](https://actobase.com)
+- **Website, Benchmarks & Interactive Cost Calculator:** [https://actobase.com](https://actobase.com) · [https://actobase.com/#calculator](https://actobase.com/#calculator)
+- **Live Public Pricing & Estimator API:** [`GET https://api.actobase.com/v1/pricing/comparisons`](https://api.actobase.com/v1/pricing/comparisons) · `POST https://api.actobase.com/v1/pricing/estimate`
 - **Raw Benchmark Data JSON:** [https://actobase.com/bench_data.json](https://actobase.com/bench_data.json)
 - **Reproduce Benchmarks Locally:** [`benchmarks/repro.py`](benchmarks/repro.py) · [`benchmarks/clickbench/`](benchmarks/clickbench/README.md) · [`BENCHMARKS.md`](BENCHMARKS.md)
 - **Wire Protocol Spec:** [`spec/ACTOWIRE_V1.md`](spec/ACTOWIRE_V1.md)
@@ -56,16 +57,38 @@ Every metric below is backed by verified runs with full result materialization a
 | **H2O `db-benchmark` 100M (`Q1–Q10`)** | **4.45 s** (`10/10`) | DuckDB `23.90 s` · chDB `25.83 s` · DataFusion `36.37 s` · Polars `64.66 s` | **5.37×** vs DuckDB · `5.81×` vs chDB · `8.18×` vs DataFusion · `14.54×` vs Polars |
 | **H2O `db-benchmark` 10M (`Q1–Q10`) vs 2026 Rivals** | **453 ms** (idle) / **1,132 ms** (same-run) | RayforceDB v3.6.0 `1,442 ms` · DuckDB v2.0.1 `2,385 ms` · DataFusion `3,379 ms` · chDB `3,849 ms` · Polars `4,772 ms` | **1.27×** vs RayforceDB v3.6.0 · **2.11×** vs DuckDB v2.0.1 · **4.22×** vs Polars (`100%` parity, max rel diff `7.23e-15`) |
 | **10M Selective/Rollup (`G1–G9`)** | **56.95 ms** (ad-hoc) / **8.20 ms** (optimized) | RayforceDB v3.6.0 `237.38 ms` · DuckDB v2.0.1 `223.76 ms` | **4.17×** ad-hoc / **28.96×** workload-optimized vs RayforceDB v3.6.0 |
-| **ClickBench Full Suite (`43 / 43`, `500K × 105` cols)** | **164.26 ms** wall (`132.76 ms` kernel) · **`0` fallback** | DuckDB v2.0.1 `592.58 ms` | **3.61×** total wall (**4.46×** kernel, **3.89×** geomean wall, **5.65×** geomean kernel) · `Q28` **20.0×**, `Q39` **2.49×**, `Q27` **1.59×** · **`43 / 43`** exact parity |
+| **ClickBench Full Suite (`43 / 43`, `500K × 105` cols)** | **202.46 ms** wall (`195.44 ms` kernel) · **`0` fallback** | DuckDB v2.0.1 `785.63 ms` | **3.88×** total wall (**4.02×** kernel, **4.64×** geomean wall, **5.34×** geomean kernel) · **`41 / 43`** wall wins (`42 / 43` kernel) · `Q28` **32.7×**, `Q1` **138.3×**, `Q27` **2.39×** · **`43 / 43`** exact parity |
 | **ClickBench 1M Multi-Engine Sweep (`7` queries)** | **3.38 ms** (`7/7`) | chDB `33.57 ms` · DataFusion `40.42 ms` · DuckDB `41.14 ms` · Polars `44.44 ms` | **9.95×** vs chDB · **12.19×** vs DuckDB · **13.17×** vs Polars |
-| **Graph Analytics (`100K` nodes, `2M` edges)** | **0.019 ms** 2-hop · **0.024 ms** shortest path | Kuzu v0.11.3 `36.48 ms` / `21.96 ms` · DuckDB v2.0.1 `3.64 ms` / `41.52 ms` | **1,900×** (2-hop) & **932×** (shortest path) vs Kuzu v0.11.3 (`100%` exact parity) |
-| **Vector Search (`100K × 768d`, Top-10)** | **13,188 QPS** CPU ANN (`99.86%`) · **42,709 QPS** (`b=1000`) / **47,440 QPS** (`b=256`) GPU exact (`100%`) | USearch v2.26.6 FP32 `9,083 QPS` · FAISS v1.16.1 CPU ANN `14,207 QPS` / Flat `1,737 QPS` · DuckDB `198 ms` cosine / `220 ms` dot | **1.45×** CPU ANN vs USearch FP32 · **24.6×** GPU exact (`b=1000`) vs FAISS Flat · **58.6×** filtered (`9,521 QPS`) vs DuckDB |
-| **Durable NVMe OLTP (`300K` accounts, `T=6`)** | **478.3 ms** (`batch=50`) · **7.99 ms** PK lookup | redb `1,208 ms` · SQLite (WAL) `1,682 ms` · LMDB `1,804 ms` · fjall `2,101 ms` | **2.53×** durable writes vs redb · **10.2×** PK lookups vs LMDB (`81.9 ms`) |
-| **MVCC/SSI OLTP (`Hermitage 7/7`, `100K` accts)** | **2,289 TPS** durable NVMe · **765.9K TPS** RAM | LMDB `340 TPS` durable · SQLite (WAL) `126 TPS` durable | **6.73×** vs LMDB · **18.12×** vs SQLite (`0` anomalies across `2,000` write-skew rounds) |
-| **Zero-Downtime DDL & Adaptive Layout (`1M` rows)** | **2.37 µs** `ADD FIELD` · **1.51 µs** layout switch | Static row vs static columnar tradeoffs | `21.7M ops/s` live during migration · **18.81×** vs static row on scans · `0` flaps |
+| **Graph Analytics (`100K` nodes, `2M` edges)** | **0.019 ms** 2-hop · **0.024 ms** shortest path | Kuzu v0.11.3 `36.48 ms` / `21.96 ms` · DuckDB v2.0.1 `3.64 ms` / `41.52 ms` | **3,736×** (1-hop), **1,900×** (2-hop) & **932×** (shortest path) vs Kuzu v0.11.3 (`100%` exact parity) |
+| **Vector Search (`100K × 768d`, Top-10, `≥99.5%` Recall)** | **38,697 QPS** cold-L3 / **56,708 QPS** warm quantized+refined · **18,838 QPS** pure FP32 · **47,440 QPS** GPU exact | FAISS v1.16.1 `19,923` / `16,918 QPS` · USearch v2.26.6 `13,429` / `9,005 QPS` · FAISS Flat `1,737 QPS` | **1.94×–4.30×** faster on CPU cold-L3 (`1.11×–2.09×` pure FP32) · **24.6×** GPU exact (`b=1000`) vs FAISS Flat · **58.6×** filtered (`9,521 QPS`) vs DuckDB |
+| **Unified 6-Protocol Edge & Wire Server** | **271K** H1 · **138K** H2 · **290K** H3 · **1.57M** WS · **238K** WebTransport · **2.01M** Raw Binary | Nginx 1.28.3 · Bun 1.2.22 · Go 1.24.1 · Rust QUIC/HTTP3 Server | **#1 across all 6 protocols** in one `10.97 MiB` server (`1.43×–3.15×` faster · `0` hot-path allocs/locks) |
+| **Unified Hot-to-Archive Tiered Storage** | **46.0 GB/s** hot zero-copy · **8.11× @ 5.99 GB/s** warm · **9.42×** archive | Arrow IPC · Apache Parquet (Max Comp.) · DuckDB · Vortex Compact · Lance v2.1 | Dominates full 2D Pareto frontier (`8.0×–12.3×` faster than Parquet · `2.2×–2.4×` faster & smaller than Vortex · `8.4×–23.4×` hybrid selective queries) |
+| **Durable Storage OLTP (`300K` accounts, `T=6`)** | **478.3 ms** (`batch=50`) · **7.99 ms** PK lookup | redb `1,208 ms` · SQLite (WAL) `1,682 ms` · LMDB `1,804 ms` · fjall `2,101 ms` | **2.53×** durable writes vs redb · **10.2×** PK lookups vs LMDB (`81.9 ms`) |
+| **MVCC/SSI OLTP (`Hermitage 7/7`, `100K` accts)** | **2,289 TPS** durable · **765.9K TPS** RAM | LMDB `340 TPS` durable · SQLite (WAL) `126 TPS` durable | **6.73×** vs LMDB · **18.12×** vs SQLite (`0` anomalies across `2,000` write-skew rounds) |
+| **Zero-Downtime DDL, Key Rotation & Adaptive Layout** | **2.37 µs** `ADD FIELD` · **0.25 ms** key rotate · **512** live tenants/node | Static row vs static columnar tradeoffs | `21.7M ops/s` live during migration · **18.81×** vs static row · `512/512` tenants preserved (`0` restarts) |
 | **Multi-Tenant RLS + Reactive Fanout** | **10 / 10** attacks blocked · **186 µs** fanout p50 | `100` live subscribers · `52,000` ordered deltas | `0` cross-tenant leaks · `0` phantom alerts · **`1.27 ms`** 1-call hybrid OLTP+Vector+Graph |
 | **SQL Parity & Formal Verification** | **113 / 113** formal proofs · **622 / 622** `sqllogictest` | `6` verified core pillars (`0` unproved assumptions) · `120 / 120` crash fault seeds | **`100.0%`** SQLite 3 semantic parity (`5.73M` active queries) · `30+20+17+14+16+16` proofs · `180,000` ops / `600` recoveries / `0` failures |
 | **Wire, HTTP/3, Edge WASM & Agent Billing** | **74.3 GB/s** wire · **0.257 ms** H3 ping · **8.36 KiB** WASM | JSON `1,303 ms` (`2,687×`) · `sql.js` `329.7 KiB` | `0.64 ms` instant signup (`586 B` / `~147` tokens) · `1.77 ms` `x402` settle |
+
+---
+
+## Public Cloud Pricing Comparison & Interactive Estimator API
+
+Actobase exposes an unauthenticated, cacheable JSON comparison and live workload-estimator API powering the interactive calculator at [https://actobase.com/#calculator](https://actobase.com/#calculator):
+
+- **`GET https://api.actobase.com/v1/pricing/comparisons`** (`?preset=<id>` optional) — Returns all 6 full-stack 2026 workload presets (`indie_mvp`, `startup_saas`, `ai_rag_app`, `consumer_commerce`, `realtime_analytics`, `enterprise_global`), transparent 5-category cost breakdowns, 10-query page DB latency comparisons, and the self-contained client-side `calculator_spec` (supports `ETag` / `304 Not Modified` and CORS).
+- **`POST https://api.actobase.com/v1/pricing/estimate`** — Evaluates any custom workload (`logical_db_gb`, `qps`, `mau`, `team_seats`, `monthly_egress_gb`, `num_vectors_m`, `ha_replicas`, `regions`, `pitr_enabled`, `has_analytics`, `has_graph`, and optional decoupled `app_vcpus` / `app_memory_gb`) and returns full-stack monthly TCO + 10-query DB page latency across Actobase Integrated Same-Node Cloud and 8–10 major cloud/PaaS stacks:
+
+```sh
+# Fetch all 6 audited presets & client-side calculator specification
+curl -s https://api.actobase.com/v1/pricing/comparisons | jq '.presets[].headline'
+
+# Estimate a custom Startup SaaS workload live (matches site/pricing-calc.js to $0.00)
+curl -s -X POST https://api.actobase.com/v1/pricing/estimate \
+  -H "Content-Type: application/json" \
+  -d '{"logical_db_gb":40,"qps":300,"mau":100000,"team_seats":5,"monthly_egress_gb":1500,"ha_replicas":2,"regions":1,"pitr_enabled":true}' \
+  | jq '.headline'
+```
 
 ---
 
@@ -75,7 +98,7 @@ Every example below runs standalone out of the box (`python3 ...`, exit `0`) wit
 
 | Example | What It Demonstrates | Run Command |
 |---|---|---|
-| **[`examples/declarative_app_quickstart/`](examples/declarative_app_quickstart/README.md)** | Single-file declarative `.act` app (~47 LOC): auth roles, mandatory RLS, dual Stripe + `x402` plans, OLTP + Vector RAG + OLAP entities, typed SDK codegen, live reactive streams & `sqlite3` parity | `python3 examples/declarative_app_quickstart/run_demo.py` |
+| **[`examples/declarative_app_quickstart/`](examples/declarative_app_quickstart/README.md)** | Single-file JSON declarative app manifest: auth roles, mandatory RLS, dual Stripe + `x402` plans, OLTP + Vector RAG + OLAP entities, typed SDK codegen, live reactive streams & `sqlite3` parity | `python3 examples/declarative_app_quickstart/run_demo.py` |
 | **[`examples/realtime_analytics/`](examples/realtime_analytics/README.md)** | Columnar `WebEvents` schema, Python/TS/C codegen, `ACTOWIRE v1` binary batch encode/decode vs JSON, multi-group SQL rollups & `sqlite3` parity | `python3 examples/realtime_analytics/run_analytics.py` |
 | **[`examples/fintech_ledger_oltp/`](examples/fintech_ledger_oltp/README.md)** | Multi-table row + columnar fintech ledger, multi-tenant atomic transfers, cross-tenant & insufficient-funds guards, row-struct `ACTOWIRE v1` & balance conservation | `python3 examples/fintech_ledger_oltp/run_ledger.py` |
 | **[`examples/ai_agent_rag_graph/`](examples/ai_agent_rag_graph/README.md)** | Declarative multi-model schema (`tables` + `rel` graph links + `768d` vector index + tenant RLS), cross-tenant edge quarantine, hybrid RAG + 2-hop graph & MCP manifest inspection | `python3 examples/ai_agent_rag_graph/run_rag_graph.py` |
@@ -161,7 +184,7 @@ actobase/
 │   ├── local_shim.py                # In-memory LocalDevShim matching Cloud SQL semantics
 │   └── agent_manifest.json          # Canonical MCP + OpenAPI 3.1 discovery manifest
 ├── examples/
-│   ├── declarative_app_quickstart/  # Compact declarative .act app + SDK codegen + OLTP/RAG/Reactive
+│   ├── declarative_app_quickstart/  # Compact declarative JSON app manifest + SDK codegen + OLTP/RAG/Reactive
 │   ├── realtime_analytics/          # Web analytics pipeline + ACTOWIRE v1 + SQL parity
 │   ├── fintech_ledger_oltp/         # Multi-tenant double-entry OLTP ledger + row-struct wire
 │   ├── ai_agent_rag_graph/          # Multi-model RAG + knowledge graph + tenant RLS + MCP manifest
@@ -172,8 +195,12 @@ actobase/
 │   ├── README.md                    # Reproduction guide
 │   └── clickbench/                  # Drop-in ClickBench black-box driver (template.json + query.sh)
 ├── spec/ACTOWIRE_V1.md              # Formal binary wire layout specification
-├── tests/test_public_sdk.py         # Full test suite (SDK, CLI, examples, repro harness, guards)
+├── tests/
+│   ├── test_public_sdk.py           # Full test suite (SDK, CLI, examples, repro harness, guards)
+│   └── test_pricing_calc.mjs        # Client-side cost & latency calculator exact-parity test suite
 ├── site/                            # Static site deployed to https://actobase.com
+│   ├── pricing-calc.js              # Interactive multi-platform TCO & 10-query latency calculator
+│   ├── data/platform_cost_comparisons.json  # Audited 2026 platform cost comparison dataset
 │   ├── install.sh                   # POSIX curl | sh installer (fail-closed SHA256, --uninstall)
 │   └── cli/actobase                 # Standalone zero-dependency CLI executable (+ actobase.sha256)
 ├── BENCHMARKS.md                    # Full multi-model benchmark tables and methodology
@@ -186,6 +213,7 @@ actobase/
 
 ```bash
 python3 tests/test_public_sdk.py
+node tests/test_pricing_calc.mjs
 ```
 
 Verifies `ACTOWIRE v1` columnar and row-struct codecs, `QueryMeta`, Python/TypeScript/C codegen, `LocalDevShim` parity, `ActoControlClient` keep-alive and dual HTTP 402 (`x402` + Stripe) handling, `0o600` credential persistence, canonical manifest + OpenAPI synchronization, all `acto` CLI commands, all runnable examples, `benchmarks/repro.py`, and full-repository hygiene checks.

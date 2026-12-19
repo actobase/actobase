@@ -1,0 +1,27 @@
+{
+  "app_name": "fintech_ai_quickstart",
+  "version": "1.4.0",
+  "auth": {
+    "provider": "jwt",
+    "issuer": "actobase",
+    "roles": ["member", "analyst", "admin", "service"]
+  },
+  "expose": ["mcp", "http3", "cli"],
+  "rls_policy": "tenant_id == auth.tenant",
+  "billing_plans": [
+    {"name": "free", "price": "$0/mo", "quota": "10k/mo", "rate": "20/s"},
+    {"name": "starter", "price": "$29/mo", "quota": "2M/mo", "rate": "250/s"},
+    {"name": "pro", "price": "$149/mo", "quota": "25M/mo", "rate": "2k/s", "x402": true}
+  ],
+  "entities": [
+    {"name": "Accounts", "model": "oltp", "pk": "account_id"},
+    {"name": "Documents", "model": "vector", "pk": "doc_id", "embedding_dim": 384},
+    {"name": "Events", "model": "olap", "pk": "event_id"}
+  ],
+  "queries": ["get_account", "search_docs", "events_summary"],
+  "transactions": ["transfer"],
+  "subscriptions": ["on_balance_change", "on_tenant_total_balance"],
+  "check_constraints": [
+    {"expr": "balance_cents >= 0", "message": "balance cannot be negative"}
+  ]
+}

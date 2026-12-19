@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Compact Declarative Full-Stack App Quickstart (.act + Public Actobase SDK).
+"""Compact Declarative Full-Stack App Quickstart (JSON App Manifest + Public Actobase SDK).
 
-Demonstrates how a single ~65-line declarative `app.act` specification defines:
+Demonstrates how a compact declarative `app.manifest.json` specification defines:
   1. Multi-tenant authentication roles, mandatory Row-Level Security (RLS),
      and dual Stripe + x402 Base USDC billing tiers.
   2. Multi-model entities (`Accounts` OLTP, `Documents` Vector RAG, `Events` OLAP)
@@ -45,37 +45,28 @@ TOPICS = ["treasury", "compliance", "billing", "risk"]
 EVENT_TYPES = ["transfer", "settlement", "audit"]
 
 
-def parse_act_spec(path: Path) -> Dict[str, Any]:
-    """Parse developer-facing declarations from `app.act` into a structured summary."""
+def load_app_manifest(path: Path) -> Dict[str, Any]:
+    """Load developer-facing declarations from `app.manifest.json` into a structured summary."""
     raw = path.read_text(encoding="utf-8")
+    doc = json.loads(raw)
     lines = raw.splitlines()
-    code_lines = [ln for ln in lines if ln.strip() and not ln.strip().startswith("//")]
-
-    app_m = re.search(r'^app\s+([A-Za-z0-9_]+)\s+"([^"]+)"', raw, re.MULTILINE)
-    roles_m = re.search(r"roles=\[([^\]]+)\]", raw)
-    rls_m = re.search(r"^\s*rls\s+default\s+(.+)$", raw, re.MULTILINE)
-    plans = re.findall(r"^\s*plan\s+([A-Za-z0-9_]+)\s+price=([^\s]+)", raw, re.MULTILINE)
-    entities = re.findall(r"^entity\s+([A-Za-z0-9_]+)\s+@([A-Za-z0-9_]+)", raw, re.MULTILINE)
-    queries = re.findall(r"^q\s+([A-Za-z0-9_]+)\(", raw, re.MULTILINE)
-    txs = re.findall(r"^tx\s+([A-Za-z0-9_]+)\(", raw, re.MULTILINE)
-    subs = re.findall(r"^sub\s+([A-Za-z0-9_]+)", raw, re.MULTILINE)
-    checks = re.findall(r'^\s*check\s+(.+?)\s+"([^"]+)"', raw, re.MULTILINE)
+    code_lines = [line for line in lines if line.strip()]
 
     return {
-        "app_name": app_m.group(1) if app_m else "app",
-        "version": app_m.group(2) if app_m else "1.0.0",
+        "app_name": str(doc.get("app_name", "app")),
+        "version": str(doc.get("version", "1.4.0")),
         "source_lines": len(lines),
         "code_loc": len(code_lines),
         "source_bytes": len(raw.encode("utf-8")),
         "approx_tokens": max(1, len(raw.encode("utf-8")) // 4),
-        "roles": roles_m.group(1).split() if roles_m else [],
-        "rls_policy": rls_m.group(1).strip() if rls_m else "",
-        "billing_plans": [{"name": n, "price": p} for n, p in plans],
-        "entities": [{"name": n, "model": m} for n, m in entities],
-        "queries": queries,
-        "transactions": txs,
-        "subscriptions": subs,
-        "check_constraints": [{"expr": e.strip(), "message": msg} for e, msg in checks],
+        "roles": list(doc.get("auth", {}).get("roles", [])),
+        "rls_policy": str(doc.get("rls_policy", "")),
+        "billing_plans": list(doc.get("billing_plans", [])),
+        "entities": list(doc.get("entities", [])),
+        "queries": list(doc.get("queries", [])),
+        "transactions": list(doc.get("transactions", [])),
+        "subscriptions": list(doc.get("subscriptions", [])),
+        "check_constraints": list(doc.get("check_constraints", [])),
     }
 
 
@@ -123,8 +114,8 @@ def build_sdk_schema(app_name: str) -> Schema:
 
 
 def run_demo(as_json: bool = False) -> Dict[str, Any]:
-    spec_path = EXAMPLE_DIR / "app.act"
-    spec = parse_act_spec(spec_path)
+    spec_path = EXAMPLE_DIR / "app.manifest.json"
+    spec = load_app_manifest(spec_path)
     assert len(spec["entities"]) == 3
     assert spec["rls_policy"] == "tenant_id == auth.tenant"
 
@@ -326,7 +317,7 @@ def run_demo(as_json: bool = False) -> Dict[str, Any]:
     else:
         print("=== Actobase Declarative Full-Stack App Quickstart ===")
         print(
-            f"Spec (`app.act`) : {spec['app_name']} v{spec['version']} | "
+            f"Spec (`app.manifest.json`) : {spec['app_name']} v{spec['version']} | "
             f"{spec['code_loc']} LOC (~{spec['approx_tokens']} tokens) | "
             f"{len(spec['entities'])} entities, {len(spec['queries'])} queries, "
             f"{len(spec['transactions'])} tx, {len(spec['subscriptions'])} live subs"

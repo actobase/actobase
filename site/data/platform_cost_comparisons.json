@@ -1,0 +1,2223 @@
+{
+  "schema_version": "2.0.0",
+  "generated_utc": "2026-12-19T11:56:04Z",
+  "title": "Actobase vs 2026 Cloud, BaaS & App-Hosting Platform TCO & Latency Comparison",
+  "methodology": {
+    "pricing_basis": "Published 2025/2026 public list rates (USD, US-East / NA-EU standard tiers).",
+    "fairness_guarantees": [
+      "Vercel Pro $20/seat monthly pooled usage credit is deducted before any compute, edge, or transfer overage.",
+      "Fly.io Team Plan $150/mo included usage credit is deducted before metered resource billing.",
+      "Railway Pro $20/mo included usage credit is deducted and realistic 65%/85% metered utilization applied.",
+      "In Vercel + Supabase, user CDN egress is NOT double-counted on Supabase (only 25% DB->app payload).",
+      "Supabase egress models a realistic 50% cached ($0.03/GB >250 GB) / 50% uncached ($0.09/GB >250 GB) split.",
+      "Bare AWS DIY shows pure AWS infrastructure dollars ($0 artificial DevOps labor added).",
+      "Bare-Metal Dedicated DIY anchors to 8 real CPU cores/server and discloses BOTH raw hardware and SRE/HA maintenance.",
+      "Pinecone takes min(Serverless, Dedicated Read Nodes) rather than inflating Read Unit bills."
+    ],
+    "colocated_advantage": "Actobase Integrated Hosting runs app containers on same-node co-located compute alongside the native unified database (SQL + Analytics + Vector + Graph) via local Unix socket / shared-memory IPC (<0.12 ms RTT) using standard drivers with zero code changes."
+  },
+  "presets": [
+    {
+      "workload": {
+        "preset_id": "indie_mvp",
+        "title": "Indie / Side-Project SaaS",
+        "subtitle": "Solo founder launching a fast full-stack app with auth, SQL & dashboards",
+        "category": "indie",
+        "mau": 10000,
+        "team_seats": 1,
+        "logical_db_gb": 3.0,
+        "qps": 20.0,
+        "monthly_egress_gb": 150.0,
+        "monthly_egress_tb": 0.15,
+        "ha_replicas": 1,
+        "regions": 1,
+        "pitr_enabled": false,
+        "num_vectors_m": 0.0,
+        "vector_dim": 0,
+        "has_analytics": false,
+        "has_graph": false,
+        "queries_per_page_request": 10,
+        "app_vcpus_per_region": 0.5,
+        "app_memory_gb_per_region": 1.0
+      },
+      "headline": {
+        "actobase_monthly_usd": 41.73,
+        "actobase_page_db_latency_ms": 2.8,
+        "median_paas_monthly_usd": 55.89,
+        "savings_vs_median_paas_x": 1.34,
+        "db_latency_speedup_vs_vercel_supabase_x": 35.7,
+        "zero_code_changes_benefit": "Run your existing app co-located on the same node as Actobase DB over local Unix socket / shared-memory IPC (<0.12 ms RTT) \u2014 zero same-node DB transfer fees and zero per-seat taxes."
+      },
+      "platforms": [
+        {
+          "platform_id": "actobase_integrated",
+          "display_name": "Actobase Cloud (Integrated App + Same-Node DB)",
+          "category": "integrated_cloud",
+          "scope": "full_stack",
+          "compute_usd": 11.0,
+          "database_usd": 30.49,
+          "storage_egress_usd": 0.24,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 41.73,
+          "savings_vs_actobase_x": 1.0,
+          "savings_vs_actobase_pct": 0.0,
+          "estimated_page_db_latency_ms": 2.8,
+          "per_query_db_rtt_ms": 0.12,
+          "architecture_summary": "Same-Node Co-Located App + Unified SQL",
+          "key_assumptions": [
+            "Same-node co-located app (0.5 vCPU/1 GB memory/rep) + unified DB over local Unix socket/IPC (<0.12 ms RTT, zero code changes)",
+            "$0/seat team pricing (1 seats included), $0 same-node app<->DB transfer, continuous PITR & automatic hot/warm/cold storage tiering included",
+            "Outbound egress: 150 GB/mo (250 GB included, $0.02/GB overage)"
+          ],
+          "pricing_citation": "Actobase transparent public commercial rate card ($0/seat, $0 same-node DB transfer, progressive volume discounts)",
+          "notable_tradeoff": "Single unified app + DB platform with local socket/embedded access; eliminates separate Postgres, Vector, OLAP, and CDC sprawl."
+        },
+        {
+          "platform_id": "bare_metal_diy",
+          "display_name": "Bare-Metal Dedicated DIY (Self-Managed)",
+          "category": "bare_metal_diy",
+          "scope": "full_stack",
+          "compute_usd": 15.0,
+          "database_usd": 45.0,
+          "storage_egress_usd": 0.02,
+          "seats_platform_usd": 170.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 230.02,
+          "savings_vs_actobase_x": 5.51,
+          "savings_vs_actobase_pct": 81.9,
+          "estimated_page_db_latency_ms": 11.5,
+          "per_query_db_rtt_ms": 0.8,
+          "architecture_summary": "Dedicated Bare-Metal SSD (1x 8-core/64GB SSD + Object Backup + Self-Managed HA/Ops)",
+          "key_assumptions": [
+            "Raw bare-metal + backup hardware bill ONLY: $60.02/mo (1 server(s) x $60/mo + backup)",
+            "Self-managed SRE/DevOps maintenance: ~2 hrs/mo @ $85/hr = $170/mo (Patroni HA, WAL PITR, upgrades, on-call)",
+            "Raw hardware is genuinely cheap, but requires operating Postgres + Vector + OLAP + failover yourself"
+          ],
+          "pricing_citation": "Published dedicated bare-metal server (~$60/mo per 8-core/64GB/1TB SSD incl. 20 TB egress) + $0.015/GB object backup + conservative self-managed SRE/HA maintenance hours @ $85/hr",
+          "notable_tradeoff": "Lowest raw hardware bill ($60/mo), but you build & page on HA failover, PITR, Vector, OLAP, and security patching.",
+          "raw_infra_only_usd": 60.02
+        },
+        {
+          "platform_id": "bare_aws_diy",
+          "display_name": "Bare AWS DIY (EC2 + RDS Postgres + ALB/NAT)",
+          "category": "bare_cloud",
+          "scope": "full_stack",
+          "compute_usd": 11.75,
+          "database_usd": 49.0,
+          "storage_egress_usd": 62.68,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 123.43,
+          "savings_vs_actobase_x": 2.96,
+          "savings_vs_actobase_pct": 66.2,
+          "estimated_page_db_latency_ms": 19.0,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "AWS EC2 c6a + RDS Postgres db.t4g.medium x1 + ALB + NAT GW + CloudFront",
+          "key_assumptions": [
+            "EC2 App: 0.5 vCPU/1 GB/rep x 1 HA x 1 reg (1-yr SP; memory-optimized above 2 GB/vCPU); RDS db.t4g.medium",
+            "AWS Networking: ALB ($22) + NAT GW ($34) + Cross-AZ/Reg ($0) + Egress ($4)",
+            "Pure AWS infrastructure spend only ($0 DevOps/Terraform engineering labor added)"
+          ],
+          "pricing_citation": "AWS us-east-1 2026 list: EC2 c6a 1-yr SP ~$18.70/vCPU-mo, RDS Postgres db.t4g.medium $49..db.r6i.8xlarge $2,864 (2x Multi-AZ) + $0.115/GB gp3, ALB $16.43+$0.008/LCU-hr, NAT GW $32.85+$0.045/GB, CloudFront/egress $0.085/GB",
+          "notable_tradeoff": "Full VPC control, but NAT GW, cross-AZ/egress fees, RDS Multi-AZ, and stitching separate OLAP/Vector DBs add up fast."
+        },
+        {
+          "platform_id": "supabase",
+          "display_name": "Supabase (Managed Postgres + Auth + Storage)",
+          "category": "integrated_db",
+          "scope": "database_baas_only",
+          "compute_usd": 0.0,
+          "database_usd": 0.0,
+          "storage_egress_usd": 0.0,
+          "seats_platform_usd": 25.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 25.0,
+          "savings_vs_actobase_x": 0.6,
+          "savings_vs_actobase_pct": -66.9,
+          "estimated_page_db_latency_ms": 69.0,
+          "per_query_db_rtt_ms": 6.5,
+          "architecture_summary": "Supabase Pro Micro x1",
+          "key_assumptions": [
+            "Compute: Micro (1 node(s) incl. HA/regions, -$10 compute credit)",
+            "Egress: 150 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)"
+          ],
+          "pricing_citation": "Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Great DX for small Postgres apps (excludes app server hosting); PITR, pgvector memory tiers, egress, and >100K MAU scale steeply."
+        },
+        {
+          "platform_id": "vercel_supabase",
+          "display_name": "Vercel Pro + Supabase",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 0.0,
+          "database_usd": 0.0,
+          "storage_egress_usd": 0.0,
+          "seats_platform_usd": 45.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 45.0,
+          "savings_vs_actobase_x": 1.08,
+          "savings_vs_actobase_pct": 7.3,
+          "estimated_page_db_latency_ms": 100.0,
+          "per_query_db_rtt_ms": 9.5,
+          "architecture_summary": "Vercel Pro (1 seats, Fluid Compute) + Supabase Pro Micro x1",
+          "key_assumptions": [
+            "Vercel Pro: 1 seat(s) x $20 ($20/mo incl. $20 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 150 GB (1 TB incl., $0.15/GB overage -> $0.00 net)",
+            "Compute: Micro (1 node(s) incl. HA/regions, -$10 compute credit)",
+            "Egress: 38 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "DB->Vercel payload egress conservatively modeled at 25% of user egress (no double-count)"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Fast frontend deploys, but per-seat pricing, $0.15/GB egress overage, and ~9.5 ms remote serverless-to-DB RTT compound per query."
+        },
+        {
+          "platform_id": "vercel_neon_pinecone",
+          "display_name": "Vercel Pro + Neon Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 0.0,
+          "database_usd": 38.69,
+          "storage_egress_usd": 1.05,
+          "seats_platform_usd": 20.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 59.74,
+          "savings_vs_actobase_x": 1.43,
+          "savings_vs_actobase_pct": 30.1,
+          "estimated_page_db_latency_ms": 110.0,
+          "per_query_db_rtt_ms": 10.5,
+          "architecture_summary": "Vercel Pro (1 seats) + Neon Launch (0.5 CU)",
+          "key_assumptions": [
+            "Vercel Pro: 1 seat(s) x $20 ($20/mo incl. $20 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 150 GB (1 TB incl., $0.15/GB overage -> $0.00 net)",
+            "Neon Launch: 0.5 global CU x 1 HA @ $0.106/CU-hr + 3 GB @ $0.35/GB"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Neon Postgres list: $0.106/CU-hr Launch, $0.222/CU-hr Scale (1 CU ~ 4 GB RAM), $0.35/GB-mo storage",
+          "notable_tradeoff": "Clean branching DX, but multi-vendor network hops (~10.5 ms/query), seat/egress overages, and separate Vector/OLAP bills multiply TCO."
+        },
+        {
+          "platform_id": "flyio_postgres",
+          "display_name": "Fly.io Machines + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 13.39,
+          "database_usd": 38.0,
+          "storage_egress_usd": 4.5,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 55.89,
+          "savings_vs_actobase_x": 1.34,
+          "savings_vs_actobase_pct": 25.3,
+          "estimated_page_db_latency_ms": 26.0,
+          "per_query_db_rtt_ms": 2.2,
+          "architecture_summary": "Fly.io Machines (0.5 vCPU/1GB x 1) + Managed Postgres",
+          "key_assumptions": [
+            "Fly.io Machines: 0.5 vCPU/1 GB per replica x 1 HA x 1 reg",
+            "Managed Postgres: 1 global vCPU/2 GB + 10 GB block volumes @ $0.15/GB",
+            "Egress: 150 GB @ $0.02/GB NA/EU; Developer $0/mo base"
+          ],
+          "pricing_citation": "Fly.io 2026 list: shared-cpu-2x/2GB $13.39/mo, Performance $33/vCPU-mo (incl. 2GB RAM) + $6/GB RAM, Volumes $0.15/GB, NA/EU egress $0.02/GB, Managed Postgres from $38/mo, Team $250/mo (incl. $150 credit)",
+          "notable_tradeoff": "Fair $0.02/GB egress & $150 Team credit, but dedicated Performance vCPUs, HA Postgres volumes, and external Vector/OLAP still cross 6PN hops."
+        },
+        {
+          "platform_id": "render_postgres",
+          "display_name": "Render + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 25.0,
+          "database_usd": 19.0,
+          "storage_egress_usd": 22.65,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 66.65,
+          "savings_vs_actobase_x": 1.6,
+          "savings_vs_actobase_pct": 37.4,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Render Hobby (Standard x1 + PG Basic-1GB x1)",
+          "key_assumptions": [
+            "Render Hobby workspace: $0/mo (unlimited seats, 5 GB egress incl.)",
+            "Web: Standard x1; Managed PG: Basic-1GB + 3 GB @ $0.30/GB",
+            "Outbound egress overage: 145 GB @ $0.15/GB (private network $0)"
+          ],
+          "pricing_citation": "Render 2026 list: Pro workspace $25/mo (unlimited seats, 25 GB egress) / Scale $499/mo (1 TB), Web $7..$450/mo, Managed Postgres $19..$1,800/mo + $0.30/GB disk, $0.15/GB egress overage",
+          "notable_tradeoff": "Zero per-seat tax on Pro ($25/mo), but $0.15/GB egress above 25 GB and $0.30/GB PG disk grow steeply under high traffic."
+        },
+        {
+          "platform_id": "railway_postgres",
+          "display_name": "Railway Pro + Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 0.0,
+          "database_usd": 10.0,
+          "storage_egress_usd": 7.95,
+          "seats_platform_usd": 20.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 37.95,
+          "savings_vs_actobase_x": 0.91,
+          "savings_vs_actobase_pct": -10.0,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Railway Pro (metered 0.5 vCPU app + 0.5 global vCPU PG)",
+          "key_assumptions": [
+            "Railway Pro: $20/mo workspace (unlimited seats, $20 usage credit deducted before billing)",
+            "Metered usage: $20/vCPU-mo + $10/GB-memory-mo (65% app / 85% DB active factor), $0.15/GB vol, $0.05/GB egress"
+          ],
+          "pricing_citation": "Railway Pro 2026 list: $20/mo workspace (unlimited seats, incl. $20 usage credit), $20/vCPU-mo, $10/GB-RAM-mo, $0.15/GB-mo volumes, $0.05/GB outbound egress",
+          "notable_tradeoff": "Simple metered DX with $0 per-seat tax, but lacks native HTAP/Vector/Graph and charges $0.05/GB egress + external AI/OLAP add-ons."
+        }
+      ]
+    },
+    {
+      "workload": {
+        "preset_id": "startup_saas",
+        "title": "Growing B2B SaaS",
+        "subtitle": "Seed/Series A team with Multi-AZ HA, PITR backups & 100K active users",
+        "category": "saas",
+        "mau": 100000,
+        "team_seats": 5,
+        "logical_db_gb": 40.0,
+        "qps": 300.0,
+        "monthly_egress_gb": 1500.0,
+        "monthly_egress_tb": 1.5,
+        "ha_replicas": 2,
+        "regions": 1,
+        "pitr_enabled": true,
+        "num_vectors_m": 0.0,
+        "vector_dim": 0,
+        "has_analytics": false,
+        "has_graph": false,
+        "queries_per_page_request": 10,
+        "app_vcpus_per_region": 0.94,
+        "app_memory_gb_per_region": 1.88
+      },
+      "headline": {
+        "actobase_monthly_usd": 221.42,
+        "actobase_page_db_latency_ms": 3.4,
+        "median_paas_monthly_usd": 720.25,
+        "savings_vs_median_paas_x": 3.25,
+        "db_latency_speedup_vs_vercel_supabase_x": 29.4,
+        "zero_code_changes_benefit": "Run your existing app co-located on the same node as Actobase DB over local Unix socket / shared-memory IPC (<0.12 ms RTT) \u2014 zero same-node DB transfer fees and zero per-seat taxes."
+      },
+      "platforms": [
+        {
+          "platform_id": "actobase_integrated",
+          "display_name": "Actobase Cloud (Integrated App + Same-Node DB)",
+          "category": "integrated_cloud",
+          "scope": "full_stack",
+          "compute_usd": 41.36,
+          "database_usd": 152.46,
+          "storage_egress_usd": 27.6,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 221.42,
+          "savings_vs_actobase_x": 1.0,
+          "savings_vs_actobase_pct": 0.0,
+          "estimated_page_db_latency_ms": 3.4,
+          "per_query_db_rtt_ms": 0.12,
+          "architecture_summary": "Same-Node Co-Located App + Unified SQL + 2-AZ HA",
+          "key_assumptions": [
+            "Same-node co-located app (0.94 vCPU/1.88 GB memory/rep) + unified DB over local Unix socket/IPC (<0.12 ms RTT, zero code changes)",
+            "$0/seat team pricing (5 seats included), $0 same-node app<->DB transfer, continuous PITR & automatic hot/warm/cold storage tiering included",
+            "Outbound egress: 1,500 GB/mo (250 GB included, $0.02/GB overage)"
+          ],
+          "pricing_citation": "Actobase transparent public commercial rate card ($0/seat, $0 same-node DB transfer, progressive volume discounts)",
+          "notable_tradeoff": "Single unified app + DB platform with local socket/embedded access; eliminates separate Postgres, Vector, OLAP, and CDC sprawl."
+        },
+        {
+          "platform_id": "bare_metal_diy",
+          "display_name": "Bare-Metal Dedicated DIY (Self-Managed)",
+          "category": "bare_metal_diy",
+          "scope": "full_stack",
+          "compute_usd": 27.19,
+          "database_usd": 92.81,
+          "storage_egress_usd": 0.21,
+          "seats_platform_usd": 680.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 800.21,
+          "savings_vs_actobase_x": 3.61,
+          "savings_vs_actobase_pct": 72.3,
+          "estimated_page_db_latency_ms": 11.5,
+          "per_query_db_rtt_ms": 0.8,
+          "architecture_summary": "Dedicated Bare-Metal SSD (2x 8-core/64GB SSD + Object Backup + Self-Managed HA/Ops)",
+          "key_assumptions": [
+            "Raw bare-metal + backup hardware bill ONLY: $120.21/mo (2 server(s) x $60/mo + backup)",
+            "Self-managed SRE/DevOps maintenance: ~8 hrs/mo @ $85/hr = $680/mo (Patroni HA, WAL PITR, upgrades, on-call)",
+            "Raw hardware is genuinely cheap, but requires operating Postgres + Vector + OLAP + failover yourself"
+          ],
+          "pricing_citation": "Published dedicated bare-metal server (~$60/mo per 8-core/64GB/1TB SSD incl. 20 TB egress) + $0.015/GB object backup + conservative self-managed SRE/HA maintenance hours @ $85/hr",
+          "notable_tradeoff": "Lowest raw hardware bill ($120/mo), but you build & page on HA failover, PITR, Vector, OLAP, and security patching.",
+          "raw_infra_only_usd": 120.21
+        },
+        {
+          "platform_id": "bare_aws_diy",
+          "display_name": "Bare AWS DIY (EC2 + RDS Postgres + ALB/NAT)",
+          "category": "bare_cloud",
+          "scope": "full_stack",
+          "compute_usd": 39.96,
+          "database_usd": 360.0,
+          "storage_egress_usd": 266.74,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 666.7,
+          "savings_vs_actobase_x": 3.01,
+          "savings_vs_actobase_pct": 66.8,
+          "estimated_page_db_latency_ms": 19.0,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "AWS EC2 c6a + RDS Postgres db.r6i.large x2 + ALB + NAT GW + CloudFront",
+          "key_assumptions": [
+            "EC2 App: 0.94 vCPU/1.88 GB/rep x 2 HA x 1 reg (1-yr SP; memory-optimized above 2 GB/vCPU); RDS db.r6i.large",
+            "AWS Networking: ALB ($51) + NAT GW ($76) + Cross-AZ/Reg ($9) + Egress ($119)",
+            "Pure AWS infrastructure spend only ($0 DevOps/Terraform engineering labor added)"
+          ],
+          "pricing_citation": "AWS us-east-1 2026 list: EC2 c6a 1-yr SP ~$18.70/vCPU-mo, RDS Postgres db.t4g.medium $49..db.r6i.8xlarge $2,864 (2x Multi-AZ) + $0.115/GB gp3, ALB $16.43+$0.008/LCU-hr, NAT GW $32.85+$0.045/GB, CloudFront/egress $0.085/GB",
+          "notable_tradeoff": "Full VPC control, but NAT GW, cross-AZ/egress fees, RDS Multi-AZ, and stitching separate OLAP/Vector DBs add up fast."
+        },
+        {
+          "platform_id": "supabase",
+          "display_name": "Supabase (Managed Postgres + Auth + Storage)",
+          "category": "integrated_db",
+          "scope": "database_baas_only",
+          "compute_usd": 0.0,
+          "database_usd": 510.0,
+          "storage_egress_usd": 68.0,
+          "seats_platform_usd": 25.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 603.0,
+          "savings_vs_actobase_x": 2.72,
+          "savings_vs_actobase_pct": 63.3,
+          "estimated_page_db_latency_ms": 69.0,
+          "per_query_db_rtt_ms": 6.5,
+          "architecture_summary": "Supabase Pro XL x2 + PITR",
+          "key_assumptions": [
+            "Compute: XL (2 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 1,500 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)"
+          ],
+          "pricing_citation": "Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Great DX for small Postgres apps (excludes app server hosting); PITR, pgvector memory tiers, egress, and >100K MAU scale steeply."
+        },
+        {
+          "platform_id": "vercel_supabase",
+          "display_name": "Vercel Pro + Supabase",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 182.32,
+          "database_usd": 510.0,
+          "storage_egress_usd": 83.0,
+          "seats_platform_usd": 125.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 900.32,
+          "savings_vs_actobase_x": 4.07,
+          "savings_vs_actobase_pct": 75.4,
+          "estimated_page_db_latency_ms": 100.0,
+          "per_query_db_rtt_ms": 9.5,
+          "architecture_summary": "Vercel Pro (5 seats, Fluid Compute) + Supabase Pro XL x2 + PITR",
+          "key_assumptions": [
+            "Vercel Pro: 5 seat(s) x $20 ($100/mo incl. $100 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 1,500 GB (1 TB incl., $0.15/GB overage -> $75.00 net)",
+            "Compute: XL (2 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 375 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "DB->Vercel payload egress conservatively modeled at 25% of user egress (no double-count)"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Fast frontend deploys, but per-seat pricing, $0.15/GB egress overage, and ~9.5 ms remote serverless-to-DB RTT compound per query."
+        },
+        {
+          "platform_id": "vercel_neon_pinecone",
+          "display_name": "Vercel Pro + Neon Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 182.32,
+          "database_usd": 810.3,
+          "storage_egress_usd": 89.0,
+          "seats_platform_usd": 100.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 1181.62,
+          "savings_vs_actobase_x": 5.34,
+          "savings_vs_actobase_pct": 81.3,
+          "estimated_page_db_latency_ms": 110.0,
+          "per_query_db_rtt_ms": 10.5,
+          "architecture_summary": "Vercel Pro (5 seats) + Neon Scale (2.5 CU)",
+          "key_assumptions": [
+            "Vercel Pro: 5 seat(s) x $20 ($100/mo incl. $100 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 1,500 GB (1 TB incl., $0.15/GB overage -> $75.00 net)",
+            "Neon Scale: 2.5 global CU x 2 HA @ $0.222/CU-hr + 40 GB @ $0.35/GB"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Neon Postgres list: $0.106/CU-hr Launch, $0.222/CU-hr Scale (1 CU ~ 4 GB RAM), $0.35/GB-mo storage",
+          "notable_tradeoff": "Clean branching DX, but multi-vendor network hops (~10.5 ms/query), seat/egress overages, and separate Vector/OLAP bills multiply TCO."
+        },
+        {
+          "platform_id": "flyio_postgres",
+          "display_name": "Fly.io Machines + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 0.0,
+          "database_usd": 114.54,
+          "storage_egress_usd": 47.4,
+          "seats_platform_usd": 250.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 411.94,
+          "savings_vs_actobase_x": 1.86,
+          "savings_vs_actobase_pct": 46.2,
+          "estimated_page_db_latency_ms": 26.0,
+          "per_query_db_rtt_ms": 2.2,
+          "architecture_summary": "Fly.io Machines (0.94 vCPU/1.88GB x 2) + Managed Postgres",
+          "key_assumptions": [
+            "Fly.io Machines: 0.94 vCPU/1.88 GB per replica x 2 HA x 1 reg",
+            "Managed Postgres: 1 global vCPU/10 GB + 50 GB block volumes @ $0.15/GB",
+            "Egress: 1,500 GB @ $0.02/GB NA/EU; Team $250/mo (incl. $150 usage credit deducted)"
+          ],
+          "pricing_citation": "Fly.io 2026 list: shared-cpu-2x/2GB $13.39/mo, Performance $33/vCPU-mo (incl. 2GB RAM) + $6/GB RAM, Volumes $0.15/GB, NA/EU egress $0.02/GB, Managed Postgres from $38/mo, Team $250/mo (incl. $150 credit)",
+          "notable_tradeoff": "Fair $0.02/GB egress & $150 Team credit, but dedicated Performance vCPUs, HA Postgres volumes, and external Vector/OLAP still cross 6PN hops."
+        },
+        {
+          "platform_id": "render_postgres",
+          "display_name": "Render + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 50.0,
+          "database_usd": 400.0,
+          "storage_egress_usd": 245.25,
+          "seats_platform_usd": 25.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 720.25,
+          "savings_vs_actobase_x": 3.25,
+          "savings_vs_actobase_pct": 69.3,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Render Pro (Standard x2 + PG Pro-16GB x2)",
+          "key_assumptions": [
+            "Render Pro workspace: $25/mo (unlimited seats, 25 GB egress incl.)",
+            "Web: Standard x2; Managed PG: Pro-16GB + 40 GB @ $0.30/GB",
+            "Outbound egress overage: 1,475 GB @ $0.15/GB (private network $0)"
+          ],
+          "pricing_citation": "Render 2026 list: Pro workspace $25/mo (unlimited seats, 25 GB egress) / Scale $499/mo (1 TB), Web $7..$450/mo, Managed Postgres $19..$1,800/mo + $0.30/GB disk, $0.15/GB egress overage",
+          "notable_tradeoff": "Zero per-seat tax on Pro ($25/mo), but $0.15/GB egress above 25 GB and $0.30/GB PG disk grow steeply under high traffic."
+        },
+        {
+          "platform_id": "railway_postgres",
+          "display_name": "Railway Pro + Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 28.88,
+          "database_usd": 188.94,
+          "storage_egress_usd": 87.0,
+          "seats_platform_usd": 20.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 324.82,
+          "savings_vs_actobase_x": 1.47,
+          "savings_vs_actobase_pct": 31.8,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Railway Pro (metered 0.94 vCPU app + 0.6 global vCPU PG)",
+          "key_assumptions": [
+            "Railway Pro: $20/mo workspace (unlimited seats, $20 usage credit deducted before billing)",
+            "Metered usage: $20/vCPU-mo + $10/GB-memory-mo (65% app / 85% DB active factor), $0.15/GB vol, $0.05/GB egress"
+          ],
+          "pricing_citation": "Railway Pro 2026 list: $20/mo workspace (unlimited seats, incl. $20 usage credit), $20/vCPU-mo, $10/GB-RAM-mo, $0.15/GB-mo volumes, $0.05/GB outbound egress",
+          "notable_tradeoff": "Simple metered DX with $0 per-seat tax, but lacks native HTAP/Vector/Graph and charges $0.05/GB egress + external AI/OLAP add-ons."
+        }
+      ]
+    },
+    {
+      "workload": {
+        "preset_id": "ai_rag_app",
+        "title": "Production AI RAG + Knowledge App",
+        "subtitle": "5M x 768 semantic vectors + relational SQL + knowledge graph with $0 GPU",
+        "category": "ai_rag",
+        "mau": 50000,
+        "team_seats": 4,
+        "logical_db_gb": 50.0,
+        "qps": 250.0,
+        "monthly_egress_gb": 1000.0,
+        "monthly_egress_tb": 1.0,
+        "ha_replicas": 1,
+        "regions": 1,
+        "pitr_enabled": true,
+        "num_vectors_m": 5.0,
+        "vector_dim": 768,
+        "has_analytics": false,
+        "has_graph": true,
+        "queries_per_page_request": 10,
+        "app_vcpus_per_region": 1.12,
+        "app_memory_gb_per_region": 2.24
+      },
+      "headline": {
+        "actobase_monthly_usd": 162.53,
+        "actobase_page_db_latency_ms": 2.8,
+        "median_paas_monthly_usd": 1205.91,
+        "savings_vs_median_paas_x": 7.42,
+        "db_latency_speedup_vs_vercel_supabase_x": 39.3,
+        "zero_code_changes_benefit": "Run your existing app co-located on the same node as Actobase DB over local Unix socket / shared-memory IPC (<0.12 ms RTT) \u2014 zero same-node DB transfer fees and zero per-seat taxes."
+      },
+      "platforms": [
+        {
+          "platform_id": "actobase_integrated",
+          "display_name": "Actobase Cloud (Integrated App + Same-Node DB)",
+          "category": "integrated_cloud",
+          "scope": "full_stack",
+          "compute_usd": 24.64,
+          "database_usd": 41.38,
+          "storage_egress_usd": 18.1,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 78.41,
+          "total_monthly_usd": 162.53,
+          "savings_vs_actobase_x": 1.0,
+          "savings_vs_actobase_pct": 0.0,
+          "estimated_page_db_latency_ms": 2.8,
+          "per_query_db_rtt_ms": 0.12,
+          "architecture_summary": "Same-Node Co-Located App + Unified SQL + CPU-Native Vector Search ($0 GPU) + Native Graph Queries",
+          "key_assumptions": [
+            "Same-node co-located app (1.12 vCPU/2.24 GB memory/rep) + unified DB over local Unix socket/IPC (<0.12 ms RTT, zero code changes)",
+            "$0/seat team pricing (4 seats included), $0 same-node app<->DB transfer, continuous PITR & automatic hot/warm/cold storage tiering included",
+            "Outbound egress: 1,000 GB/mo (250 GB included, $0.02/GB overage)",
+            "5M x 768d semantic vectors served on CPU-native vector index with $0 GPU surcharge"
+          ],
+          "pricing_citation": "Actobase transparent public commercial rate card ($0/seat, $0 same-node DB transfer, progressive volume discounts)",
+          "notable_tradeoff": "Single unified app + DB platform with local socket/embedded access; eliminates separate Postgres, Vector, OLAP, and CDC sprawl."
+        },
+        {
+          "platform_id": "bare_metal_diy",
+          "display_name": "Bare-Metal Dedicated DIY (Self-Managed)",
+          "category": "bare_metal_diy",
+          "scope": "full_stack",
+          "compute_usd": 16.85,
+          "database_usd": 43.15,
+          "storage_egress_usd": 0.26,
+          "seats_platform_usd": 935.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 995.26,
+          "savings_vs_actobase_x": 6.12,
+          "savings_vs_actobase_pct": 83.7,
+          "estimated_page_db_latency_ms": 11.5,
+          "per_query_db_rtt_ms": 0.8,
+          "architecture_summary": "Dedicated Bare-Metal SSD (1x 8-core/64GB SSD + Object Backup + Self-Managed HA/Ops)",
+          "key_assumptions": [
+            "Raw bare-metal + backup hardware bill ONLY: $60.26/mo (1 server(s) x $60/mo + backup)",
+            "Self-managed SRE/DevOps maintenance: ~11 hrs/mo @ $85/hr = $935/mo (Patroni HA, WAL PITR, upgrades, on-call)",
+            "Raw hardware is genuinely cheap, but requires operating Postgres + Vector + OLAP + failover yourself"
+          ],
+          "pricing_citation": "Published dedicated bare-metal server (~$60/mo per 8-core/64GB/1TB SSD incl. 20 TB egress) + $0.015/GB object backup + conservative self-managed SRE/HA maintenance hours @ $85/hr",
+          "notable_tradeoff": "Lowest raw hardware bill ($60/mo), but you build & page on HA failover, PITR, Vector, OLAP, and security patching.",
+          "raw_infra_only_usd": 60.26
+        },
+        {
+          "platform_id": "bare_aws_diy",
+          "display_name": "Bare AWS DIY (EC2 + RDS Postgres + ALB/NAT)",
+          "category": "bare_cloud",
+          "scope": "full_stack",
+          "compute_usd": 23.34,
+          "database_usd": 180.0,
+          "storage_egress_usd": 168.63,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 734.66,
+          "total_monthly_usd": 1106.63,
+          "savings_vs_actobase_x": 6.81,
+          "savings_vs_actobase_pct": 85.3,
+          "estimated_page_db_latency_ms": 19.0,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "AWS EC2 c6a + RDS Postgres db.r6i.large x1 + ALB + NAT GW + CloudFront + Pinecone DRN (1 nodes across 1 reg), Managed Graph DB (4 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "EC2 App: 1.12 vCPU/2.24 GB/rep x 1 HA x 1 reg (1-yr SP; memory-optimized above 2 GB/vCPU); RDS db.r6i.large",
+            "AWS Networking: ALB ($46) + NAT GW ($40) + Cross-AZ/Reg ($0) + Egress ($76)",
+            "Pure AWS infrastructure spend only ($0 DevOps/Terraform engineering labor added)"
+          ],
+          "pricing_citation": "AWS us-east-1 2026 list: EC2 c6a 1-yr SP ~$18.70/vCPU-mo, RDS Postgres db.t4g.medium $49..db.r6i.8xlarge $2,864 (2x Multi-AZ) + $0.115/GB gp3, ALB $16.43+$0.008/LCU-hr, NAT GW $32.85+$0.045/GB, CloudFront/egress $0.085/GB",
+          "notable_tradeoff": "Full VPC control, but NAT GW, cross-AZ/egress fees, RDS Multi-AZ, and stitching separate OLAP/Vector DBs add up fast."
+        },
+        {
+          "platform_id": "supabase",
+          "display_name": "Supabase (Managed Postgres + Auth + Storage)",
+          "category": "integrated_db",
+          "scope": "database_baas_only",
+          "compute_usd": 0.0,
+          "database_usd": 1050.0,
+          "storage_egress_usd": 37.17,
+          "seats_platform_usd": 25.0,
+          "ai_analytics_usd": 262.8,
+          "total_monthly_usd": 1374.97,
+          "savings_vs_actobase_x": 8.46,
+          "savings_vs_actobase_pct": 88.2,
+          "estimated_page_db_latency_ms": 77.0,
+          "per_query_db_rtt_ms": 6.5,
+          "architecture_summary": "Supabase Pro 4XL x1 + PITR + pgvector + Managed Graph DB (4 GB global memory)",
+          "key_assumptions": [
+            "Compute: 4XL (1 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 1,000 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "pgvector vector index requires ~23.0 GB memory -> sized to 4XL"
+          ],
+          "pricing_citation": "Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Great DX for small Postgres apps (excludes app server hosting); PITR, pgvector memory tiers, egress, and >100K MAU scale steeply."
+        },
+        {
+          "platform_id": "vercel_supabase",
+          "display_name": "Vercel Pro + Supabase",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 151.83,
+          "database_usd": 1050.0,
+          "storage_egress_usd": 7.17,
+          "seats_platform_usd": 105.0,
+          "ai_analytics_usd": 262.8,
+          "total_monthly_usd": 1576.8,
+          "savings_vs_actobase_x": 9.7,
+          "savings_vs_actobase_pct": 89.7,
+          "estimated_page_db_latency_ms": 110.0,
+          "per_query_db_rtt_ms": 9.5,
+          "architecture_summary": "Vercel Pro (4 seats, Fluid Compute) + Supabase Pro 4XL x1 + PITR + pgvector + Managed Graph DB (4 GB global memory)",
+          "key_assumptions": [
+            "Vercel Pro: 4 seat(s) x $20 ($80/mo incl. $80 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 1,000 GB (1 TB incl., $0.15/GB overage -> $0.00 net)",
+            "Compute: 4XL (1 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 250 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "pgvector vector index requires ~23.0 GB memory -> sized to 4XL",
+            "DB->Vercel payload egress conservatively modeled at 25% of user egress (no double-count)"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Fast frontend deploys, but per-seat pricing, $0.15/GB egress overage, and ~9.5 ms remote serverless-to-DB RTT compound per query."
+        },
+        {
+          "platform_id": "vercel_neon_pinecone",
+          "display_name": "Vercel Pro + Neon + Pinecone",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 151.83,
+          "database_usd": 506.44,
+          "storage_egress_usd": 17.5,
+          "seats_platform_usd": 80.0,
+          "ai_analytics_usd": 734.66,
+          "total_monthly_usd": 1490.43,
+          "savings_vs_actobase_x": 9.17,
+          "savings_vs_actobase_pct": 89.1,
+          "estimated_page_db_latency_ms": 123.0,
+          "per_query_db_rtt_ms": 10.5,
+          "architecture_summary": "Vercel Pro (4 seats) + Neon Scale (3.1 CU) + Pinecone DRN (1 nodes across 1 reg), Managed Graph DB (4 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Vercel Pro: 4 seat(s) x $20 ($80/mo incl. $80 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 1,000 GB (1 TB incl., $0.15/GB overage -> $0.00 net)",
+            "Neon Scale: 3.1 global CU x 1 HA @ $0.222/CU-hr + 50 GB @ $0.35/GB",
+            "External AI/Analytics: Pinecone DRN (1 nodes across 1 reg), Managed Graph DB (4 GB global memory), 10% CDC/ETL sync"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Neon Postgres list: $0.106/CU-hr Launch, $0.222/CU-hr Scale (1 CU ~ 4 GB RAM), $0.35/GB-mo storage | Pinecone Serverless list: $50/$500 min, $0.33/GB-mo, $16-$24/M RUs; DRN ~$400/mo",
+          "notable_tradeoff": "Clean branching DX, but multi-vendor network hops (~10.5 ms/query), seat/egress overages, and separate Vector/OLAP bills multiply TCO."
+        },
+        {
+          "platform_id": "flyio_postgres",
+          "display_name": "Fly.io Machines + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 36.96,
+          "database_usd": 247.5,
+          "storage_egress_usd": 41.95,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 734.66,
+          "total_monthly_usd": 1061.07,
+          "savings_vs_actobase_x": 6.53,
+          "savings_vs_actobase_pct": 84.7,
+          "estimated_page_db_latency_ms": 26.0,
+          "per_query_db_rtt_ms": 2.2,
+          "architecture_summary": "Fly.io Machines (1.12 vCPU/2.24GB x 1) + Managed Postgres + Pinecone DRN (1 nodes across 1 reg), Managed Graph DB (4 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Fly.io Machines: 1.12 vCPU/2.24 GB per replica x 1 HA x 1 reg",
+            "Managed Postgres: 1 global vCPU/13 GB + 62 GB block volumes @ $0.15/GB",
+            "Egress: 1,000 GB @ $0.02/GB NA/EU; Developer $0/mo base"
+          ],
+          "pricing_citation": "Fly.io 2026 list: shared-cpu-2x/2GB $13.39/mo, Performance $33/vCPU-mo (incl. 2GB RAM) + $6/GB RAM, Volumes $0.15/GB, NA/EU egress $0.02/GB, Managed Postgres from $38/mo, Team $250/mo (incl. $150 credit)",
+          "notable_tradeoff": "Fair $0.02/GB egress & $150 Team credit, but dedicated Performance vCPUs, HA Postgres volumes, and external Vector/OLAP still cross 6PN hops."
+        },
+        {
+          "platform_id": "render_postgres",
+          "display_name": "Render + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 85.0,
+          "database_usd": 200.0,
+          "storage_egress_usd": 161.25,
+          "seats_platform_usd": 25.0,
+          "ai_analytics_usd": 734.66,
+          "total_monthly_usd": 1205.91,
+          "savings_vs_actobase_x": 7.42,
+          "savings_vs_actobase_pct": 86.5,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Render Pro (Pro x1 + PG Pro-16GB x1) + Pinecone DRN (1 nodes across 1 reg), Managed Graph DB (4 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Render Pro workspace: $25/mo (unlimited seats, 25 GB egress incl.)",
+            "Web: Pro x1; Managed PG: Pro-16GB + 50 GB @ $0.30/GB",
+            "Outbound egress overage: 975 GB @ $0.15/GB (private network $0)"
+          ],
+          "pricing_citation": "Render 2026 list: Pro workspace $25/mo (unlimited seats, 25 GB egress) / Scale $499/mo (1 TB), Web $7..$450/mo, Managed Postgres $19..$1,800/mo + $0.30/GB disk, $0.15/GB egress overage",
+          "notable_tradeoff": "Zero per-seat tax on Pro ($25/mo), but $0.15/GB egress above 25 GB and $0.30/GB PG disk grow steeply under high traffic."
+        },
+        {
+          "platform_id": "railway_postgres",
+          "display_name": "Railway Pro + Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 9.12,
+          "database_usd": 114.75,
+          "storage_egress_usd": 57.5,
+          "seats_platform_usd": 20.0,
+          "ai_analytics_usd": 734.66,
+          "total_monthly_usd": 936.03,
+          "savings_vs_actobase_x": 5.76,
+          "savings_vs_actobase_pct": 82.6,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Railway Pro (metered 1.12 vCPU app + 0.5 global vCPU PG) + Pinecone DRN (1 nodes across 1 reg), Managed Graph DB (4 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Railway Pro: $20/mo workspace (unlimited seats, $20 usage credit deducted before billing)",
+            "Metered usage: $20/vCPU-mo + $10/GB-memory-mo (65% app / 85% DB active factor), $0.15/GB vol, $0.05/GB egress"
+          ],
+          "pricing_citation": "Railway Pro 2026 list: $20/mo workspace (unlimited seats, incl. $20 usage credit), $20/vCPU-mo, $10/GB-RAM-mo, $0.15/GB-mo volumes, $0.05/GB outbound egress",
+          "notable_tradeoff": "Simple metered DX with $0 per-seat tax, but lacks native HTAP/Vector/Graph and charges $0.05/GB egress + external AI/OLAP add-ons."
+        }
+      ]
+    },
+    {
+      "workload": {
+        "preset_id": "consumer_commerce",
+        "title": "High-Traffic App / Marketplace",
+        "subtitle": "1M MAU consumer platform with Multi-AZ HA, 2,500 QPS & 8 TB monthly traffic",
+        "category": "marketplace",
+        "mau": 1000000,
+        "team_seats": 12,
+        "logical_db_gb": 250.0,
+        "qps": 2500.0,
+        "monthly_egress_gb": 8000.0,
+        "monthly_egress_tb": 8.0,
+        "ha_replicas": 2,
+        "regions": 1,
+        "pitr_enabled": true,
+        "num_vectors_m": 0.0,
+        "vector_dim": 0,
+        "has_analytics": false,
+        "has_graph": false,
+        "queries_per_page_request": 10,
+        "app_vcpus_per_region": 8.12,
+        "app_memory_gb_per_region": 16.24
+      },
+      "headline": {
+        "actobase_monthly_usd": 1760.64,
+        "actobase_page_db_latency_ms": 3.4,
+        "median_paas_monthly_usd": 4971.25,
+        "savings_vs_median_paas_x": 2.82,
+        "db_latency_speedup_vs_vercel_supabase_x": 29.4,
+        "zero_code_changes_benefit": "Run your existing app co-located on the same node as Actobase DB over local Unix socket / shared-memory IPC (<0.12 ms RTT) \u2014 zero same-node DB transfer fees and zero per-seat taxes."
+      },
+      "platforms": [
+        {
+          "platform_id": "actobase_integrated",
+          "display_name": "Actobase Cloud (Integrated App + Same-Node DB)",
+          "category": "integrated_cloud",
+          "scope": "full_stack",
+          "compute_usd": 357.28,
+          "database_usd": 1235.26,
+          "storage_egress_usd": 168.1,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 1760.64,
+          "savings_vs_actobase_x": 1.0,
+          "savings_vs_actobase_pct": 0.0,
+          "estimated_page_db_latency_ms": 3.4,
+          "per_query_db_rtt_ms": 0.12,
+          "architecture_summary": "Same-Node Co-Located App + Unified SQL + 2-AZ HA",
+          "key_assumptions": [
+            "Same-node co-located app (8.12 vCPU/16.24 GB memory/rep) + unified DB over local Unix socket/IPC (<0.12 ms RTT, zero code changes)",
+            "$0/seat team pricing (12 seats included), $0 same-node app<->DB transfer, continuous PITR & automatic hot/warm/cold storage tiering included",
+            "Outbound egress: 8,000 GB/mo (250 GB included, $0.02/GB overage)"
+          ],
+          "pricing_citation": "Actobase transparent public commercial rate card ($0/seat, $0 same-node DB transfer, progressive volume discounts)",
+          "notable_tradeoff": "Single unified app + DB platform with local socket/embedded access; eliminates separate Postgres, Vector, OLAP, and CDC sprawl."
+        },
+        {
+          "platform_id": "bare_metal_diy",
+          "display_name": "Bare-Metal Dedicated DIY (Self-Managed)",
+          "category": "bare_metal_diy",
+          "scope": "full_stack",
+          "compute_usd": 83.86,
+          "database_usd": 276.14,
+          "storage_egress_usd": 1.31,
+          "seats_platform_usd": 1360.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 1721.31,
+          "savings_vs_actobase_x": 0.98,
+          "savings_vs_actobase_pct": -2.3,
+          "estimated_page_db_latency_ms": 18.5,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "Dedicated Bare-Metal SSD (6x 8-core/64GB SSD + Object Backup + Self-Managed HA/Ops)",
+          "key_assumptions": [
+            "Raw bare-metal + backup hardware bill ONLY: $361.31/mo (6 server(s) x $60/mo + backup)",
+            "Self-managed SRE/DevOps maintenance: ~16 hrs/mo @ $85/hr = $1,360/mo (Patroni HA, WAL PITR, upgrades, on-call)",
+            "Raw hardware is genuinely cheap, but requires operating Postgres + Vector + OLAP + failover yourself"
+          ],
+          "pricing_citation": "Published dedicated bare-metal server (~$60/mo per 8-core/64GB/1TB SSD incl. 20 TB egress) + $0.015/GB object backup + conservative self-managed SRE/HA maintenance hours @ $85/hr",
+          "notable_tradeoff": "Lowest raw hardware bill ($361/mo), but you build & page on HA failover, PITR, Vector, OLAP, and security patching.",
+          "raw_infra_only_usd": 361.31
+        },
+        {
+          "platform_id": "bare_aws_diy",
+          "display_name": "Bare AWS DIY (EC2 + RDS Postgres + ALB/NAT)",
+          "category": "bare_cloud",
+          "scope": "full_stack",
+          "compute_usd": 308.49,
+          "database_usd": 1432.0,
+          "storage_egress_usd": 1219.13,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 2959.62,
+          "savings_vs_actobase_x": 1.68,
+          "savings_vs_actobase_pct": 40.5,
+          "estimated_page_db_latency_ms": 19.0,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "AWS EC2 c6a + RDS Postgres db.r6i.2xlarge x2 + ALB + NAT GW + CloudFront",
+          "key_assumptions": [
+            "EC2 App: 8.12 vCPU/16.24 GB/rep x 2 HA x 1 reg (1-yr SP; memory-optimized above 2 GB/vCPU); RDS db.r6i.2xlarge",
+            "AWS Networking: ALB ($308) + NAT GW ($120) + Cross-AZ/Reg ($50) + Egress ($672)",
+            "Pure AWS infrastructure spend only ($0 DevOps/Terraform engineering labor added)"
+          ],
+          "pricing_citation": "AWS us-east-1 2026 list: EC2 c6a 1-yr SP ~$18.70/vCPU-mo, RDS Postgres db.t4g.medium $49..db.r6i.8xlarge $2,864 (2x Multi-AZ) + $0.115/GB gp3, ALB $16.43+$0.008/LCU-hr, NAT GW $32.85+$0.045/GB, CloudFront/egress $0.085/GB",
+          "notable_tradeoff": "Full VPC control, but NAT GW, cross-AZ/egress fees, RDS Multi-AZ, and stitching separate OLAP/Vector DBs add up fast."
+        },
+        {
+          "platform_id": "supabase",
+          "display_name": "Supabase (Managed Postgres + Auth + Storage)",
+          "category": "integrated_db",
+          "scope": "database_baas_only",
+          "compute_usd": 0.0,
+          "database_usd": 2010.0,
+          "storage_egress_usd": 510.5,
+          "seats_platform_usd": 2950.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 5470.5,
+          "savings_vs_actobase_x": 3.11,
+          "savings_vs_actobase_pct": 67.8,
+          "estimated_page_db_latency_ms": 69.0,
+          "per_query_db_rtt_ms": 6.5,
+          "architecture_summary": "Supabase Pro 4XL x2 + PITR",
+          "key_assumptions": [
+            "Compute: 4XL (2 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 8,000 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "Supabase Auth MAU overage: 900,000 MAU x $0.00325 = $2,925.00/mo (external auth removes this)"
+          ],
+          "pricing_citation": "Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Great DX for small Postgres apps (excludes app server hosting); PITR, pgvector memory tiers, egress, and >100K MAU scale steeply."
+        },
+        {
+          "platform_id": "vercel_supabase",
+          "display_name": "Vercel Pro + Supabase",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 2263.74,
+          "database_usd": 2010.0,
+          "storage_egress_usd": 1200.5,
+          "seats_platform_usd": 3190.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 8664.24,
+          "savings_vs_actobase_x": 4.92,
+          "savings_vs_actobase_pct": 79.7,
+          "estimated_page_db_latency_ms": 100.0,
+          "per_query_db_rtt_ms": 9.5,
+          "architecture_summary": "Vercel Pro (12 seats, Fluid Compute) + Supabase Pro 4XL x2 + PITR",
+          "key_assumptions": [
+            "Vercel Pro: 12 seat(s) x $20 ($240/mo incl. $240 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 8,000 GB (1 TB incl., $0.15/GB overage -> $1,050.00 net)",
+            "Compute: 4XL (2 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 2,000 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "Supabase Auth MAU overage: 900,000 MAU x $0.00325 = $2,925.00/mo (external auth removes this)",
+            "DB->Vercel payload egress conservatively modeled at 25% of user egress (no double-count)"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Fast frontend deploys, but per-seat pricing, $0.15/GB egress overage, and ~9.5 ms remote serverless-to-DB RTT compound per query."
+        },
+        {
+          "platform_id": "vercel_neon_pinecone",
+          "display_name": "Vercel Pro + Neon Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 2263.74,
+          "database_usd": 5064.38,
+          "storage_egress_usd": 1137.5,
+          "seats_platform_usd": 240.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 8705.62,
+          "savings_vs_actobase_x": 4.94,
+          "savings_vs_actobase_pct": 79.8,
+          "estimated_page_db_latency_ms": 110.0,
+          "per_query_db_rtt_ms": 10.5,
+          "architecture_summary": "Vercel Pro (12 seats) + Neon Scale (15.6 CU)",
+          "key_assumptions": [
+            "Vercel Pro: 12 seat(s) x $20 ($240/mo incl. $240 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 8,000 GB (1 TB incl., $0.15/GB overage -> $1,050.00 net)",
+            "Neon Scale: 15.6 global CU x 2 HA @ $0.222/CU-hr + 250 GB @ $0.35/GB"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Neon Postgres list: $0.106/CU-hr Launch, $0.222/CU-hr Scale (1 CU ~ 4 GB RAM), $0.35/GB-mo storage",
+          "notable_tradeoff": "Clean branching DX, but multi-vendor network hops (~10.5 ms/query), seat/egress overages, and separate Vector/OLAP bills multiply TCO."
+        },
+        {
+          "platform_id": "flyio_postgres",
+          "display_name": "Fly.io Machines + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 385.92,
+          "database_usd": 1207.5,
+          "storage_egress_usd": 272.95,
+          "seats_platform_usd": 250.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 2116.37,
+          "savings_vs_actobase_x": 1.2,
+          "savings_vs_actobase_pct": 16.8,
+          "estimated_page_db_latency_ms": 26.0,
+          "per_query_db_rtt_ms": 2.2,
+          "architecture_summary": "Fly.io Machines (8.12 vCPU/16.24GB x 2) + Managed Postgres",
+          "key_assumptions": [
+            "Fly.io Machines: 8.12 vCPU/16.24 GB per replica x 2 HA x 1 reg",
+            "Managed Postgres: 5 global vCPU/63 GB + 312 GB block volumes @ $0.15/GB",
+            "Egress: 8,000 GB @ $0.02/GB NA/EU; Team $250/mo (incl. $150 usage credit deducted)"
+          ],
+          "pricing_citation": "Fly.io 2026 list: shared-cpu-2x/2GB $13.39/mo, Performance $33/vCPU-mo (incl. 2GB RAM) + $6/GB RAM, Volumes $0.15/GB, NA/EU egress $0.02/GB, Managed Postgres from $38/mo, Team $250/mo (incl. $150 credit)",
+          "notable_tradeoff": "Fair $0.02/GB egress & $150 Team credit, but dedicated Performance vCPUs, HA Postgres volumes, and external Vector/OLAP still cross 6PN hops."
+        },
+        {
+          "platform_id": "render_postgres",
+          "display_name": "Render + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 1800.0,
+          "database_usd": 1800.0,
+          "storage_egress_usd": 1346.25,
+          "seats_platform_usd": 25.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 4971.25,
+          "savings_vs_actobase_x": 2.82,
+          "savings_vs_actobase_pct": 64.6,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Render Pro (Pro Ultra x4 + PG Pro-64GB x2)",
+          "key_assumptions": [
+            "Render Pro workspace: $25/mo (unlimited seats, 25 GB egress incl.)",
+            "Web: Pro Ultra x4; Managed PG: Pro-64GB + 250 GB @ $0.30/GB",
+            "Outbound egress overage: 7,975 GB @ $0.15/GB (private network $0)"
+          ],
+          "pricing_citation": "Render 2026 list: Pro workspace $25/mo (unlimited seats, 25 GB egress) / Scale $499/mo (1 TB), Web $7..$450/mo, Managed Postgres $19..$1,800/mo + $0.30/GB disk, $0.15/GB egress overage",
+          "notable_tradeoff": "Zero per-seat tax on Pro ($25/mo), but $0.15/GB egress above 25 GB and $0.30/GB PG disk grow steeply under high traffic."
+        },
+        {
+          "platform_id": "railway_postgres",
+          "display_name": "Railway Pro + Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 402.24,
+          "database_usd": 1220.36,
+          "storage_egress_usd": 475.0,
+          "seats_platform_usd": 20.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 2117.6,
+          "savings_vs_actobase_x": 1.2,
+          "savings_vs_actobase_pct": 16.9,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Railway Pro (metered 8.12 vCPU app + 4.6 global vCPU PG)",
+          "key_assumptions": [
+            "Railway Pro: $20/mo workspace (unlimited seats, $20 usage credit deducted before billing)",
+            "Metered usage: $20/vCPU-mo + $10/GB-memory-mo (65% app / 85% DB active factor), $0.15/GB vol, $0.05/GB egress"
+          ],
+          "pricing_citation": "Railway Pro 2026 list: $20/mo workspace (unlimited seats, incl. $20 usage credit), $20/vCPU-mo, $10/GB-RAM-mo, $0.15/GB-mo volumes, $0.05/GB outbound egress",
+          "notable_tradeoff": "Simple metered DX with $0 per-seat tax, but lacks native HTAP/Vector/Graph and charges $0.05/GB egress + external AI/OLAP add-ons."
+        }
+      ]
+    },
+    {
+      "workload": {
+        "preset_id": "realtime_analytics",
+        "title": "Real-Time Customer-Facing Analytics",
+        "subtitle": "5.5 TB hot/warm/cold archive telemetry powering 2,500 QPS live user dashboards",
+        "category": "analytics",
+        "mau": 200000,
+        "team_seats": 10,
+        "logical_db_gb": 5500.0,
+        "qps": 2500.0,
+        "monthly_egress_gb": 5000.0,
+        "monthly_egress_tb": 5.0,
+        "ha_replicas": 1,
+        "regions": 1,
+        "pitr_enabled": true,
+        "num_vectors_m": 0.0,
+        "vector_dim": 0,
+        "has_analytics": true,
+        "has_graph": false,
+        "queries_per_page_request": 10,
+        "app_vcpus_per_region": 10.5,
+        "app_memory_gb_per_region": 21.0
+      },
+      "headline": {
+        "actobase_monthly_usd": 2355.65,
+        "actobase_page_db_latency_ms": 2.8,
+        "median_paas_monthly_usd": 13021.29,
+        "savings_vs_median_paas_x": 5.53,
+        "db_latency_speedup_vs_vercel_supabase_x": 35.7,
+        "zero_code_changes_benefit": "Run your existing app co-located on the same node as Actobase DB over local Unix socket / shared-memory IPC (<0.12 ms RTT) \u2014 zero same-node DB transfer fees and zero per-seat taxes."
+      },
+      "platforms": [
+        {
+          "platform_id": "actobase_integrated",
+          "display_name": "Actobase Cloud (Integrated App + Same-Node DB)",
+          "category": "integrated_cloud",
+          "scope": "full_stack",
+          "compute_usd": 231.0,
+          "database_usd": 1255.41,
+          "storage_egress_usd": 215.6,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 653.64,
+          "total_monthly_usd": 2355.65,
+          "savings_vs_actobase_x": 1.0,
+          "savings_vs_actobase_pct": 0.0,
+          "estimated_page_db_latency_ms": 2.8,
+          "per_query_db_rtt_ms": 0.12,
+          "architecture_summary": "Same-Node Co-Located App + Unified SQL + Real-Time Analytics + Cold Archive",
+          "key_assumptions": [
+            "Same-node co-located app (10.5 vCPU/21 GB memory/rep) + unified DB over local Unix socket/IPC (<0.12 ms RTT, zero code changes)",
+            "$0/seat team pricing (10 seats included), $0 same-node app<->DB transfer, continuous PITR & automatic hot/warm/cold storage tiering included",
+            "Outbound egress: 5,000 GB/mo (250 GB included, $0.02/GB overage)"
+          ],
+          "pricing_citation": "Actobase transparent public commercial rate card ($0/seat, $0 same-node DB transfer, progressive volume discounts)",
+          "notable_tradeoff": "Single unified app + DB platform with local socket/embedded access; eliminates separate Postgres, Vector, OLAP, and CDC sprawl."
+        },
+        {
+          "platform_id": "bare_metal_diy",
+          "display_name": "Bare-Metal Dedicated DIY (Self-Managed)",
+          "category": "bare_metal_diy",
+          "scope": "full_stack",
+          "compute_usd": 72.0,
+          "database_usd": 408.0,
+          "storage_egress_usd": 28.87,
+          "seats_platform_usd": 1530.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 2038.87,
+          "savings_vs_actobase_x": 0.87,
+          "savings_vs_actobase_pct": -15.5,
+          "estimated_page_db_latency_ms": 18.5,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "Dedicated Bare-Metal SSD (8x 8-core/64GB SSD + Object Backup + Self-Managed HA/Ops)",
+          "key_assumptions": [
+            "Raw bare-metal + backup hardware bill ONLY: $508.88/mo (8 server(s) x $60/mo + backup)",
+            "Self-managed SRE/DevOps maintenance: ~18 hrs/mo @ $85/hr = $1,530/mo (Patroni HA, WAL PITR, upgrades, on-call)",
+            "Raw hardware is genuinely cheap, but requires operating Postgres + Vector + OLAP + failover yourself"
+          ],
+          "pricing_citation": "Published dedicated bare-metal server (~$60/mo per 8-core/64GB/1TB SSD incl. 20 TB egress) + $0.015/GB object backup + conservative self-managed SRE/HA maintenance hours @ $85/hr",
+          "notable_tradeoff": "Lowest raw hardware bill ($509/mo), but you build & page on HA failover, PITR, Vector, OLAP, and security patching.",
+          "raw_infra_only_usd": 508.88
+        },
+        {
+          "platform_id": "bare_aws_diy",
+          "display_name": "Bare AWS DIY (EC2 + RDS Postgres + ALB/NAT)",
+          "category": "bare_cloud",
+          "scope": "full_stack",
+          "compute_usd": 198.75,
+          "database_usd": 2864.0,
+          "storage_egress_usd": 915.38,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 11458.92,
+          "savings_vs_actobase_x": 4.86,
+          "savings_vs_actobase_pct": 79.4,
+          "estimated_page_db_latency_ms": 19.0,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "AWS EC2 c6a + RDS Postgres db.r6i.8xlarge x1 + ALB + NAT GW + CloudFront + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "EC2 App: 10.5 vCPU/21 GB/rep x 1 HA x 1 reg (1-yr SP; memory-optimized above 2 GB/vCPU); RDS db.r6i.8xlarge",
+            "AWS Networking: ALB ($308) + NAT GW ($67) + Cross-AZ/Reg ($0) + Egress ($417)",
+            "Pure AWS infrastructure spend only ($0 DevOps/Terraform engineering labor added)"
+          ],
+          "pricing_citation": "AWS us-east-1 2026 list: EC2 c6a 1-yr SP ~$18.70/vCPU-mo, RDS Postgres db.t4g.medium $49..db.r6i.8xlarge $2,864 (2x Multi-AZ) + $0.115/GB gp3, ALB $16.43+$0.008/LCU-hr, NAT GW $32.85+$0.045/GB, CloudFront/egress $0.085/GB",
+          "notable_tradeoff": "Full VPC control, but NAT GW, cross-AZ/egress fees, RDS Multi-AZ, and stitching separate OLAP/Vector DBs add up fast."
+        },
+        {
+          "platform_id": "supabase",
+          "display_name": "Supabase (Managed Postgres + Auth + Storage)",
+          "category": "integrated_db",
+          "scope": "database_baas_only",
+          "compute_usd": 0.0,
+          "database_usd": 3820.0,
+          "storage_egress_usd": 381.19,
+          "seats_platform_usd": 350.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 12031.98,
+          "savings_vs_actobase_x": 5.11,
+          "savings_vs_actobase_pct": 80.4,
+          "estimated_page_db_latency_ms": 69.0,
+          "per_query_db_rtt_ms": 6.5,
+          "architecture_summary": "Supabase Pro 16XL x1 + PITR + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "Compute: 16XL (1 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 5,000 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "Supabase Auth MAU overage: 100,000 MAU x $0.00325 = $325.00/mo (external auth removes this)"
+          ],
+          "pricing_citation": "Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Great DX for small Postgres apps (excludes app server hosting); PITR, pgvector memory tiers, egress, and >100K MAU scale steeply."
+        },
+        {
+          "platform_id": "vercel_supabase",
+          "display_name": "Vercel Pro + Supabase",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 2303.74,
+          "database_usd": 3820.0,
+          "storage_egress_usd": 756.19,
+          "seats_platform_usd": 550.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 14910.72,
+          "savings_vs_actobase_x": 6.33,
+          "savings_vs_actobase_pct": 84.2,
+          "estimated_page_db_latency_ms": 100.0,
+          "per_query_db_rtt_ms": 9.5,
+          "architecture_summary": "Vercel Pro (10 seats, Fluid Compute) + Supabase Pro 16XL x1 + PITR + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "Vercel Pro: 10 seat(s) x $20 ($200/mo incl. $200 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 5,000 GB (1 TB incl., $0.15/GB overage -> $600.00 net)",
+            "Compute: 16XL (1 node(s) incl. HA/regions, -$10 compute credit), PITR +$100/mo",
+            "Egress: 1,250 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "Supabase Auth MAU overage: 100,000 MAU x $0.00325 = $325.00/mo (external auth removes this)",
+            "DB->Vercel payload egress conservatively modeled at 25% of user egress (no double-count)"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Fast frontend deploys, but per-seat pricing, $0.15/GB egress overage, and ~9.5 ms remote serverless-to-DB RTT compound per query."
+        },
+        {
+          "platform_id": "vercel_neon_pinecone",
+          "display_name": "Vercel Pro + Neon Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 2303.74,
+          "database_usd": 9090.55,
+          "storage_egress_usd": 914.12,
+          "seats_platform_usd": 200.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 19989.2,
+          "savings_vs_actobase_x": 8.49,
+          "savings_vs_actobase_pct": 88.2,
+          "estimated_page_db_latency_ms": 110.0,
+          "per_query_db_rtt_ms": 10.5,
+          "architecture_summary": "Vercel Pro (10 seats) + Neon Scale (56.1 CU) + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "Vercel Pro: 10 seat(s) x $20 ($200/mo incl. $200 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 5,000 GB (1 TB incl., $0.15/GB overage -> $600.00 net)",
+            "Neon Scale: 56.1 global CU x 1 HA @ $0.222/CU-hr + 898 GB @ $0.35/GB",
+            "External AI/Analytics: ClickHouse Cloud (17 CU x 2 rep across 1 reg)"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Neon Postgres list: $0.106/CU-hr Launch, $0.222/CU-hr Scale (1 CU ~ 4 GB RAM), $0.35/GB-mo storage",
+          "notable_tradeoff": "Clean branching DX, but multi-vendor network hops (~10.5 ms/query), seat/egress overages, and separate Vector/OLAP bills multiply TCO."
+        },
+        {
+          "platform_id": "flyio_postgres",
+          "display_name": "Fly.io Machines + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 196.5,
+          "database_usd": 3637.5,
+          "storage_egress_usd": 507.56,
+          "seats_platform_usd": 250.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 12072.35,
+          "savings_vs_actobase_x": 5.12,
+          "savings_vs_actobase_pct": 80.5,
+          "estimated_page_db_latency_ms": 26.0,
+          "per_query_db_rtt_ms": 2.2,
+          "architecture_summary": "Fly.io Machines (10.5 vCPU/21GB x 1) + Managed Postgres + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "Fly.io Machines: 10.5 vCPU/21 GB per replica x 1 HA x 1 reg",
+            "Managed Postgres: 5 global vCPU/225 GB + 1122 GB block volumes @ $0.15/GB",
+            "Egress: 5,000 GB @ $0.02/GB NA/EU; Team $250/mo (incl. $150 usage credit deducted)"
+          ],
+          "pricing_citation": "Fly.io 2026 list: shared-cpu-2x/2GB $13.39/mo, Performance $33/vCPU-mo (incl. 2GB RAM) + $6/GB RAM, Volumes $0.15/GB, NA/EU egress $0.02/GB, Managed Postgres from $38/mo, Team $250/mo (incl. $150 credit)",
+          "notable_tradeoff": "Fair $0.02/GB egress & $150 Team credit, but dedicated Performance vCPUs, HA Postgres volumes, and external Vector/OLAP still cross 6PN hops."
+        },
+        {
+          "platform_id": "render_postgres",
+          "display_name": "Render + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 900.0,
+          "database_usd": 3600.0,
+          "storage_egress_usd": 1015.5,
+          "seats_platform_usd": 25.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 13021.29,
+          "savings_vs_actobase_x": 5.53,
+          "savings_vs_actobase_pct": 81.9,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Render Pro (Pro Ultra x2 + PG Pro-128GB x2) + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "Render Pro workspace: $25/mo (unlimited seats, 25 GB egress incl.)",
+            "Web: Pro Ultra x2; Managed PG: Pro-128GB + 898 GB @ $0.30/GB",
+            "Outbound egress overage: 4,975 GB @ $0.15/GB (private network $0)"
+          ],
+          "pricing_citation": "Render 2026 list: Pro workspace $25/mo (unlimited seats, 25 GB egress) / Scale $499/mo (1 TB), Web $7..$450/mo, Managed Postgres $19..$1,800/mo + $0.30/GB disk, $0.15/GB egress overage",
+          "notable_tradeoff": "Zero per-seat tax on Pro ($25/mo), but $0.15/GB egress above 25 GB and $0.30/GB PG disk grow steeply under high traffic."
+        },
+        {
+          "platform_id": "railway_postgres",
+          "display_name": "Railway Pro + Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 253.0,
+          "database_usd": 1986.12,
+          "storage_egress_usd": 384.62,
+          "seats_platform_usd": 20.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 10124.53,
+          "savings_vs_actobase_x": 4.3,
+          "savings_vs_actobase_pct": 76.7,
+          "estimated_page_db_latency_ms": 24.0,
+          "per_query_db_rtt_ms": 2.0,
+          "architecture_summary": "Railway Pro (metered 10.5 vCPU app + 4.6 global vCPU PG) + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "Railway Pro: $20/mo workspace (unlimited seats, $20 usage credit deducted before billing)",
+            "Metered usage: $20/vCPU-mo + $10/GB-memory-mo (65% app / 85% DB active factor), $0.15/GB vol, $0.05/GB egress"
+          ],
+          "pricing_citation": "Railway Pro 2026 list: $20/mo workspace (unlimited seats, incl. $20 usage credit), $20/vCPU-mo, $10/GB-RAM-mo, $0.15/GB-mo volumes, $0.05/GB outbound egress",
+          "notable_tradeoff": "Simple metered DX with $0 per-seat tax, but lacks native HTAP/Vector/Graph and charges $0.05/GB egress + external AI/OLAP add-ons."
+        },
+        {
+          "platform_id": "clickhouse_aurora_stack",
+          "display_name": "ClickHouse Cloud + AWS Aurora + App Stack",
+          "category": "enterprise_data_stack",
+          "scope": "full_stack",
+          "compute_usd": 198.75,
+          "database_usd": 6230.55,
+          "storage_egress_usd": 814.68,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 7480.79,
+          "total_monthly_usd": 14724.77,
+          "savings_vs_actobase_x": 6.25,
+          "savings_vs_actobase_pct": 84.0,
+          "estimated_page_db_latency_ms": 36.0,
+          "per_query_db_rtt_ms": 3.0,
+          "architecture_summary": "EC2 App + AWS Aurora v2 (56.5 ACU) + ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+          "key_assumptions": [
+            "Aurora Serverless v2: 56.5 global ACU x 1 HA ($0.12/ACU-hr + I/O)",
+            "Analytics/AI tier: ClickHouse Cloud (17 CU x 2 rep across 1 reg)",
+            "EC2 App + ALB + CloudFront egress (5,000 GB)"
+          ],
+          "pricing_citation": "ClickHouse Cloud AWS us-east-1 list: $0.22/$0.30/$0.39 per CU-hr (1 CU ~ 2 vCPU/8 GiB), $25.30/TB-mo | AWS Aurora Serverless v2 us-east-1 list: $0.12/ACU-hr (1 ACU ~ 2 GiB), $0.10/GB-mo + $0.20/1M I/O",
+          "notable_tradeoff": "Strong managed OLAP speed, but requires running separate OLTP + OLAP + Vector + Graph clusters plus CDC sync pipelines."
+        },
+        {
+          "platform_id": "snowflake_enterprise_stack",
+          "display_name": "Snowflake + AWS Aurora + App Stack",
+          "category": "enterprise_data_stack",
+          "scope": "full_stack",
+          "compute_usd": 198.75,
+          "database_usd": 6230.55,
+          "storage_egress_usd": 814.68,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 19746.14,
+          "total_monthly_usd": 26990.12,
+          "savings_vs_actobase_x": 11.46,
+          "savings_vs_actobase_pct": 91.3,
+          "estimated_page_db_latency_ms": 73.0,
+          "per_query_db_rtt_ms": 5.5,
+          "architecture_summary": "EC2 App + AWS Aurora v2 (56.5 ACU) + Snowflake (9 global cr/hr across 1 reg)",
+          "key_assumptions": [
+            "Aurora Serverless v2: 56.5 global ACU x 1 HA ($0.12/ACU-hr + I/O)",
+            "Analytics/AI tier: Snowflake (9 global cr/hr across 1 reg)",
+            "EC2 App + ALB + CloudFront egress (5,000 GB)"
+          ],
+          "pricing_citation": "Snowflake AWS us-east-1 list: $2/cr Standard, $3/cr Enterprise, $4/cr Bus. Critical, $23/TB-mo | AWS Aurora Serverless v2 us-east-1 list: $0.12/ACU-hr (1 ACU ~ 2 GiB), $0.10/GB-mo + $0.20/1M I/O",
+          "notable_tradeoff": "Mature enterprise BI governance, but warehouse credit burn under sustained customer-facing analytics is 4x-35x higher."
+        }
+      ]
+    },
+    {
+      "workload": {
+        "preset_id": "enterprise_global",
+        "title": "Multi-Region Global Enterprise",
+        "subtitle": "20 TB tiered HTAP + Vector + Graph across 3 regions x 2 HA at 50,000 QPS",
+        "category": "enterprise",
+        "mau": 2500000,
+        "team_seats": 25,
+        "logical_db_gb": 20000.0,
+        "qps": 50000.0,
+        "monthly_egress_gb": 40000.0,
+        "monthly_egress_tb": 40.0,
+        "ha_replicas": 2,
+        "regions": 3,
+        "pitr_enabled": true,
+        "num_vectors_m": 20.0,
+        "vector_dim": 768,
+        "has_analytics": true,
+        "has_graph": true,
+        "queries_per_page_request": 10,
+        "app_vcpus_per_region": 64.0,
+        "app_memory_gb_per_region": 128.0
+      },
+      "headline": {
+        "actobase_monthly_usd": 91209.68,
+        "actobase_page_db_latency_ms": 3.6,
+        "median_paas_monthly_usd": 294054.52,
+        "savings_vs_median_paas_x": 3.22,
+        "db_latency_speedup_vs_vercel_supabase_x": 40.3,
+        "zero_code_changes_benefit": "Run your existing app co-located on the same node as Actobase DB over local Unix socket / shared-memory IPC (<0.12 ms RTT) \u2014 zero same-node DB transfer fees and zero per-seat taxes."
+      },
+      "platforms": [
+        {
+          "platform_id": "actobase_integrated",
+          "display_name": "Actobase Cloud (Integrated App + Same-Node DB)",
+          "category": "integrated_cloud",
+          "scope": "full_stack",
+          "compute_usd": 8242.38,
+          "database_usd": 34841.44,
+          "storage_egress_usd": 1553.05,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 46572.81,
+          "total_monthly_usd": 91209.68,
+          "savings_vs_actobase_x": 1.0,
+          "savings_vs_actobase_pct": 0.0,
+          "estimated_page_db_latency_ms": 3.6,
+          "per_query_db_rtt_ms": 0.12,
+          "architecture_summary": "Same-Node Co-Located App + Unified SQL + CPU-Native Vector Search ($0 GPU) + Real-Time Analytics + Cold Archive + Native Graph Queries + 2-AZ HA + 3 Regions",
+          "key_assumptions": [
+            "Same-node co-located app (64 vCPU/128 GB memory/rep) + unified DB over local Unix socket/IPC (<0.12 ms RTT, zero code changes)",
+            "$0/seat team pricing (25 seats included), $0 same-node app<->DB transfer, continuous PITR & automatic hot/warm/cold storage tiering included",
+            "Outbound egress: 40,000 GB/mo (250 GB included, $0.02/GB overage)",
+            "20M x 768d semantic vectors served on CPU-native vector index with $0 GPU surcharge"
+          ],
+          "pricing_citation": "Actobase transparent public commercial rate card ($0/seat, $0 same-node DB transfer, progressive volume discounts)",
+          "notable_tradeoff": "Single unified app + DB platform with local socket/embedded access; eliminates separate Postgres, Vector, OLAP, and CDC sprawl."
+        },
+        {
+          "platform_id": "bare_metal_diy",
+          "display_name": "Bare-Metal Dedicated DIY (Self-Managed)",
+          "category": "bare_metal_diy",
+          "scope": "full_stack",
+          "compute_usd": 9216.0,
+          "database_usd": 52224.0,
+          "storage_egress_usd": 315.0,
+          "seats_platform_usd": 24905.0,
+          "ai_analytics_usd": 0.0,
+          "total_monthly_usd": 86660.0,
+          "savings_vs_actobase_x": 0.95,
+          "savings_vs_actobase_pct": -5.3,
+          "estimated_page_db_latency_ms": 18.5,
+          "per_query_db_rtt_ms": 1.5,
+          "architecture_summary": "Dedicated Bare-Metal SSD (1024x 8-core/64GB SSD + Object Backup + Self-Managed HA/Ops)",
+          "key_assumptions": [
+            "Raw bare-metal + backup hardware bill ONLY: $61,755.00/mo (1024 server(s) x $60/mo + backup)",
+            "Self-managed SRE/DevOps maintenance: ~293 hrs/mo @ $85/hr = $24,905/mo (Patroni HA, WAL PITR, upgrades, on-call)",
+            "Raw hardware is genuinely cheap, but requires operating Postgres + Vector + OLAP + failover yourself"
+          ],
+          "pricing_citation": "Published dedicated bare-metal server (~$60/mo per 8-core/64GB/1TB SSD incl. 20 TB egress) + $0.015/GB object backup + conservative self-managed SRE/HA maintenance hours @ $85/hr",
+          "notable_tradeoff": "Lowest raw hardware bill ($61,755/mo), but you build & page on HA failover, PITR, Vector, OLAP, and security patching.",
+          "raw_infra_only_usd": 61755.0
+        },
+        {
+          "platform_id": "bare_aws_diy",
+          "display_name": "Bare AWS DIY (EC2 + RDS Postgres + ALB/NAT)",
+          "category": "bare_cloud",
+          "scope": "full_stack",
+          "compute_usd": 7195.2,
+          "database_usd": 34368.0,
+          "storage_egress_usd": 13712.11,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 208924.02,
+          "total_monthly_usd": 264199.33,
+          "savings_vs_actobase_x": 2.9,
+          "savings_vs_actobase_pct": 65.5,
+          "estimated_page_db_latency_ms": 29.0,
+          "per_query_db_rtt_ms": 2.5,
+          "architecture_summary": "AWS EC2 c6a + RDS Postgres db.r6i.8xlarge x12 + ALB + NAT GW + CloudFront + Pinecone DRN (70 nodes across 3 reg), ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "EC2 App: 64 vCPU/128 GB/rep x 2 HA x 3 reg (1-yr SP; memory-optimized above 2 GB/vCPU); RDS db.r6i.8xlarge",
+            "AWS Networking: ALB ($8,225) + NAT GW ($467) + Cross-AZ/Reg ($314) + Egress ($3,242)",
+            "Pure AWS infrastructure spend only ($0 DevOps/Terraform engineering labor added)"
+          ],
+          "pricing_citation": "AWS us-east-1 2026 list: EC2 c6a 1-yr SP ~$18.70/vCPU-mo, RDS Postgres db.t4g.medium $49..db.r6i.8xlarge $2,864 (2x Multi-AZ) + $0.115/GB gp3, ALB $16.43+$0.008/LCU-hr, NAT GW $32.85+$0.045/GB, CloudFront/egress $0.085/GB",
+          "notable_tradeoff": "Full VPC control, but NAT GW, cross-AZ/egress fees, RDS Multi-AZ, and stitching separate OLAP/Vector DBs add up fast."
+        },
+        {
+          "platform_id": "supabase",
+          "display_name": "Supabase (Managed Postgres + Auth + Storage)",
+          "category": "integrated_db",
+          "scope": "database_baas_only",
+          "compute_usd": 0.0,
+          "database_usd": 67430.0,
+          "storage_egress_usd": 3735.7,
+          "seats_platform_usd": 8399.0,
+          "ai_analytics_usd": 178057.11,
+          "total_monthly_usd": 257621.81,
+          "savings_vs_actobase_x": 2.82,
+          "savings_vs_actobase_pct": 64.6,
+          "estimated_page_db_latency_ms": 102.0,
+          "per_query_db_rtt_ms": 9.0,
+          "architecture_summary": "Supabase Team 16XL x18 + PITR + pgvector + ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Compute: 16XL (18 node(s) incl. HA/regions, -$10 compute credit), PITR +$300/mo",
+            "Egress: 40,000 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "Supabase Auth MAU overage: 2,400,000 MAU x $0.00325 = $7,800.00/mo (external auth removes this)",
+            "pgvector vector index requires ~92.2 GB memory -> sized to 16XL"
+          ],
+          "pricing_citation": "Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Great DX for small Postgres apps (excludes app server hosting); PITR, pgvector memory tiers, egress, and >100K MAU scale steeply."
+        },
+        {
+          "platform_id": "vercel_supabase",
+          "display_name": "Vercel Pro + Supabase",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 49966.2,
+          "database_usd": 67430.0,
+          "storage_egress_usd": 7785.7,
+          "seats_platform_usd": 8899.0,
+          "ai_analytics_usd": 178057.11,
+          "total_monthly_usd": 312138.01,
+          "savings_vs_actobase_x": 3.42,
+          "savings_vs_actobase_pct": 70.8,
+          "estimated_page_db_latency_ms": 145.0,
+          "per_query_db_rtt_ms": 13.0,
+          "architecture_summary": "Vercel Pro (25 seats, Fluid Compute) + Supabase Team 16XL x18 + PITR + pgvector + ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Vercel Pro: 25 seat(s) x $20 ($500/mo incl. $500 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 40,000 GB (1 TB incl., $0.15/GB overage -> $5,850.00 net)",
+            "Compute: 16XL (18 node(s) incl. HA/regions, -$10 compute credit), PITR +$300/mo",
+            "Egress: 10,000 GB split 50% cached ($0.03/GB >250GB) / 50% uncached ($0.09/GB >250GB)",
+            "Supabase Auth MAU overage: 2,400,000 MAU x $0.00325 = $7,800.00/mo (external auth removes this)",
+            "pgvector vector index requires ~92.2 GB memory -> sized to 16XL",
+            "DB->Vercel payload egress conservatively modeled at 25% of user egress (no double-count)"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Supabase 2026 list: Pro $25/mo ($10 compute credit, 8 GB DB, 250+250 GB egress, 100K MAU), Compute Small $15..16XL $3,730, $0.125/GB DB, $0.09/$0.03/GB egress, $0.00325/MAU, PITR $100/mo",
+          "notable_tradeoff": "Fast frontend deploys, but per-seat pricing, $0.15/GB egress overage, and ~9.5 ms remote serverless-to-DB RTT compound per query."
+        },
+        {
+          "platform_id": "vercel_neon_pinecone",
+          "display_name": "Vercel Pro + Neon + Pinecone",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 49966.2,
+          "database_usd": 107415.39,
+          "storage_egress_usd": 7705.88,
+          "seats_platform_usd": 500.0,
+          "ai_analytics_usd": 208924.02,
+          "total_monthly_usd": 374511.49,
+          "savings_vs_actobase_x": 4.11,
+          "savings_vs_actobase_pct": 75.6,
+          "estimated_page_db_latency_ms": 163.0,
+          "per_query_db_rtt_ms": 14.5,
+          "architecture_summary": "Vercel Pro (25 seats) + Neon Scale (331.4 CU) + Pinecone DRN (70 nodes across 3 reg), ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Vercel Pro: 25 seat(s) x $20 ($500/mo incl. $500 pooled usage credit deducted before overage)",
+            "Fast Data Transfer: 40,000 GB (1 TB incl., $0.15/GB overage -> $5,850.00 net)",
+            "Neon Scale: 331.4 global CU x 2 HA @ $0.222/CU-hr + 1768 GB @ $0.35/GB",
+            "External AI/Analytics: Pinecone DRN (70 nodes across 3 reg), ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync"
+          ],
+          "pricing_citation": "Vercel Pro 2026 list: $20/seat/mo (incl. $20/seat pooled credit), 1 TB Fast Data Transfer + $0.15/GB, Fluid Compute $0.128/CPU-hr + $0.0106/GB-hr + $0.60/M invocations, Edge Requests $2/M >10M | Neon Postgres list: $0.106/CU-hr Launch, $0.222/CU-hr Scale (1 CU ~ 4 GB RAM), $0.35/GB-mo storage | Pinecone Serverless list: $50/$500 min, $0.33/GB-mo, $16-$24/M RUs; DRN ~$400/mo",
+          "notable_tradeoff": "Clean branching DX, but multi-vendor network hops (~10.5 ms/query), seat/egress overages, and separate Vector/OLAP bills multiply TCO."
+        },
+        {
+          "platform_id": "flyio_postgres",
+          "display_name": "Fly.io Machines + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 12522.0,
+          "database_usd": 26715.0,
+          "storage_egress_usd": 3210.24,
+          "seats_platform_usd": 250.0,
+          "ai_analytics_usd": 208924.02,
+          "total_monthly_usd": 251621.26,
+          "savings_vs_actobase_x": 2.76,
+          "savings_vs_actobase_pct": 63.8,
+          "estimated_page_db_latency_ms": 36.0,
+          "per_query_db_rtt_ms": 3.2,
+          "architecture_summary": "Fly.io Machines (64 vCPU/128GB x 6) + Managed Postgres + Pinecone DRN (70 nodes across 3 reg), ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Fly.io Machines: 64 vCPU/128 GB per replica x 2 HA x 3 reg",
+            "Managed Postgres: 130 global vCPU/1326 GB + 2209 GB block volumes @ $0.15/GB",
+            "Egress: 40,000 GB @ $0.02/GB NA/EU; Team $250/mo (incl. $150 usage credit deducted)"
+          ],
+          "pricing_citation": "Fly.io 2026 list: shared-cpu-2x/2GB $13.39/mo, Performance $33/vCPU-mo (incl. 2GB RAM) + $6/GB RAM, Volumes $0.15/GB, NA/EU egress $0.02/GB, Managed Postgres from $38/mo, Team $250/mo (incl. $150 credit)",
+          "notable_tradeoff": "Fair $0.02/GB egress & $150 Team credit, but dedicated Performance vCPUs, HA Postgres volumes, and external Vector/OLAP still cross 6PN hops."
+        },
+        {
+          "platform_id": "render_postgres",
+          "display_name": "Render + Managed Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 32400.0,
+          "database_usd": 43200.0,
+          "storage_egress_usd": 9031.5,
+          "seats_platform_usd": 499.0,
+          "ai_analytics_usd": 208924.02,
+          "total_monthly_usd": 294054.52,
+          "savings_vs_actobase_x": 3.22,
+          "savings_vs_actobase_pct": 69.0,
+          "estimated_page_db_latency_ms": 39.0,
+          "per_query_db_rtt_ms": 3.5,
+          "architecture_summary": "Render Scale (Pro Ultra x72 + PG Pro-128GB x24) + Pinecone DRN (70 nodes across 3 reg), ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Render Scale workspace: $499/mo (unlimited seats, 1,000 GB egress incl.)",
+            "Web: Pro Ultra x72; Managed PG: Pro-128GB + 1768 GB @ $0.30/GB",
+            "Outbound egress overage: 39,000 GB @ $0.15/GB (private network $0)"
+          ],
+          "pricing_citation": "Render 2026 list: Pro workspace $25/mo (unlimited seats, 25 GB egress) / Scale $499/mo (1 TB), Web $7..$450/mo, Managed Postgres $19..$1,800/mo + $0.30/GB disk, $0.15/GB egress overage",
+          "notable_tradeoff": "Zero per-seat tax on Pro ($25/mo), but $0.15/GB egress above 25 GB and $0.30/GB PG disk grow steeply under high traffic."
+        },
+        {
+          "platform_id": "railway_postgres",
+          "display_name": "Railway Pro + Postgres",
+          "category": "app_hosting_stack",
+          "scope": "full_stack",
+          "compute_usd": 9964.0,
+          "database_usd": 26955.62,
+          "storage_egress_usd": 3590.75,
+          "seats_platform_usd": 20.0,
+          "ai_analytics_usd": 208924.02,
+          "total_monthly_usd": 249454.39,
+          "savings_vs_actobase_x": 2.73,
+          "savings_vs_actobase_pct": 63.4,
+          "estimated_page_db_latency_ms": 39.0,
+          "per_query_db_rtt_ms": 3.5,
+          "architecture_summary": "Railway Pro (metered 64 vCPU app + 130.0 global vCPU PG) + Pinecone DRN (70 nodes across 3 reg), ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Railway Pro: $20/mo workspace (unlimited seats, $20 usage credit deducted before billing)",
+            "Metered usage: $20/vCPU-mo + $10/GB-memory-mo (65% app / 85% DB active factor), $0.15/GB vol, $0.05/GB egress"
+          ],
+          "pricing_citation": "Railway Pro 2026 list: $20/mo workspace (unlimited seats, incl. $20 usage credit), $20/vCPU-mo, $10/GB-RAM-mo, $0.15/GB-mo volumes, $0.05/GB outbound egress",
+          "notable_tradeoff": "Simple metered DX with $0 per-seat tax, but lacks native HTAP/Vector/Graph and charges $0.05/GB egress + external AI/OLAP add-ons."
+        },
+        {
+          "platform_id": "clickhouse_aurora_stack",
+          "display_name": "ClickHouse Cloud + AWS Aurora + App Stack",
+          "category": "enterprise_data_stack",
+          "scope": "full_stack",
+          "compute_usd": 7195.2,
+          "database_usd": 83701.8,
+          "storage_egress_usd": 11997.54,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 208924.02,
+          "total_monthly_usd": 311818.56,
+          "savings_vs_actobase_x": 3.42,
+          "savings_vs_actobase_pct": 70.7,
+          "estimated_page_db_latency_ms": 36.0,
+          "per_query_db_rtt_ms": 3.0,
+          "architecture_summary": "EC2 App + AWS Aurora v2 (331.5 ACU) + Pinecone DRN (70 nodes across 3 reg) + ClickHouse Cloud (195 CU x 2 rep across 3 reg) + Managed Graph DB (384 GB global memory) + 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Aurora Serverless v2: 331.5 global ACU x 2 HA ($0.12/ACU-hr + I/O)",
+            "Analytics/AI tier: Pinecone DRN (70 nodes across 3 reg), ClickHouse Cloud (195 CU x 2 rep across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+            "EC2 App + ALB + CloudFront egress (40,000 GB)"
+          ],
+          "pricing_citation": "ClickHouse Cloud AWS us-east-1 list: $0.22/$0.30/$0.39 per CU-hr (1 CU ~ 2 vCPU/8 GiB), $25.30/TB-mo | AWS Aurora Serverless v2 us-east-1 list: $0.12/ACU-hr (1 ACU ~ 2 GiB), $0.10/GB-mo + $0.20/1M I/O",
+          "notable_tradeoff": "Strong managed OLAP speed, but requires running separate OLTP + OLAP + Vector + Graph clusters plus CDC sync pipelines."
+        },
+        {
+          "platform_id": "snowflake_enterprise_stack",
+          "display_name": "Snowflake + AWS Aurora + App Stack",
+          "category": "enterprise_data_stack",
+          "scope": "full_stack",
+          "compute_usd": 7195.2,
+          "database_usd": 83701.8,
+          "storage_egress_usd": 11997.54,
+          "seats_platform_usd": 0.0,
+          "ai_analytics_usd": 867319.98,
+          "total_monthly_usd": 970214.52,
+          "savings_vs_actobase_x": 10.64,
+          "savings_vs_actobase_pct": 90.6,
+          "estimated_page_db_latency_ms": 73.0,
+          "per_query_db_rtt_ms": 5.5,
+          "architecture_summary": "EC2 App + AWS Aurora v2 (331.5 ACU) + Pinecone DRN (70 nodes across 3 reg) + Snowflake (243 global cr/hr across 3 reg) + Managed Graph DB (384 GB global memory) + 10% CDC/ETL sync",
+          "key_assumptions": [
+            "Aurora Serverless v2: 331.5 global ACU x 2 HA ($0.12/ACU-hr + I/O)",
+            "Analytics/AI tier: Pinecone DRN (70 nodes across 3 reg), Snowflake (243 global cr/hr across 3 reg), Managed Graph DB (384 GB global memory), 10% CDC/ETL sync",
+            "EC2 App + ALB + CloudFront egress (40,000 GB)"
+          ],
+          "pricing_citation": "Snowflake AWS us-east-1 list: $2/cr Standard, $3/cr Enterprise, $4/cr Bus. Critical, $23/TB-mo | AWS Aurora Serverless v2 us-east-1 list: $0.12/ACU-hr (1 ACU ~ 2 GiB), $0.10/GB-mo + $0.20/1M I/O",
+          "notable_tradeoff": "Mature enterprise BI governance, but warehouse credit burn under sustained customer-facing analytics is 4x-35x higher."
+        }
+      ]
+    }
+  ],
+  "calculator_spec": {
+    "schema_version": "2.0.0",
+    "description": "Self-contained client-side interactive calculator specification matching the server-side reference pricing calculator across all sliders, toggles, and presets.",
+    "sliders": {
+      "mau": {
+        "min": 1000,
+        "max": 5000000,
+        "step": 1000,
+        "default": 100000,
+        "label": "Monthly Active Users (MAU)"
+      },
+      "logical_db_gb": {
+        "min": 1,
+        "max": 25000,
+        "step": 1,
+        "default": 40,
+        "label": "Logical Database Size (GB)"
+      },
+      "qps": {
+        "min": 5,
+        "max": 100000,
+        "step": 5,
+        "default": 300,
+        "label": "Sustained Queries / sec (QPS)"
+      },
+      "team_seats": {
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 5,
+        "label": "Deploying Team Seats"
+      },
+      "monthly_egress_tb": {
+        "min": 0.05,
+        "max": 50.0,
+        "step": 0.05,
+        "default": 1.5,
+        "label": "Monthly Outbound Egress (TB)"
+      },
+      "num_vectors_m": {
+        "min": 0.0,
+        "max": 50.0,
+        "step": 0.5,
+        "default": 0.0,
+        "label": "Vector Embeddings (Millions, 768d)"
+      }
+    },
+    "toggles": {
+      "ha_replicas": {
+        "options": [
+          1,
+          2,
+          3
+        ],
+        "default": 2,
+        "label": "High-Availability Replicas"
+      },
+      "regions": {
+        "options": [
+          1,
+          2,
+          3
+        ],
+        "default": 1,
+        "label": "Active Regions"
+      },
+      "pitr_enabled": {
+        "default": true,
+        "label": "Continuous PITR Backups"
+      },
+      "has_analytics": {
+        "default": false,
+        "label": "Real-Time OLAP Analytics"
+      },
+      "has_graph": {
+        "default": false,
+        "label": "Knowledge Graph Queries"
+      }
+    },
+    "shared_rules": {
+      "hours_per_month": 730.0,
+      "seconds_per_month": 2628000.0,
+      "queries_per_page_request": 10,
+      "competitor_region_headroom_per_extra_region": 0.2,
+      "app_compute": {
+        "qps_per_vcpu": 250.0,
+        "mau_per_vcpu": 400000.0,
+        "region_headroom_per_extra_region": 0.25,
+        "ha_failover_factor": 0.65,
+        "memory_gb_per_vcpu": 2.0,
+        "min_vcpus_per_region": 0.5,
+        "max_vcpus_per_region": 64.0
+      },
+      "workload_breakdown": {
+        "oltp_qps_share": 0.5,
+        "base_dashboard_qps_share": 0.15,
+        "analytics_extra_qps_share": 0.6,
+        "vector_qps_share_at_1m": 0.25,
+        "graph_qps_share": 0.15,
+        "analytics_dashboard_split": 0.85,
+        "analytics_adhoc_split": 0.15,
+        "adhoc_rows_base": 500000.0,
+        "adhoc_rows_per_gb": 225.0,
+        "adhoc_rows_cap": 5000000.0,
+        "active_oltp_gb_brackets": [
+          {
+            "upper_gb": 250.0,
+            "fraction": 1.0
+          },
+          {
+            "upper_gb": 2000.0,
+            "fraction": 0.25
+          },
+          {
+            "upper_gb": null,
+            "fraction": 0.06
+          }
+        ]
+      },
+      "competitor_latency_ms": {
+        "bare_metal_diy": {
+          "rtt_single_node_ms": 0.8,
+          "rtt_multi_node_ms": 1.5,
+          "exec_ms": 3.5
+        },
+        "bare_aws_diy": {
+          "rtt_1r_ms": 1.5,
+          "rtt_mr_ms": 2.5,
+          "exec_ms": 4.0
+        },
+        "supabase": {
+          "rtt_1r_ms": 6.5,
+          "rtt_mr_ms": 9.0,
+          "exec_ms": 4.0,
+          "vector_exec_ms": 12.0
+        },
+        "vercel_supabase": {
+          "rtt_1r_ms": 9.5,
+          "rtt_mr_ms": 13.0,
+          "exec_ms": 5.0,
+          "vector_exec_ms": 15.0
+        },
+        "vercel_neon_pinecone": {
+          "rtt_1r_ms": 10.5,
+          "rtt_mr_ms": 14.5,
+          "exec_ms": 5.0,
+          "vector_exec_ms": 18.0
+        },
+        "flyio_postgres": {
+          "rtt_1r_ms": 2.2,
+          "rtt_mr_ms": 3.2,
+          "exec_ms": 4.0
+        },
+        "render_postgres": {
+          "rtt_1r_ms": 2.0,
+          "rtt_mr_ms": 3.5,
+          "exec_ms": 4.0
+        },
+        "railway_postgres": {
+          "rtt_1r_ms": 2.0,
+          "rtt_mr_ms": 3.5,
+          "exec_ms": 4.0
+        },
+        "clickhouse_aurora_stack": {
+          "rtt_ms": 3.0,
+          "exec_ms": 6.0
+        },
+        "snowflake_enterprise_stack": {
+          "rtt_ms": 5.5,
+          "exec_ms": 18.0
+        }
+      }
+    },
+    "actobase_commercial_tariff": {
+      "app_vcpu_monthly_usd": 22.0,
+      "bundled_app_memory_gb_per_vcpu": 2.0,
+      "excess_app_memory_gb_monthly_usd": 5.0,
+      "acu_monthly_usd": 33.0,
+      "oltp_qps_per_acu": 260.0,
+      "oltp_ha_multiplier": 0.85,
+      "oltp_multi_region_multiplier": 0.8,
+      "olap_dashboard_qps_per_acu": 3000.0,
+      "olap_adhoc_mrows_per_sec_per_acu": 60.0,
+      "olap_base_dashboard_mrows_per_sec_per_acu": 22.0,
+      "vector_base_qps_per_acu": 3800.0,
+      "vector_min_qps_per_acu": 25.0,
+      "vector_index_acu_per_million_768d": 0.36,
+      "graph_qps_per_acu": 10000.0,
+      "multi_region_capacity_headroom": 0.35,
+      "multi_region_routing_fee_per_extra_region": 0.04,
+      "min_acu_single_node": 0.7,
+      "min_acu_analytics_bonus": 0.3,
+      "min_acu_ha2": 1.75,
+      "min_acu_dedicated_region_per_region": 8.5,
+      "cluster_headroom_fraction": 0.32,
+      "cluster_headroom_cap_per_region": 8.5,
+      "working_set_acu_brackets": [
+        {
+          "upper_gb": 20.0,
+          "base_acu_per_gb": 0.025,
+          "analytics_acu_per_gb": 0.004
+        },
+        {
+          "upper_gb": 500.0,
+          "base_acu_per_gb": 0.015,
+          "analytics_acu_per_gb": 0.004
+        },
+        {
+          "upper_gb": 5000.0,
+          "base_acu_per_gb": 0.0055,
+          "analytics_acu_per_gb": 0.0028
+        },
+        {
+          "upper_gb": null,
+          "base_acu_per_gb": 0.0028,
+          "analytics_acu_per_gb": 0.0018
+        }
+      ],
+      "storage_tiered_usd_per_gb_brackets": [
+        {
+          "upper_gb": 20.0,
+          "usd_per_gb_mo": 0.08
+        },
+        {
+          "upper_gb": 500.0,
+          "usd_per_gb_mo": 0.05
+        },
+        {
+          "upper_gb": 5000.0,
+          "usd_per_gb_mo": 0.02
+        },
+        {
+          "upper_gb": null,
+          "usd_per_gb_mo": 0.01
+        }
+      ],
+      "egress_included_gb": 250.0,
+      "egress_overage_usd_per_gb": 0.02,
+      "seats_monthly_usd": 0.0,
+      "pitr_included": true,
+      "volume_discount_brackets": [
+        {
+          "upper_list_usd": 20000.0,
+          "multiplier": 1.0,
+          "discount_pct": 0.0
+        },
+        {
+          "upper_list_usd": 100000.0,
+          "multiplier": 0.88,
+          "discount_pct": 12.0
+        },
+        {
+          "upper_list_usd": 400000.0,
+          "multiplier": 0.84,
+          "discount_pct": 16.0
+        },
+        {
+          "upper_list_usd": null,
+          "multiplier": 0.8,
+          "discount_pct": 20.0
+        }
+      ],
+      "per_query_ipc_rtt_ms": 0.12,
+      "base_local_exec_ms": 1.6,
+      "ha_local_exec_add_ms": 0.6,
+      "multi_region_local_exec_add_ms": 0.2
+    },
+    "competitor_rates": {
+      "supabase": {
+        "pro_base_usd": 25.0,
+        "team_base_usd": 599.0,
+        "included_compute_credit_usd": 10.0,
+        "included_db_gb": 8.0,
+        "db_storage_overage_usd_per_gb": 0.125,
+        "included_uncached_egress_gb": 250.0,
+        "included_cached_egress_gb": 250.0,
+        "uncached_egress_usd_per_gb": 0.09,
+        "cached_egress_usd_per_gb": 0.03,
+        "included_mau": 100000,
+        "mau_overage_usd": 0.00325,
+        "pitr_7d_usd": 100.0,
+        "compute_tiers": [
+          [
+            "Micro",
+            1.0,
+            0.5,
+            10.0
+          ],
+          [
+            "Small",
+            2.0,
+            1.0,
+            15.0
+          ],
+          [
+            "Medium",
+            4.0,
+            2.0,
+            60.0
+          ],
+          [
+            "Large",
+            8.0,
+            2.0,
+            110.0
+          ],
+          [
+            "XL",
+            16.0,
+            4.0,
+            210.0
+          ],
+          [
+            "2XL",
+            32.0,
+            8.0,
+            410.0
+          ],
+          [
+            "4XL",
+            64.0,
+            16.0,
+            960.0
+          ],
+          [
+            "8XL",
+            128.0,
+            32.0,
+            1870.0
+          ],
+          [
+            "12XL",
+            192.0,
+            48.0,
+            2800.0
+          ],
+          [
+            "16XL",
+            256.0,
+            64.0,
+            3730.0
+          ]
+        ]
+      },
+      "vercel": {
+        "pro_seat_usd": 20.0,
+        "included_credit_per_seat_usd": 20.0,
+        "included_fast_data_transfer_gb": 1000.0,
+        "fast_data_transfer_overage_usd_per_gb": 0.15,
+        "included_edge_requests_m": 10.0,
+        "edge_requests_usd_per_m": 2.0,
+        "fluid_active_cpu_usd_per_hr": 0.128,
+        "fluid_provisioned_mem_usd_per_gb_hr": 0.0106,
+        "fluid_invocations_usd_per_m": 0.6,
+        "included_invocations_m": 1.0
+      },
+      "flyio": {
+        "shared_2x_2gb_usd": 13.39,
+        "perf_vcpu_monthly_usd": 33.0,
+        "extra_memory_usd_per_gb_mo": 6.0,
+        "volume_usd_per_gb_mo": 0.15,
+        "snapshot_usd_per_gb_mo": 0.08,
+        "egress_na_eu_usd_per_gb": 0.02,
+        "mpg_standard_min_usd": 38.0,
+        "mpg_managed_markup": 1.25,
+        "team_plan_usd": 250.0,
+        "team_included_credit_usd": 150.0
+      },
+      "render": {
+        "hobby_workspace_usd": 0.0,
+        "pro_workspace_usd": 25.0,
+        "scale_workspace_usd": 499.0,
+        "pro_included_egress_gb": 25.0,
+        "scale_included_egress_gb": 1000.0,
+        "egress_overage_usd_per_gb": 0.15,
+        "pg_disk_usd_per_gb_mo": 0.3,
+        "web_tiers": [
+          [
+            "Starter",
+            0.5,
+            0.5,
+            7.0
+          ],
+          [
+            "Standard",
+            1.0,
+            2.0,
+            25.0
+          ],
+          [
+            "Pro",
+            2.0,
+            4.0,
+            85.0
+          ],
+          [
+            "Pro Plus",
+            4.0,
+            8.0,
+            175.0
+          ],
+          [
+            "Pro Max",
+            4.0,
+            16.0,
+            225.0
+          ],
+          [
+            "Pro Ultra",
+            8.0,
+            32.0,
+            450.0
+          ]
+        ],
+        "pg_tiers": [
+          [
+            "Basic-1GB",
+            0.5,
+            1.0,
+            19.0
+          ],
+          [
+            "Pro-4GB",
+            1.0,
+            4.0,
+            55.0
+          ],
+          [
+            "Pro-8GB",
+            2.0,
+            8.0,
+            100.0
+          ],
+          [
+            "Pro-16GB",
+            4.0,
+            16.0,
+            200.0
+          ],
+          [
+            "Pro-32GB",
+            8.0,
+            32.0,
+            450.0
+          ],
+          [
+            "Pro-64GB",
+            16.0,
+            64.0,
+            900.0
+          ],
+          [
+            "Pro-128GB",
+            32.0,
+            128.0,
+            1800.0
+          ]
+        ]
+      },
+      "railway": {
+        "pro_workspace_usd": 20.0,
+        "included_credit_usd": 20.0,
+        "vcpu_monthly_usd": 20.0,
+        "memory_gb_monthly_usd": 10.0,
+        "volume_usd_per_gb_mo": 0.15,
+        "egress_usd_per_gb": 0.05,
+        "app_active_duty_factor": 0.65,
+        "db_active_duty_factor": 0.85
+      },
+      "bare_aws_diy": {
+        "ec2_vcpu_monthly_usd": 18.7,
+        "ec2_bundled_memory_gb_per_vcpu": 2.0,
+        "ec2_excess_memory_usd_per_gb_mo": 3.85,
+        "ebs_gp3_usd_per_gb": 0.08,
+        "rds_gp3_usd_per_gb": 0.115,
+        "alb_monthly_base_usd": 16.43,
+        "alb_lcu_hourly_usd": 0.008,
+        "nat_gw_monthly_base_usd": 32.85,
+        "nat_gw_per_gb_usd": 0.045,
+        "cross_az_per_gb_usd": 0.02,
+        "inter_region_per_gb_usd": 0.02,
+        "egress_free_gb": 100.0,
+        "egress_first_10tb_usd_per_gb": 0.085,
+        "egress_over_10tb_usd_per_gb": 0.08,
+        "rds_tiers": [
+          [
+            "db.t4g.medium",
+            2.0,
+            4.0,
+            49.0
+          ],
+          [
+            "db.m6i.large",
+            2.0,
+            8.0,
+            128.0
+          ],
+          [
+            "db.r6i.large",
+            2.0,
+            16.0,
+            180.0
+          ],
+          [
+            "db.r6i.xlarge",
+            4.0,
+            32.0,
+            358.0
+          ],
+          [
+            "db.r6i.2xlarge",
+            8.0,
+            64.0,
+            716.0
+          ],
+          [
+            "db.r6i.4xlarge",
+            16.0,
+            128.0,
+            1432.0
+          ],
+          [
+            "db.r6i.8xlarge",
+            32.0,
+            256.0,
+            2864.0
+          ]
+        ]
+      },
+      "bare_metal_diy": {
+        "server_monthly_usd": 60.0,
+        "cores_per_server": 8.0,
+        "memory_gb_per_server": 64.0,
+        "disk_gb_per_server": 900.0,
+        "included_egress_gb_per_server": 20000.0,
+        "egress_overage_usd_per_gb": 0.0011,
+        "object_backup_usd_per_gb": 0.015,
+        "sre_hourly_usd": 85.0,
+        "pg_tps_per_core": 220.0,
+        "olap_mv_qps_per_core": 1200.0,
+        "olap_adhoc_mrows_per_sec_per_core": 18.0,
+        "vec_qps_per_core": 400.0,
+        "graph_qps_per_core": 1000.0,
+        "cpu_headroom_factor": 0.65
+      },
+      "neon": {
+        "launch_usd_per_cu_hr": 0.106,
+        "scale_usd_per_cu_hr": 0.222,
+        "storage_usd_per_gb_mo": 0.35,
+        "free_cu_hours": 100.0,
+        "free_storage_gb": 1.0
+      },
+      "pinecone": {
+        "standard_min_usd": 50.0,
+        "enterprise_min_usd": 500.0,
+        "storage_usd_per_gb_mo": 0.33,
+        "standard_ru_usd_per_m": 16.0,
+        "enterprise_ru_usd_per_m": 24.0,
+        "standard_wu_usd_per_m": 4.0,
+        "drn_usd_per_node_mo": 400.0
+      },
+      "clickhouse_cloud": {
+        "basic_usd_per_cu_hr": 0.22,
+        "scale_usd_per_cu_hr": 0.3,
+        "enterprise_usd_per_cu_hr": 0.39,
+        "storage_usd_per_tb_mo": 25.3,
+        "compression_ratio": 4.0
+      },
+      "snowflake": {
+        "standard_usd_per_credit": 2.0,
+        "enterprise_usd_per_credit": 3.0,
+        "business_critical_usd_per_credit": 4.0,
+        "storage_usd_per_tb_mo": 23.0,
+        "compression_ratio": 3.5
+      },
+      "aurora_serverless_v2": {
+        "usd_per_acu_hr": 0.12,
+        "storage_usd_per_gb_mo": 0.1,
+        "io_usd_per_million_reqs": 0.2
+      },
+      "graph_managed": {
+        "usd_per_gb_memory_hr": 0.09
+      }
+    }
+  }
+}

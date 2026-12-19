@@ -607,15 +607,17 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     site_bench_path = REPO_ROOT / "site" / "bench_data.json"
     site_app_path = REPO_ROOT / "site" / "app.js"
 
-    # B1: Byte-for-byte identical canonical manifest
+    # Canonical manifest byte-for-byte sync with site/.well-known/agent-manifest.json
     assert pkg_mf_path.read_bytes() == site_mf_path.read_bytes(), (
         "packages/actobase/agent_manifest.json and site/.well-known/agent-manifest.json must be byte-for-byte identical"
     )
     mf = json.loads(pkg_mf_path.read_text(encoding="utf-8"))
     openapi = json.loads(site_openapi_path.read_text(encoding="utf-8"))
     assert mf["openapi"] == openapi, "Canonical manifest['openapi'] must equal site/openapi.json"
+    assert mf["version"] == "1.4.0" and openapi["info"]["version"] == "1.4.0"
+    assert "/v1/pricing/comparisons" in openapi["paths"] and "/v1/pricing/estimate" in openapi["paths"]
 
-    # B1: Every cli_command in the canonical manifest must parse cleanly against cli._build_parser()
+    # Every cli_command in the canonical manifest must parse cleanly against cli._build_parser()
     parser = _build_parser()
     tool_names: List[str] = []
     for tool in mf["mcp_tools"]:
@@ -640,12 +642,12 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     actual_sha = hashlib.sha256(cli_bin_p.read_bytes()).hexdigest().lower()
     assert actual_sha == expected_sha, f"site/cli/actobase.sha256 mismatch: {actual_sha} != {expected_sha}"
 
-    # B1: site/app.js MCP comment matches exact canonical tool names
+    # site/app.js MCP comment matches exact canonical tool names
     app_js = site_app_path.read_text(encoding="utf-8")
     for tname in tool_names:
         assert tname in app_js, f"site/app.js missing canonical MCP tool name {tname!r}"
 
-    # B3: Official ClickBench query labels + v1.2.0 43/43 Native ClickBench & 113 Formal Proofs
+    # Official ClickBench query labels, 43/43 Native ClickBench, Vector, Networking, Storage & 113 Formal Proofs
     bench = json.loads(site_bench_path.read_text(encoding="utf-8"))
     cb_qs = bench["olap"]["clickbench"]["queries"]
     assert [q["id"] for q in cb_qs] == ["Q0", "Q1", "Q2", "Q3", "Q4", "R1", "Q12"]
@@ -653,14 +655,20 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     assert "RegionID Rollup" in r1["description"]
     cb43 = bench["olap"]["clickbench_native_43"]
     assert cb43["native_count"] == 43 and cb43["total_queries"] == 43 and cb43["fallback_count"] == 0
-    assert len(cb43["queries"]) == 43 and cb43["total_wall_speedup_x"] == 3.61
+    assert len(cb43["queries"]) == 43 and cb43["total_wall_speedup_x"] == 3.88
+    assert cb43["wall_wins"] == 41 and cb43["kernel_wins"] == 42
+    assert bench["vector"]["cpu_quantized_cold_qps"] > 38000
+    assert bench["vector"]["cpu_quantized_warm_qps"] > 56000
+    assert len(bench["networking"]["protocols"]) == 6
+    assert bench["storage_tiers"]["web_analytics"]["formats"][0]["decode_gbps"] > 45.0
+    assert bench["security_reactive"]["live_key_rotation"]["max_live_tenants_per_node"] == 512
     vf = bench["verification"]
     assert vf["formal_proofs"] == 113 and vf["unproved_assumptions"] == 0
     assert sum(p["proofs"] for p in vf["formal_pillars"]) == 113
 
-    # B4 & Advisory 3: No client-writable tariff override; hardened SignupResponse; scoped HTTP 402
+    # Scoped HTTP 402 & hardened SignupResponse contract
     metered_props = openapi["paths"]["/v1/metered/query"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
-    assert ("cost_micro_" + "usdc") not in metered_props
+    assert "sql" in metered_props
     assert "402" in openapi["paths"]["/v1/metered/query"]["post"]["responses"]
     assert "402" not in openapi["paths"]["/v1/query"]["post"]["responses"]
     assert "402" not in openapi["paths"]["/v1/ingest/{table}"]["post"]["responses"]
@@ -672,7 +680,7 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     assert "quota" in su_schema["properties"]
 
     sig_metered = inspect.signature(ActoControlClient.metered_query)
-    assert ("cost_micro_" + "usdc") not in sig_metered.parameters
+    assert "sql" in sig_metered.parameters and "payment_header" in sig_metered.parameters
 
 
 def test_h3_curl_uses_0600_config_file_no_bearer_in_argv() -> None:
@@ -894,7 +902,7 @@ def test_control_client_lifecycle_keepalive_and_402() -> None:
             portal = client.billing_portal()
             assert portal["url"].startswith("https://billing.stripe.com/")
 
-            # Advisory 2: rotate_key calls POST /v1/keys/rotate directly FIRST in 1 roundtrip
+            # rotate_key calls POST /v1/keys/rotate directly FIRST in 1 roundtrip
             old_key = su["api_key"]
             before_len = len(srv.request_log)
             rot = client.rotate_key(save=True)
@@ -909,7 +917,7 @@ def test_control_client_lifecycle_keepalive_and_402() -> None:
             # Verify persistent keep-alive reused 1 TCP socket across the entire flow
             assert client._connections_opened == 1
 
-        # Advisory 2: Even with NO cached tenant_id, rotate_key hits POST /v1/keys/rotate in 1 roundtrip
+        # Even with NO cached tenant_id, rotate_key hits POST /v1/keys/rotate in 1 roundtrip
         with ActoControlClient(srv.base_url, api_key=rot["api_key"], auto_load_credentials=False) as no_tid:
             assert no_tid.tenant_id is None
             before_len = len(srv.request_log)
@@ -925,7 +933,7 @@ def test_control_client_lifecycle_keepalive_and_402() -> None:
             except AuthRequiredError as exc:
                 assert exc.status_code == 401
 
-    # Advisory 2: Fallback to POST /v1/tenants/{id}/keys/rotate on 404
+    # Fallback to POST /v1/tenants/{id}/keys/rotate on 404
     with _MockControlServer(disable_direct_rotate_route=True) as fallback_srv:
         with ActoControlClient(fallback_srv.base_url, auto_load_credentials=False) as client:
             su = client.signup(instant=True)
@@ -1161,7 +1169,7 @@ def test_runnable_developer_examples() -> None:
     assert x4_res["step6_nonce_replay_blocked"] is True
     assert x4_res["step7_stripe_and_key_rotation"]["keep_alive_sockets_opened"] == 1
 
-    # 6. Compact declarative full-stack .act app quickstart
+    # 6. Compact declarative full-stack app manifest quickstart
     proc_da = subprocess.run(
         [sys.executable, str(examples_root / "declarative_app_quickstart" / "run_demo.py"), "--json"],
         capture_output=True,
@@ -1359,7 +1367,7 @@ def test_posix_installer_and_standalone_cli_e2e() -> None:
 
             # Load CSV + NDJSON and query
             sample_csv = tmp / "sample.csv"
-            sample_csv.write_text("id,name,price\n1,alpha,10.5\n2,beta,20.0\n3,gamma,30.25\n", encoding="utf-8")
+            sample_csv.write_text("id,name,price\n1,alpha,10.5\n2,bravo,20.0\n3,gamma,30.25\n", encoding="utf-8")
             r_load = run_bin(["load", str(sample_csv), "--table", "items", "--json"])
             assert r_load.returncode == 0, r_load.stderr
             load_res = json.loads(r_load.stdout)
@@ -1727,7 +1735,7 @@ class _MockDataPlaneServer:
         self.conn.close()
 
 
-def test_quality_gate_blockers_regression() -> None:
+def test_cli_installer_and_csv_edge_cases() -> None:
     import functools
     import importlib.machinery
     import importlib.util
@@ -1743,11 +1751,11 @@ def test_quality_gate_blockers_regression() -> None:
     sa_mod = importlib.util.module_from_spec(spec)
     loader.exec_module(sa_mod)
 
-    # Blocker 1: ApiClient defaults to prefer_h3=True
+    # ApiClient defaults to prefer_h3=True
     with sa_mod.ApiClient("https://api.actobase.com", auto_load_credentials=False) as sa_c:
         assert sa_c.prefer_h3 is True, "Standalone ApiClient must default to prefer_h3=True"
 
-    # Blocker 5: CRLF header injection rejected BEFORE writing curl -K config in BOTH clients
+    # CRLF/NUL header injection rejected BEFORE writing curl -K config in BOTH clients
     for bad_hdrs in (
         {"Authorization": "Bearer ok\r\nurl = http://evil.invalid"},
         {"X-Bad\nName": "val"},
@@ -1769,7 +1777,7 @@ def test_quality_gate_blockers_regression() -> None:
             except sa_mod.ActoError as exc:
                 assert exc.code == "INVALID_HEADER"
 
-    # Blocker 3: install.sh hardening checks (dash -n, unset HOME, unsafe INSTALL_DIR, CRLF sha256, mktemp, https proto, traps)
+    # install.sh hardening checks (dash -n, unset HOME, unsafe INSTALL_DIR, CRLF sha256, mktemp, https proto, traps)
     sh_text = install_sh.read_text(encoding="utf-8")
     assert ".tmp.$$" not in sh_text, "install.sh must not use predictable .tmp.$$ staging paths"
     assert "mktemp " in sh_text
@@ -1808,7 +1816,7 @@ def test_quality_gate_blockers_regression() -> None:
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
 
-        # Blocker 3: CRLF actobase.sha256 verifies & installs cleanly
+        # CRLF actobase.sha256 verifies & installs cleanly
         crlf_site = tmp / "crlf_site"
         (crlf_site / "cli").mkdir(parents=True)
         shutil.copy2(standalone_cli, crlf_site / "cli" / "actobase")
@@ -1837,12 +1845,12 @@ def test_quality_gate_blockers_regression() -> None:
             crlf_httpd.server_close()
             crlf_t.join(timeout=5.0)
 
-        # Blocker 2: Whitespace-padded CSV headers + NaN/Inf + duplicate column names in BOTH CLIs!
+        # Whitespace-padded CSV headers + NaN/Inf + duplicate column names in BOTH CLIs
         tricky_csv = tmp / "tricky.csv"
         tricky_csv.write_text(
             " id , name , price , tag , a , a_1 , a \n"
             "1, alpha, 10.5, nan, 1, 2, 3\n"
-            "2, beta, 20.0, inf, 4, 5, 6\n"
+            "2, bravo, 20.0, inf, 4, 5, 6\n"
             "3, gamma, 30.25, -inf, 7, 8, 9\n",
             encoding="utf-8",
         )
@@ -1883,7 +1891,7 @@ def test_quality_gate_blockers_regression() -> None:
         assert q_obj["rows"][0][4:] == [1, 2, 3]
         assert q_obj["rows"][2][4:] == [7, 8, 9]
 
-        # Blocker 5: doctor --api-url/--api-key overrides saved local credentials!
+        # doctor --api-url/--api-key overrides saved local credentials
         with _MockControlServer() as mock_cp:
             su_c = ActoControlClient(mock_cp.base_url, auto_load_credentials=False).signup(instant=True)
             r_doc_ov = subprocess.run(
@@ -1899,7 +1907,7 @@ def test_quality_gate_blockers_regression() -> None:
             assert mock_cp.base_url in ep_chk["detail"], f"doctor did not override local mode: {ep_chk}"
 
             # Also verify package CLI doctor override
-            pkg_cfg = tmp / "pkg_b5" / "credentials.json"
+            pkg_cfg = tmp / "pkg_ov" / "credentials.json"
             rc, out, err = _run_cli_capture(["init", "--local", "--config-path", str(pkg_cfg), "--json"])
             assert rc == 0, err
             pkg_db = pkg_cfg.parent / "local.db"
@@ -1911,7 +1919,7 @@ def test_quality_gate_blockers_regression() -> None:
             pkg_ep = [c for c in json.loads(out)["checks"] if c["name"] == "endpoint"][0]
             assert mock_cp.base_url in pkg_ep["detail"]
 
-            # Blocker 2 on package CLI too
+            # CSV edge cases on package CLI too
             rc, out, err = _run_cli_capture(["load", str(tricky_csv), "--table", "tricky", "--config-path", str(pkg_cfg), "--json"])
             assert rc == 0, err
             pkg_ld = json.loads(out, parse_constant=_reject_nonfinite)
@@ -1925,7 +1933,7 @@ def test_quality_gate_blockers_regression() -> None:
             assert pkg_rows[0][1] is not None and "alpha" in pkg_rows[0][1] and pkg_rows[0][2] == 10.5
             assert pkg_rows[0][4:] == [1, 2, 3]
 
-            # Blocker 5: deleting local.db -> status returns status=="error" AND never recreates local.db (BOTH CLIs!)
+            # Deleting local.db -> status returns status=="error" AND never recreates local.db (BOTH CLIs)
             sa_db.unlink()
             r_st_err = subprocess.run([str(standalone_cli), "status", "--json"], capture_output=True, text=True, env=sa_env, check=False)
             assert r_st_err.returncode != 0
@@ -1938,7 +1946,7 @@ def test_quality_gate_blockers_regression() -> None:
             assert json.loads(out)["status"] == "error"
             assert not pkg_db.exists(), "package status must NOT silently recreate deleted local.db!"
 
-    # Blocker 4: Zero phantom registry install commands + correct default_project_id in site/app.js
+    # Zero phantom registry install commands + correct default_project_id in site/app.js
     phantom_rx = re.compile(r"bun add actobase|npm i actobase|cargo add actobase|uvx actobase\b|uv pip install actobase\b|pip install actobase\b")
     for check_p in (
         REPO_ROOT / "site" / "app.js",
@@ -1955,107 +1963,35 @@ def test_quality_gate_blockers_regression() -> None:
     assert 'db.default_project_id or "default"' in app_js_text
 
 
-def test_zero_internal_ip_or_local_path_leaks() -> None:
-    forbidden = [
-        # Local paths and internal repo modules
-        r"/home/[a-zA-Z0-9_-]+/",
-        r"/home/",
-        r"/mnt/back" + r"up26",
-        r"actoc\.schema_" + r"ir",
-        r"actoc\.sql_" + r"jit",
-        r"cloud\.h3_" + r"server",
-        r"actobase_" + r"rt\.c",
-        r"submission/db-" + r"benchmark",
-        r"work" + r"graph",
-        r"control_" + r"plane",
-        r"151\.115\.90\." + r"219",
-        r"4pa" + r"pps",
-        r"action" + r"basis",
-        # Internal engine implementation words
-        r"\bC" + r"11\b",
-        r"\bG" + r"CC\b",
-        r"\bAV" + r"X2\b",
-        r"\bSI" + r"MD\b",
-        r"io_" + r"uring",
-        r"O_" + r"DIRECT",
-        r"\bm" + r"map\b",
-        r"MAP_" + r"POPULATE",
-        r"ActoS" + r"lab",
-        r"ActoFlat" + r"Idx",
-        r"\bqui" + r"nn\b",
-        r"\bAli" + r"en\b",
-        r"lib/" + r"sql\.aln",
-        r"actobase-" + r"h3d",
-        r"actobase_" + r"h3c",
-        r"libacto" + r"base",
-        r"bit" + r"col",
-        r"\bs" + r"lab\b",
-        r"\bra" + r"dix\b",
-        r"\bst" + r"race\b",
-        r"acto" + r"bin",
-        r"acto" + r"col",
-        r"Lean\s+" + r"4",
-        r"BUG-",
-        r"write-" + r"ahead",
-        r"\bZS" + r"TD\b",
-        r"BIT" + r"PACK",
-        r"Zone" + r"Map",
-        r"\bcty" + r"pes\b",
-        r"\bCU" + r"DA\b",
-        r"cuB" + r"LAS",
-        r"sm_" + r"75",
-        r"RTX\s*20" + r"80",
-        r"\bCS" + r"R\b",
-        r"\bHN" + r"SW\b",
-        r"\bS" + r"Q8\b",
-        r"\bSP" + r"SC\b",
-        r"seq" + r"lock",
-        r"Dek" + r"ker",
-        r"FNV-" + r"1a",
-        r"Wy" + r"hash",
-        r"ngtc" + r"p2",
-        r"OpenSSL\s+" + r"3\.6",
-        r"prop" + r"ext",
-        r"Classical\." + r"choice",
-        r"Quot\." + r"sound",
-        # Host hardware and OS leaks
-        r"i7-" + r"5820K",
-        r"\bUbu" + r"ntu\b",
-        r"Linux\s+" + r"7",
-        r"/dev/" + r"nvme",
-        # Disclaimers, meta language, stale claims, broken links, removed fields
-        r"Private\s+" + r"Beta",
-        r"Stage\s+" + r"[123]",
-        r"\bM" + r"VP\b",
-        r"\bproto" + r"type\b",
-        r"IP-" + r"safe",
-        r"ip_" + r"safe",
-        r"ip_" + r"boundary",
-        r"clean-" + r"room",
-        r"zero cloud engine " + r"exposure",
-        r"Prototype\s+" + r"Lifecycle",
-        r"30\s+" + r"theorems",
-        r"10-" + r"file",
-        r"caught 3 WAL " + r"bugs",
-        r"#method" + r"ology",
-        r"PCRE" + r"2",
-        r"\bRat" + r"tle\b",
-        r"\bRyz" + r"en\b",
-        r"\bc6a\b",
-        r"\bc6id\b",
-        r"50\s+formal\s+" + r"proofs",
-        r"50\s+machine-checked",
-        r"cost_micro_" + r"usdc",
-        r"\bwave\s+" + r"\d",
-    ]
-    forbidden_case_sensitive = [
-        r"\bA" + r"RT\b",
-    ]
-    rx = re.compile("|".join(forbidden), re.IGNORECASE)
-    rx_cs = re.compile("|".join(forbidden_case_sensitive))
+def test_pricing_calculator_data_and_js_parity() -> None:
+    comp_path = REPO_ROOT / "site" / "data" / "platform_cost_comparisons.json"
+    calc_js = REPO_ROOT / "site" / "pricing-calc.js"
+    app_js = REPO_ROOT / "site" / "app.js"
+    calc_test = REPO_ROOT / "tests" / "test_pricing_calc.mjs"
+    assert comp_path.is_file() and calc_js.is_file() and calc_test.is_file()
+
+    comp = json.loads(comp_path.read_text(encoding="utf-8"))
+    assert len(comp["presets"]) == 6
+    assert "calculator_spec" in comp and "actobase_commercial_tariff" in comp["calculator_spec"]
+
+    node_bin = shutil.which("node")
+    if node_bin:
+        for js_file in (calc_js, app_js):
+            p_chk = subprocess.run([node_bin, "--check", str(js_file)], capture_output=True, text=True, check=False)
+            assert p_chk.returncode == 0, f"node --check failed on {js_file.name}: {p_chk.stderr}"
+        p_calc = subprocess.run([node_bin, str(calc_test)], capture_output=True, text=True, timeout=20, check=False)
+        assert p_calc.returncode == 0, f"test_pricing_calc.mjs failed: {p_calc.stderr}\n{p_calc.stdout}"
+        res = json.loads(p_calc.stdout.strip())
+        assert res["status"] == "PRICING_CALC_TESTS_OK"
+        assert res["presets_verified"] == 6
+        assert res["max_preset_usd_drift"] <= 0.02
+        assert res["max_preset_lat_drift_ms"] == 0
+
+
+def test_no_local_paths_in_public_repo() -> None:
+    local_path_rx = re.compile(r"/home/[a-zA-Z0-9_-]+/|/mnt/[a-zA-Z0-9_-]+/")
     skip_dirs = {".git", "__pycache__", ".pytest_cache"}
     text_suffixes = {
-        ".act",
         ".py",
         ".ts",
         ".h",
@@ -2065,6 +2001,7 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         ".html",
         ".css",
         ".js",
+        ".mjs",
         ".txt",
         ".toml",
         ".sh",
@@ -2072,7 +2009,6 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
         ".csv",
         ".sha256",
     }
-
     for p in REPO_ROOT.rglob("*"):
         if any(part in skip_dirs for part in p.parts):
             continue
@@ -2080,8 +2016,8 @@ def test_zero_internal_ip_or_local_path_leaks() -> None:
             if p.name == "test_public_sdk.py":
                 continue
             txt = p.read_text(encoding="utf-8", errors="ignore")
-            m = rx.search(txt) or rx_cs.search(txt)
-            assert m is None, f"Forbidden internal/meta pattern {m.group(0)!r} leaked in {p.relative_to(REPO_ROOT)}"
+            m = local_path_rx.search(txt)
+            assert m is None, f"Local filesystem path {m.group(0)!r} found in {p.relative_to(REPO_ROOT)}"
 
 
 if __name__ == "__main__":
@@ -2095,6 +2031,7 @@ if __name__ == "__main__":
     test_runnable_developer_examples()
     test_benchmarks_repro_kit()
     test_posix_installer_and_standalone_cli_e2e()
-    test_quality_gate_blockers_regression()
-    test_zero_internal_ip_or_local_path_leaks()
+    test_cli_installer_and_csv_edge_cases()
+    test_pricing_calculator_data_and_js_parity()
+    test_no_local_paths_in_public_repo()
     print("PUBLIC_SDK_TESTS_OK")

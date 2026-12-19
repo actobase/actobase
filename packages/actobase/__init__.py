@@ -26,7 +26,7 @@ from .client import (
     save_credentials,
 )
 
-__version__ = "1.2.0"
+__version__ = "1.4.0"
 
 _SCHEMA_EXPORTS = frozenset({"SUPPORTED_DTYPES", "Column", "IndexDef", "Schema", "Table"})
 _BINDINGS_EXPORTS = frozenset(

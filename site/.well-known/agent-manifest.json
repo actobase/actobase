@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "name": "actobase-agent-api",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "description": "Actobase CLI and Agent manifest exposing MCP-compatible tools and OpenAPI 3.1 HTTP/3 endpoints for 1-call instant signup, atomic project bootstrap, dual HTTP 402 (x402 + Stripe) settlement, typed SDK codegen, ACTOWIRE v1 binary ingest, local dev execution, and SQLite 3 / ClickBench parity SQL.",
   "cli_entrypoint": "actobase",
   "wire_protocol": {
@@ -1340,7 +1340,7 @@
     "openapi": "3.1.0",
     "info": {
       "title": "Actobase Cloud & HTTP/3 SQL API",
-      "version": "1.0.0",
+      "version": "1.4.0",
       "summary": "Schema-compiled cloud database over HTTP/3 (ALPN h3) and ACTOWIRE v1 binary framing with 1-call instant onboarding, atomic project bootstrap, and dual HTTP 402 (x402 + Stripe) billing."
     },
     "servers": [
@@ -2006,6 +2006,75 @@
             }
           }
         }
+      },
+      "/v1/pricing/comparisons": {
+        "get": {
+          "operationId": "getPricingComparisons",
+          "summary": "Fetch audited 2026 multi-platform cloud TCO and 10-query DB page latency comparisons across 6 realistic workload presets plus the client-side calculator_spec",
+          "parameters": [
+            {
+              "name": "preset",
+              "in": "query",
+              "required": false,
+              "description": "Optional preset identifier (indie_mvp, startup_saas, ai_rag_app, consumer_commerce, realtime_analytics, enterprise_global)",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Audited comparisons payload (supports ETag / 304 Not Modified and CORS)",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "304": {
+              "description": "Not Modified (ETag matched)"
+            },
+            "404": {
+              "description": "Unknown preset identifier"
+            }
+          }
+        }
+      },
+      "/v1/pricing/estimate": {
+        "post": {
+          "operationId": "estimatePricing",
+          "summary": "Evaluate custom full-stack monthly TCO (5 categories) and 10-query DB page latency across Actobase Integrated Same-Node Cloud and 8-10 cloud/PaaS stacks",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingEstimateRequest"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Computed multi-platform cost and latency estimate",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/PricingEstimateResponse"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Strict input validation error"
+            },
+            "429": {
+              "description": "Rate limit exceeded"
+            }
+          }
+        }
       }
     },
     "components": {
@@ -2478,6 +2547,130 @@
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/Table"
+              }
+            }
+          }
+        },
+        "PricingEstimateRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "logical_db_gb": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "default": 40
+            },
+            "qps": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 500000,
+              "default": 300
+            },
+            "mau": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50000000,
+              "default": 100000
+            },
+            "team_seats": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 5
+            },
+            "monthly_egress_gb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 500000,
+              "default": 1500
+            },
+            "monthly_egress_tb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 500
+            },
+            "num_vectors_m": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 500,
+              "default": 0
+            },
+            "vector_dim": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384,
+              "default": 0
+            },
+            "ha_replicas": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8,
+              "default": 1
+            },
+            "regions": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12,
+              "default": 1
+            },
+            "pitr_enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "has_analytics": {
+              "type": "boolean",
+              "default": false
+            },
+            "has_graph": {
+              "type": "boolean",
+              "default": false
+            },
+            "queries_per_page_request": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "app_vcpus": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 256
+            },
+            "app_memory_gb": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 2048
+            },
+            "app_requests_m": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            }
+          }
+        },
+        "PricingEstimateResponse": {
+          "type": "object",
+          "required": [
+            "schema_version",
+            "inputs",
+            "headline",
+            "platforms"
+          ],
+          "properties": {
+            "schema_version": {
+              "type": "string"
+            },
+            "inputs": {
+              "type": "object"
+            },
+            "headline": {
+              "type": "object"
+            },
+            "platforms": {
+              "type": "array",
+              "items": {
+                "type": "object"
               }
             }
           }

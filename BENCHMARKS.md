@@ -6,11 +6,13 @@ Core OLAP, OLTP, SQL parity, wire, and edge datasets are also published as machi
 
 ## Benchmark Policy & Compared Systems
 
-- **Testbed:** Dedicated 6-core Linux NVMe workstation with workstation-class GPU acceleration for GPU-enabled suites (all compared engines run on the same machine under identical workload inputs and thread affinity; idle baseline `2A` and multi-suite comparisons `2B–5` were collected in separate harness passes).
+- **Testbed:** Dedicated 6-core Linux SSD workstation with workstation-class GPU acceleration for GPU-enabled suites (all compared engines run on the same machine under identical workload inputs and thread affinity; idle baseline `2A` and multi-suite comparisons `2B–5` were collected in separate harness passes).
 - **Compared Systems:**
   - **Analytical OLAP:** RayforceDB v3.6.0 (`rayforce-py` v2.4.0), DuckDB v2.0.1, chDB (ClickHouse) v4.5.1, Apache DataFusion v55.0.0, Polars v2.2.0.
   - **Graph Analytics:** Kuzu v0.11.3, DuckDB v2.0.1, SQLite 3.
-  - **Vector Similarity Search:** USearch v2.26.6 (FP32 / FP16 / INT8), FAISS v1.16.1 (CPU Indexed ANN, Flat IP Exact, IVF-Flat), DuckDB v2.0.1, NumPy OpenBLAS.
+  - **Vector Similarity Search:** FAISS v1.16.1 (Quantized+Refine, Indexed FP32, Flat IP Exact), USearch v2.26.6 (FP32 / FP16), DuckDB v2.0.1.
+  - **Edge & Wire Networking:** Nginx 1.28.3, Bun 1.2.22, Go 1.24.1, Rust QUIC/HTTP3 Server.
+  - **Tiered Columnar Storage:** Apache Arrow IPC, Apache Parquet (Max Compression), DuckDB Native, Vortex Compact, Lance v2.1.
   - **Transactional OLTP:** redb, LMDB, SQLite 3 (WAL), fjall, RocksDB.
   - **Wire & Edge:** PyArrow IPC, JSON, `sql.js`, `duckdb-wasm`.
 - **Verification Policy:** 100% numeric and row-count parity verified against DuckDB (OLAP / Vector / Graph), Kuzu (Graph), and SQLite 3 (OLTP & SQL), with full contiguous result materialization across all analytical queries (including 4.0 GB `Q10` at 100M rows and 144 MB `J5` at 10M rows).
@@ -71,33 +73,32 @@ All engines executed sequentially in the same harness on identical `G1_1e7_1e2_0
 
 ---
 
-## 3. ClickBench Analytical SQL (`43/43` Full Native, `7/7` Multi-Engine Sweep & Auto Co-Optimization)
+## 3. ClickBench Analytical SQL (`43/43` Full Native, `7/7` Multi-Engine Sweep & Auto-Optimization)
 
 ### 3A. Full `43 / 43` (100.0%) Native ClickBench Suite (`500K × 105` Columns, Zero Fallback)
 
-All 43 official ClickBench queries execute natively (`0` fallback queries, `43 / 43` exact result parity with DuckDB v2.0.1, `5.56×` columnar compression `56.80 MB` vs `316.01 MB` raw, `4.63 ms` cold open across all 105 columns, plus `34 / 34` adversarial complex-SQL parity tests passed):
+All 43 official ClickBench queries execute natively (`0` fallback queries, `43 / 43` exact result parity with DuckDB v2.0.1, `5.56×` columnar compression `56.80 MB` vs `316.01 MB` raw, `12.49 ms` cold open across all 105 columns, plus `34 / 34` adversarial complex-SQL parity tests passed):
 
 | Metric (`Q0–Q42`, `5` Warm Trials) | Actobase Native | DuckDB v2.0.1 | Speedup vs DuckDB |
 |---|---:|---:|---:|
-| **Total 43-Query Warm Wall Time** | **164.26 ms** | 592.58 ms | **3.61×** (`39 / 43` queries faster) |
-| **Total 43-Query Warm Kernel Time** | **132.76 ms** | 592.58 ms | **4.46×** (`42 / 43` queries faster) |
-| **Geometric Mean Across All 43 Queries** | **3.89×** wall / **5.65×** kernel | `1.00×` | **3.89×** wall · **5.65×** kernel |
-| **Complex SQL Promoted Trio (`Q27`, `Q28`, `Q39`)** | **22.13 ms** (`18.82 ms` kernel) | 160.56 ms | **7.26×** total wall |
+| **Total 43-Query Warm Wall Time** | **202.46 ms** | 785.63 ms | **3.88×** (`41 / 43` queries faster) |
+| **Total 43-Query Warm Kernel Time** | **195.44 ms** | 785.63 ms | **4.02×** (`42 / 43` queries faster) |
+| **Geometric Mean Across All 43 Queries** | **4.64×** wall / **5.34×** kernel | `1.00×` | **4.64×** wall · **5.34×** kernel |
 
 Selected native highlights from the full 43-query run (`100%` exact parity):
 
 | Query | SQL Pattern | Actobase Wall (ms) | Actobase Kernel (ms) | DuckDB v2.0.1 (ms) | Wall / Kernel Speedup |
 |---|---|---:|---:|---:|---:|
-| **`Q28`** | `REGEXP_REPLACE` + `AVG(LENGTH)` + `HAVING` | **6.26** | **5.43** | 125.28 | **20.0×** / **23.1×** |
-| **`Q39`** | `CASE WHEN` GroupBy + `OFFSET 1000` | **11.21** | **9.91** | 27.88 | **2.49×** / **2.81×** |
-| **`Q27`** | `AVG(LENGTH)` + `HAVING` | **4.66** | **3.48** | 7.41 | **1.59×** / **2.13×** |
-| `Q1` | `COUNT(*) WHERE AdvEngineID <> 0` | **0.008** | **0.005** | 0.827 | **100.0×** / **179.1×** |
-| `Q0` | `SELECT COUNT(*) FROM hits` | **0.005** | **0.001** | 0.447 | **93.6×** / **571.3×** |
-| `Q29` | 90-column aggregate projection | **0.465** | **0.454** | 15.06 | **32.4×** / **33.2×** |
-| `Q20` | `LIKE '%google%'` substring filter | **0.478** | **0.181** | 13.40 | **28.0×** / **74.2×** |
-| `Q33` | High-cardinality `URL` GroupBy Top-10 | **0.789** | **0.430** | 15.17 | **19.2×** / **35.3×** |
-| `Q5` | `COUNT(DISTINCT SearchPhrase)` | **0.858** | **0.594** | 8.61 | **10.0×** / **14.5×** |
-| `Q23` | `SELECT *` 105-column Top-10 projection | **2.52** | **0.956** | 23.12 | **9.18×** / **24.2×** |
+| **`Q28`** | `REGEXP_REPLACE` + `AVG(LENGTH)` + `HAVING` | **3.99** | **3.89** | 130.42 | **32.7×** / **33.6×** |
+| **`Q1`** | `COUNT(*) WHERE AdvEngineID <> 0` | **0.026** | **0.011** | 3.55 | **138.3×** / **316.0×** |
+| **`Q6`** | `MIN(EventDate), MAX(EventDate)` | **0.015** | **0.007** | 1.76 | **116.0×** / **240.2×** |
+| **`Q29`** | 90-column aggregate projection | **0.245** | **0.233** | 21.76 | **88.8×** / **93.2×** |
+| **`Q0`** | `SELECT COUNT(*) FROM hits` | **0.017** | **0.002** | 0.452 | **26.4×** / **240.5×** |
+| **`Q37`** | High-fanout filtered URL ranking | **1.48** | **1.29** | 11.29 | **7.60×** / **8.73×** |
+| **`Q23`** | `SELECT *` 105-column Top-10 projection | **3.51** | **2.32** | 26.43 | **7.54×** / **11.4×** |
+| **`Q20`** | `LIKE '%google%'` substring filter | **1.78** | **1.70** | 13.00 | **7.29×** / **7.64×** |
+| **`Q12`** | `SearchPhrase <> ''` Top-10 GroupBy | **2.00** | **1.90** | 13.17 | **6.58×** / **6.92×** |
+| **`Q27`** | `AVG(LENGTH)` + `HAVING` | **3.84** | **3.73** | 9.18 | **2.39×** / **2.46×** |
 
 ### 3B. ClickBench 1M Multi-Engine Speed Sweep (`7` Queries, Full End-to-End Timing)
 
@@ -119,9 +120,9 @@ Selected native highlights from the full 43-query run (`100%` exact parity):
 | `R1` | `RegionID Rollup: GROUP BY RegionID ORDER BY SUM(AdvEngineID) DESC LIMIT 10` | `1.0674` | `3.4352` (DuckDB) | `3.22×` |
 | `Q12` | `SearchPhrase <> '' GROUP BY SearchPhrase ORDER BY COUNT(*) DESC LIMIT 10` | `0.8335` | `9.6792` (chDB) | `11.61×` |
 
-### 3C. Automated 105-Column Workload Co-Optimization
+### 3C. Automated 105-Column Workload Optimization
 
-- **Zero-Manual-Index Co-Optimization (`500K × 105` cols + `5/5` unseen holdout parity):** Automatically clusters on `(CounterID, EventDate)` and assigns per-column storage profiles (`11` Speed · `4` Balanced · `90` Archive), achieving **`792.6 ms`** weighted workload latency vs DuckDB v2.0.1 in-memory `6,007.6 ms` (**7.58×**) and DuckDB Parquet `12,709.0 ms` (**16.03×**), while preserving `100%` parity across all `5 / 5` unseen ad-hoc holdout queries and live incremental inserts.
+- **Zero-Manual-Index Automated Optimization (`500K × 105` cols + `5/5` unseen holdout parity):** Automatically clusters on `(CounterID, EventDate)` and assigns per-column storage profiles (`11` Speed · `4` Balanced · `90` Archive), achieving **`792.6 ms`** weighted workload latency vs DuckDB v2.0.1 in-memory `6,007.6 ms` (**7.58×**) and DuckDB Parquet `12,709.0 ms` (**16.03×**), while preserving `100%` parity across all `5 / 5` unseen ad-hoc holdout queries and live incremental inserts.
 
 ---
 
@@ -143,19 +144,21 @@ Power-law scale-free directed graph (`100,000` vertices, `2,000,000` edges, mean
 
 ## 5. Vector Similarity Search & GPU-Accelerated Analytics
 
-### 5A. `100K × 768d` FP32 Embeddings (`Top-10`, `1,000`-Query Batch, `6` Cores)
+### 5A. `100K × 768d` Embeddings (`Top-10`, `1,000`-Query Batch, `6` Cores) — CPU & GPU SOTA
 
-| Engine & Mode | Single-Query p50 | Batch Throughput (QPS) | Recall@10 | Notes |
-|---|---:|---:|---:|---|
-| **Actobase GPU Exact** (`batch=256` / `1,000`) | **0.668 ms** (`480.6 GB/s`) | **47,440 QPS** / **42,709 QPS** | **100.0%** | **24.6×** at `batch=1,000` vs FAISS Flat Exact (`1,737 QPS`) · **5.22×** peak vs USearch FP32 ANN |
-| **Actobase CPU Indexed ANN (Fast)** | **0.237 ms** | **16,378 QPS** | **99.45%** | Zero-copy unified engine (no separate vector service) |
-| **Actobase CPU Indexed ANN (High-Accuracy)** | **0.282 ms** | **13,188 QPS** | **99.86%** | **1.45×** vs USearch v2.26.6 FP32 (`9,083 QPS`) · **704×** vs DuckDB cosine / **782×** vs DuckDB dot |
-| **Actobase Filtered Hybrid ANN (`10%` Predicate)** | **0.427 ms** | **9,521 QPS** | **99.96%** | `100%` predicate compliance · **58.6×** vs DuckDB filtered (`25.03 ms`; High-Accuracy: `8,110 QPS`, `48.2×`) |
-| **Actobase Quantized 8-Bit + 4× Exact Rerank** | **2.926 ms** | **1,777 QPS** | **100.0%** | `3.96×` memory compression (`77.6 MB` vs `307.2 MB`) |
-| **FAISS v1.16.1** CPU Indexed ANN (High-Accuracy) | 0.228 ms | 14,207 QPS | 99.97% | Standalone library (`1.08×` faster than Actobase CPU ANN; Actobase is `0.93×` of FAISS) |
-| **USearch v2.26.6** FP32 (High-Accuracy) | 0.450 ms | 9,083 QPS | 99.94% | FP16: `10,153 QPS` (`99.92%`) · INT8: `19,869 QPS` (`91.93%`) |
-| **FAISS v1.16.1** CPU Flat IP Exact | 19.768 ms | 1,737 QPS | 100.0% | `575.8 ms` / 1,000 queries |
-| **DuckDB v2.0.1** Exact Cosine / Dot | 198.29 / 220.14 ms | ~5 QPS | 100.0% | `25.03 ms` at `10%` filtered selectivity |
+**15-Round Interleaved Cold-L3 CPU Shootout (`≥ 99.5%` Recall@10) & Warm Matched-Recall Sweep:**
+
+| Engine & Mode | Cold-L3 QPS (`≥99.5%`) | Warm QPS (`≥99.5%`) | Warm QPS (`≥99.8%`) | Recall@10 | Advantage |
+|---|---:|---:|---:|---:|---|
+| **Actobase CPU Quantized + Exact Rerank** | **38,697 QPS** | **56,708 QPS** (`0.139 ms` p50) | **46,232 QPS** (`0.115 ms` p50) | **99.69% / 99.91%** | **1.94×** vs FAISS Quantized · **2.29×** vs FAISS FP32 · **4.30×** vs USearch FP32 (cold-L3) |
+| **Actobase CPU Indexed (FP32)** | **18,838 QPS** | **20,906 QPS** (`0.160 ms` p50) | **17,724 QPS** | **99.67% / 99.92%** | **1.11×** vs FAISS FP32 · **1.40×** vs USearch FP16 · **2.09×** vs USearch FP32 (cold-L3) |
+| **Actobase GPU Exact** (`batch=256` / `1,000`) | — | **47,440 / 42,709 QPS** | — | **100.0%** | **24.6×** at `batch=1,000` vs FAISS Flat Exact (`1,737 QPS`) |
+| **Actobase Filtered Hybrid (`10%` Predicate)** | — | **9,521 QPS** (`0.427 ms` p50) | — | **99.96%** | `100%` predicate compliance · **58.6×** vs DuckDB filtered (`25.03 ms`) |
+| **FAISS v1.16.1** Quantized + Refine | 19,923 QPS | 33,384 QPS | 24,987 QPS | 99.51% / 99.97% | Standalone library |
+| **FAISS v1.16.1** Indexed (FP32) | 16,918 QPS | 19,940 QPS | 16,835 QPS | 99.55% / 99.90% | Standalone library |
+| **USearch v2.26.6** Indexed (FP16) | 13,429 QPS | 17,920 QPS | 14,606 QPS | 99.57% / 99.85% | Standalone library |
+| **USearch v2.26.6** Indexed (FP32) | 9,005 QPS | 13,126 QPS | 11,412 QPS | 99.65% / 99.81% | Standalone library |
+| **FAISS v1.16.1** CPU Flat IP Exact | — | 1,737 QPS (`19.77 ms` p50) | — | 100.0% | `575.8 ms` / 1,000 queries |
 
 ### 5B. Larger-Scale GPU-Accelerated Vector & Columnar Analytics
 
@@ -167,11 +170,11 @@ Power-law scale-free directed graph (`100,000` vertices, `2,000,000` edges, mean
 
 ---
 
-## 6. Transactional OLTP: Durable NVMe, MVCC/SSI (`Hermitage 7/7`) & Mixed HTAP
+## 6. Transactional OLTP: Durable Storage, MVCC/SSI (`Hermitage 7/7`) & Mixed HTAP
 
-### 6A. Durable NVMe OLTP (`300,000` Accounts, `T=6` & `T=1`)
+### 6A. Durable Storage OLTP (`300,000` Accounts, `T=6` & `T=1`)
 
-All engines run with persistent NVMe durability enabled and verified final balance checksums:
+All engines run with persistent fsync durability enabled and verified final balance checksums:
 
 | Workload | Actobase | Fastest Rival | Additional Rivals |
 |---|---:|---:|---|
@@ -187,7 +190,7 @@ All engines run with persistent NVMe durability enabled and verified final balan
 
 | MVCC/SSI Workload | Actobase | LMDB | SQLite (WAL) | Speedup |
 |---|---:|---:|---:|---|
-| **Durable NVMe Transfers (`T=6`, fsync)** | **2,289 TPS** (`2.66 ms` p50) | 340 TPS | 126 TPS | **6.73×** vs LMDB · **18.12×** vs SQLite |
+| **Durable Storage Transfers (`T=6`, fsync)** | **2,289 TPS** (`2.66 ms` p50) | 340 TPS | 126 TPS | **6.73×** vs LMDB · **18.12×** vs SQLite |
 | **In-Memory Transfers (`T=1`)** | **765,909 TPS** (`1.11 µs` p50) | 128,312 TPS | 76,679 TPS | **5.97×** vs LMDB · **9.99×** vs SQLite |
 | **In-Memory Transfers (`T=6`)** | **398,190 TPS** (`1.97 µs` p50) | 66,644 TPS | 17,965 TPS | **5.97×** vs LMDB · **22.17×** vs SQLite |
 | **Ordered Range Scans (`300K` accts, `LIMIT 50`, `T=6`)** | **1.82M q/s** (`1.52 µs` p50) | 1.67M q/s | 281.8K q/s | **1.09×** vs LMDB · **6.44×** vs SQLite |
@@ -203,9 +206,22 @@ All engines run with persistent NVMe durability enabled and verified final balan
 - **Online `DROP FIELD` (`64 B`) & `WIDEN TYPE (i32 → i64)`:** **`1.89 µs`** and **`1.61 µs`** cutover pauses, **`51.5%`** total memory footprint reclaimed online.
 - **Automatic Workload-Adaptive Layout (`Row ↔ Hot/Cold Split ↔ Columnar`):** **`1.06–1.51 µs`** online cutover, **`0`** hysteresis flaps, **`2.03×`** faster than static columnar on wide OLTP (`22.35M ops/s`), **`1.28×`** faster than static row on hot-subset mixed workloads (`30.53M ops/s`), and **`18.81×`** faster than static row on narrow analytical scans — `100%` exact checksum parity across all transitions.
 
-### 7B. Unified Multi-Tenant RLS Isolation & Reactive Fanout (`20` Tenants)
+### 7B. Unified Hot-to-Archive Tiered Storage (`200K × 105 cols` Web Analytics & `1M × 12 cols` Time-Series)
 
-- **Adversarial Multi-Tenant RLS Isolation:** **`10 / 10` core attack vectors blocked** (`0` cross-tenant rows leaked across OLTP, vector search, graph traversal with `200` adversarial cross-tenant bridge edges quarantined, columnar OLAP, **`54 / 54`** SQL injection, UNION/subquery & RBAC bypass payloads blocked, and reactive subscriptions).
+One unified storage format dominates all tested columnar storage engines (`Arrow IPC`, `Apache Parquet Max Compression`, `DuckDB Native`, `Vortex Compact`, `Lance v2.1`) on the full-materialized 2D Pareto frontier (`bytes/row` vs full open+alloc+decode latency):
+
+| Storage Tier / Engine | Web Analytics (`200K × 105c`) | Time-Series (`1M × 12c`) | Advantage |
+|---|---:|---:|---|
+| **Actobase Hot (Zero-Copy Scan)** | **46.0 GB/s** (`3.97 ms`) | **43.5 GB/s** (`4.26 ms`) | **1.84×** faster than Arrow IPC Zero-Copy (`7.31 ms` wide analytics) |
+| **Actobase Warm Speed** | **5.44×** @ **12.01 GB/s** (`15.2 ms`) | **4.21×** @ **9.01 GB/s** (`20.6 ms`) | Sub-25 ms full open+alloc+decode |
+| **Actobase Warm Balanced** | **8.11×** @ **5.99 GB/s** (`30.5 ms`) | **6.57×** @ **5.41 GB/s** (`34.2 ms`) | **8.0×** faster & `10.0%` smaller than Parquet Max Comp. (wide) · **12.3×** faster (time-series) |
+| **Actobase Deep Archive** | **9.42×** (`97.0 B/row` · `141.4 ms`) | **7.88×** (`23.5 B/row` · `204.7 ms`) | **8.5%–21.2% smaller** & **2.2×–2.4× faster** to decode than Vortex Compact |
+| **Hybrid Live-Tiered File** | `0.82 ms` cold / `0.29 ms` warm | `0.80 ms` cold / `0.90 ms` warm | **8.4×–14.0×** (cold) / **12.4×–23.4×** (warm) vs 65K-RG Parquet pushdown · `6.45 GB/s` live column promote |
+
+### 7C. Unified Multi-Tenant RLS Isolation, `512`-Tenant Live Key Rotation & Reactive Fanout
+
+- **512 Live Tenants/Node & Zero-Downtime Key Rotation:** **`512 / 512`** simultaneous active tenants per node (`0` errors), **`0.25 ms`** wait-free key-rotation sync (`0` process restarts), with `100%` tenant SQL table preservation across key rotation and full restart survival.
+- **Adversarial Multi-Tenant RLS Isolation (`20` Tenants):** **`10 / 10` core attack vectors blocked** (`0` cross-tenant rows leaked across OLTP, vector search, graph traversal with `200` adversarial cross-tenant bridge edges quarantined, columnar OLAP, **`54 / 54`** SQL injection, UNION/subquery & RBAC bypass payloads blocked, and reactive subscriptions).
 - **Transactional Reactive Fanout (`100` live subscribers, `1,000` transfers, `52,000` deliveries):** **`186.2 µs`** commit-to-subscriber p50 (`535.6 µs` p99), **`0`** phantom notifications on aborted/conflicted transactions, **`100%`** materialized-view balance reconciliation.
 - **Combined 1-Call Hybrid Endpoint (MVCC Transfer + Reactive + Filtered Vector Top-10 + 2-Hop Graph under RLS):** **`1.27 ms` p50** end-to-end (`116 µs` OLTP transfer + reactive, `969 µs` filtered vector top-10, `134 µs` 2-hop trusted graph).
 
@@ -231,7 +247,20 @@ All engines run with persistent NVMe durability enabled and verified final balan
 
 ---
 
-## 9. Wire Protocol, Cloud HTTP/3, Edge WebAssembly & Agent Onboarding
+## 9. Unified 6-Protocol Edge & Wire Networking, Edge WebAssembly & Agent Onboarding
+
+### 9A. Unified 6-Protocol Server (`0` Hot-Path Allocs · `0` Locks · `10.97 MiB` Idle RSS)
+
+| Protocol | Actobase Unified Server | Fastest Rival | Additional Rivals |
+|---|---:|---:|---|
+| **HTTP/1.1 (`64` conn)** | **271,216 QPS** | Nginx 1.28.3 `189,269 QPS` (**1.43×**) | Bun 1.2.22 `122,683` (`2.21×`) · Go 1.24.1 `98,110` (`2.76×`) |
+| **HTTP/2 TLS (`4×32` mux)** | **137,703 QPS** (`744 µs` p50) | Nginx 1.28.3 `78,577 QPS` (**1.75×**) | Go 1.24.1 `57,500` (`2.39×`) · Actobase `h2c` `309,676 QPS` |
+| **HTTP/3 QUIC (`4×32` mux)** | **290,207 QPS** (`191 µs` p50) | Nginx 1.28.3 `211,122 QPS` (**1.37×**) | `/ping`: Actobase `287,547` vs Nginx `165,010` (**1.74×**) & Rust HTTP/3 `91,238` (**3.15×**) |
+| **WebSockets RFC 6455 (`64 B`, `4×16`)** | **1,574,977 msg/s** (`37.2 µs` p50) | Go 1.24.1 `1,273,623 msg/s` (**1.24×**) | Bun 1.2.22 `1,141,633` (`1.38×`) · Nginx WS `738,351` (`2.13×`) |
+| **WebTransport over HTTP/3** | **238,487 QPS** BiDi · **221,589 QPS** Dgrams | Native unified support (`0` errors) | `46.6 µs` BiDi serial p50 · `36.2 µs` RFC 9221 datagram p50 |
+| **Raw Binary Wire (`64 B`, TCP)** | **2,012,866 QPS** (`30.3 µs` p50) | Go 1.24.1 `1,347,950 QPS` (**1.49×**) | UDP: Actobase `208,677 QPS` vs Go `87,393 QPS` (**2.39×**) |
+
+### 9B. `ACTOWIRE v1`, Edge WebAssembly & Agent Onboarding
 
 - **`ACTOWIRE v1` Binary Wire (`1M` rows):** `36.02 MB` (`2.31×` smaller than `83.04 MB` JSON), **`0.485 ms` zero-copy decode (`74.27 GB/s`, `2,687×` faster than JSON `1,303.33 ms`, `1.80×` faster than PyArrow IPC `0.873 ms`)**.
 - **Encrypted HTTP/3 Cloud Latency (`ALPN h3`, TLS 1.3):** `0.257 ms` `GET /ping` p50, `0.698 ms` 100K-row query p50, `5.68 ms` 10M-row query p50.

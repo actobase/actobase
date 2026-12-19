@@ -47,7 +47,7 @@ from .client import (
     save_credentials,
 )
 
-CLI_VERSION = "1.2.0"
+CLI_VERSION = "1.4.0"
 MANIFEST_PATH = CLI_DIR / "agent_manifest.json"
 
 _VALID_TARGETS = ("python", "typescript", "c")
