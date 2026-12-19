@@ -2043,7 +2043,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     }
 
     try {
-      const resp = await fetch("./bench_data.json", { cache: "no-cache" });
+      const resp = await fetch("./bench_data.json?v=20261219-v142", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       state.data = await resp.json();
       renderHeroAndStatic(state.data);
