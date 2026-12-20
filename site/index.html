@@ -16,7 +16,7 @@
   <meta name="twitter:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads, $19/mo Starter, and $0/viewer BI.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261220-v247">
+  <link rel="stylesheet" href="/styles.css?v=20261220-v248">
   <script>
   (function(){var r=document.documentElement;try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")r.dataset.theme=t;}catch(_){}var p=location.pathname.replace(/\/+$/,"")||"/";r.dataset.route=p==="/docs"||p.indexOf("/docs/")===0?"docs":p==="/calculator/bi"?"bi":p==="/calculator"?"calculator":p==="/pricing"?"pricing":p==="/benchmarks"||p.indexOf("/benchmarks/")===0?"benchmarks":p==="/architecture"?"architecture":p==="/quickstart"?"quickstart":"home";})();
   </script>
@@ -645,7 +645,7 @@
           <div class="eyebrow">Unified Pricing &amp; Calculator</div>
           <h2 class="section-title">One predictable bill. $0/viewer BI included in every tier.</h2>
           <p class="section-sub">
-            App hosting, database, analytics, and unlimited-viewer live BI on a single invoice—no separate BI seat taxes and no surprise add-ons.
+            App hosting, database, built-in Edge HTTP/3 proxy, unified monitoring, analytics, and unlimited-viewer live BI on a single invoice&mdash;no separate seat taxes and no surprise add-ons.
           </p>
         </div>
 
@@ -952,11 +952,35 @@
           </article>
         </div>
 
+        <div class="platform-pillars-grid" aria-label="Included single-node platform capabilities">
+          <article class="platform-pillar-card">
+            <span class="platform-pillar-tag">Multi-Tenant Hosting</span>
+            <h3>Isolated App Runtimes</h3>
+            <p>Run native binaries, Bun/Node, Python, or containers side by side with per-tenant memory/CPU quotas, dedicated OS user isolation, health probes, and atomic zero-downtime rollbacks.</p>
+          </article>
+          <article class="platform-pillar-card">
+            <span class="platform-pillar-tag">Same-Node DB</span>
+            <h3>Zero-Code-Change Binding</h3>
+            <p>Auto-provisions isolated tenant database namespaces and injects local IPC (<strong>13.45&nbsp;&mu;s</strong>), drop-in Postgres wire (<strong>52.9K&nbsp;QPS</strong>), and HTTP/3 credentials automatically.</p>
+          </article>
+          <article class="platform-pillar-card">
+            <span class="platform-pillar-tag">Edge Reverse Proxy</span>
+            <h3>Built-In HTTP/3 &amp; PQ TLS</h3>
+            <p>Native HTTP/1.1, HTTP/2, and HTTP/3 (QUIC + hybrid post-quantum TLS&nbsp;1.3) with multi-domain SNI routing, WebSocket tunneling, SSE streaming, rate limits, and atomic reloads.</p>
+          </article>
+          <article class="platform-pillar-card">
+            <span class="platform-pillar-tag">Observability</span>
+            <h3>Unified Monitoring &amp; SLOs</h3>
+            <p>W3C <code>traceparent</code> propagation, Prometheus <code>/metrics</code> scraping, automated error-budget tracking, and live <strong>$0/viewer</strong> BI dashboards included in every tier.</p>
+          </article>
+        </div>
+
         <div class="coloc-cta">
-          <a class="btn btn-primary btn-sm" href="/calculator">Compare Your Workload &rarr;</a>
+          <a class="btn btn-primary btn-sm" href="/docs/hosting">Read Hosting &amp; Edge Guide &rarr;</a>
+          <a class="btn btn-outline btn-sm" href="/calculator">Compare Your Workload</a>
           <a class="btn btn-outline btn-sm" href="/bi/">Try Live BI Preview (2D / 3D)</a>
-          <a class="btn btn-ghost btn-sm" href="/vs/supabase/">Actobase vs Supabase</a>
-          <a class="btn btn-ghost btn-sm" href="/vs/vercel/">Actobase vs Vercel</a>
+          <a class="btn btn-ghost btn-sm" href="/vs/supabase/">vs Supabase</a>
+          <a class="btn btn-ghost btn-sm" href="/vs/vercel/">vs Vercel</a>
         </div>
       </div>
     </section>
@@ -1123,7 +1147,7 @@ actobase sql "SELECT 42 AS answer"</pre>
 
   <script src="/model-d-calc.js?v=20261220-v240"></script>
   <script src="/sla-calc.js?v=20261220-v247"></script>
-  <script src="/docs.js?v=20261220-v241"></script>
-  <script src="/app.js?v=20261220-v247"></script>
+  <script src="/docs.js?v=20261220-v248"></script>
+  <script src="/app.js?v=20261220-v248"></script>
 </body>
 </html>

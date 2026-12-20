@@ -4615,3 +4615,54 @@ html[data-theme="light"] .kpi-cell::before {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Single-Node Platform Pillars Grid */
+.platform-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.platform-pillar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.platform-pillar-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-bright);
+}
+.platform-pillar-card h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+.platform-pillar-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.platform-pillar-card code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text);
+}
+@media (max-width: 960px) {
+  .platform-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .platform-pillars-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

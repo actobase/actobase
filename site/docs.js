@@ -358,12 +358,70 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
       ],
     },
     {
+      path: "/docs/hosting",
+      group: "Platform",
+      navLabel: "App Hosting & Edge",
+      title: "Single-Node App Hosting, Same-Node DB & Edge HTTP/3",
+      summary: "Run multi-tenant apps right beside your database with zero-code-change IPC/PGWire bindings, a built-in HTTP/3 reverse proxy, and unified monitoring.",
+      keywords: "hosting multi-tenant same-node ipc pgwire edge http3 quic reverse proxy sni websocket monitoring prometheus traceparent slo",
+      sections: [
+        {
+          heading: "Multi-Tenant App Hosting on One Node",
+          body: `
+            <p>Host multiple production applications on a single isolated host without a separate orchestrator or external PaaS fees:</p>
+            <ul>
+              <li><strong>Arbitrary runtimes:</strong> native binaries, Bun/Node, Python, and container workloads share the same declarative lifecycle.</li>
+              <li><strong>Per-tenant isolation:</strong> dedicated OS user boundaries, explicit memory/CPU/task quotas, health probes, and atomic symlink release swaps with fast rollback.</li>
+              <li><strong>No hidden seat or egress hops:</strong> app traffic stays on the same machine as your data, eliminating cross-vendor internal RTT and double billing.</li>
+            </ul>`,
+        },
+        {
+          heading: "Zero-Code-Change Same-Node Database",
+          body: `
+            <p>Every hosted app automatically receives an isolated tenant database namespace and environment bindings—zero manual DSN wrangling:</p>
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead><tr><th>Transport</th><th>Measured Local Latency</th><th>Best For</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Local IPC</strong></td><td><code>13.45 &mu;s</code> p50</td><td>Latency-critical app handlers and live dashboards on the same host</td></tr>
+                  <tr><td><strong>Postgres Wire v3.0</strong></td><td><code>52.9K QPS</code> local</td><td>Drop-in existing ORMs, drivers, and migrations with zero code changes</td></tr>
+                  <tr><td><strong>HTTP/3 SQL API</strong></td><td><code>323.64 &mu;s</code> loopback</td><td>Remote services, edge workers, and autonomous agents</td></tr>
+                </tbody>
+              </table>
+            </div>`,
+        },
+        {
+          heading: "Built-In Edge HTTP/3 Reverse Proxy",
+          body: `
+            <ul>
+              <li><strong>HTTP/1.1, HTTP/2 &amp; HTTP/3 (QUIC):</strong> native termination with hybrid post-quantum TLS&nbsp;1.3 (<code>X25519MLKEM768</code>) and zero extra proxy hops.</li>
+              <li><strong>Multi-domain SNI routing:</strong> serve exact and wildcard virtual hosts, longest-prefix routes, redirects, safe prefix rewrites, and static assets from one binary.</li>
+              <li><strong>Full-duplex &amp; streaming ready:</strong> bidirectional WebSocket tunneling, unbuffered SSE streams, per-route body caps, rate limiting, and atomic reload.</li>
+            </ul>`,
+        },
+        {
+          heading: "Unified Monitoring &amp; SLOs",
+          body: `
+            <ul>
+              <li><strong>End-to-end tracing:</strong> W3C <code>traceparent</code> propagation flows from the edge proxy through your app to database metrics.</li>
+              <li><strong>Prometheus &amp; error budgets:</strong> token-gated <code>/metrics</code> endpoints feed unified uptime checks, error-budget tracking, and <strong>$0/viewer</strong> live BI dashboards.</li>
+            </ul>`,
+          code: {
+            lang: "bash",
+            label: "Scaffold a Local Service in <200 ms",
+            text: `actobase new my-billing --template invoice-api
+# Emits app.py (SQLite WAL, integer cents, Bearer auth, /metrics), .env.example, README.md`,
+          },
+        },
+      ],
+    },
+    {
       path: "/docs/security",
       group: "Trust & Verification",
       navLabel: "Security & Proofs",
       title: "Security, Isolation & Reproducible Benchmarks",
-      summary: "Per-customer row isolation, TLS 1.3 + SCRAM-SHA-256, 403 machine-checked protocol proofs, and black-box reproduction scripts.",
-      keywords: "security rls isolation tls scram key rotation formal proofs verification 403 benchmarks repro sha256",
+      summary: "Per-customer row isolation, TLS 1.3 + SCRAM-SHA-256, 1,931 machine-checked protocol checks, and black-box reproduction scripts.",
+      keywords: "security rls isolation tls scram key rotation formal proofs verification 1931 benchmarks repro sha256",
       sections: [
         {
           heading: "Multi-Tenant Isolation & Auth",
@@ -375,9 +433,9 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
             </ul>`,
         },
         {
-          heading: "403 Machine-Checked Proofs",
+          heading: "1,931 Machine-Checked Protocol Checks",
           body: `
-            <p>Core protocol and algorithm models across <strong>11 verified modules</strong> are mathematically machine-checked with <strong>0 unproved assumptions</strong>, <strong>0 custom axioms</strong>, and <strong>17/17 adversarial mutations rejected</strong>—covering storage pruning (30), crash recovery (20), strict-serializable MVCC/SSI (17), auth hot-reload (14), multi-tenant non-interference (16), online schema evolution (16), certified zero-overlap visualization (41), platform invariants (58), distributed consensus &amp; autoscaling (59), incremental views/migration/PG wire/edge WebAssembly (67), and distributed 2PC/COW branching/remote caching/metering (65).</p>
+            <p>Core protocol and algorithm models across <strong>35 verified modules</strong> are mathematically machine-checked with <strong>0 unproved assumptions</strong> and <strong>0 custom axioms</strong>—covering the original 11 core storage, recovery, MVCC/SSI, auth, RLS, schema evolution, certified layout, consensus, streaming, 2PC, and metering pillars (403 checks, 17/17 mutations rejected) plus 24 extended platform, security, SQL, and governance modules (1,528 additional checks, 0 unproved).</p>
             <p class="doc-callout"><strong>Model scope:</strong> These proofs verify the mathematical protocol and algorithm models. Fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model and are tested separately with deterministic fault injection (<code>120/120</code> seeds, <code>600</code> crash recoveries, <code>0</code> failures).</p>`,
         },
         {

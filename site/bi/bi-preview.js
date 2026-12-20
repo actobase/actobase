@@ -1015,6 +1015,107 @@
     }
   }
 
+  function serializeStateToNl() {
+    const meta = DATASETS[state.dsId];
+    const parts = [];
+    for (const dim of ["region", "segment", "cohort", "status", "period"]) {
+      const sorted = Array.from(state.filters[dim]).sort((a, b) => a - b);
+      if (sorted.length) {
+        parts.push(sorted.map((idx) => meta.dims[dim][idx]).join(" + "));
+      }
+    }
+    if (state.minM1 !== null) {
+      const val = meta.m1Format === "money" ? `$${state.minM1}` : String(state.minM1);
+      parts.push(`> ${val}`);
+    }
+    if (state.maxM1 !== null) {
+      const val = meta.m1Format === "money" ? `$${state.maxM1}` : String(state.maxM1);
+      parts.push(`< ${val}`);
+    }
+    if (state.minM2 !== null) {
+      parts.push(`m2 > ${state.minM2}`);
+    }
+    if (state.sortCol && state.sortDir && state.sortDir !== "none" && state.lastIr && state.lastIr.sort) {
+      parts.push(`sort ${state.sortCol} ${state.sortDir}`);
+    }
+    if (state.nlLimit !== null) {
+      parts.push(`limit ${state.nlLimit}`);
+    }
+    return parts.join(" ");
+  }
+
+  function syncNlInputFromState(force) {
+    const nlIn = document.getElementById("nl-input");
+    if (!nlIn) return;
+    if (!force && document.activeElement === nlIn) return;
+    nlIn.value = serializeStateToNl();
+  }
+
+  function renderNlActiveChips() {
+    const box = document.getElementById("nl-active-chips");
+    if (!box) return;
+    const meta = DATASETS[state.dsId];
+    clear(box);
+    const items = [];
+    for (const dim of ["period", "region", "segment", "cohort", "status"]) {
+      const sorted = Array.from(state.filters[dim]).sort((a, b) => a - b);
+      for (const idx of sorted) {
+        items.push({
+          label: `${meta.dims[dim][idx]}`,
+          title: `Remove ${dim} filter ${meta.dims[dim][idx]}`,
+          remove: () => {
+            state.filters[dim].delete(idx);
+            state.page = 0;
+            syncNlInputFromState(true);
+            syncUrl();
+            renderAll();
+          },
+        });
+      }
+    }
+    if (state.minM1 !== null) {
+      items.push({
+        label: `${meta.m1Label} > ${fmtMetric(state.minM1, meta.m1Format)}`,
+        title: `Remove minimum ${meta.m1Label} filter`,
+        remove: () => { state.minM1 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); },
+      });
+    }
+    if (state.maxM1 !== null) {
+      items.push({
+        label: `${meta.m1Label} < ${fmtMetric(state.maxM1, meta.m1Format)}`,
+        title: `Remove maximum ${meta.m1Label} filter`,
+        remove: () => { state.maxM1 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); },
+      });
+    }
+    if (state.minM2 !== null) {
+      items.push({
+        label: `${meta.m2Label} > ${state.minM2}`,
+        title: `Remove minimum ${meta.m2Label} filter`,
+        remove: () => { state.minM2 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); },
+      });
+    }
+    if (state.nlLimit !== null) {
+      items.push({
+        label: `limit ${state.nlLimit}`,
+        title: "Remove row limit",
+        remove: () => { state.nlLimit = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); },
+      });
+    }
+    if (!items.length) {
+      box.appendChild(el("span", { class: "nl-chips-empty" }, "No active filters — click a chart, legend, or type above to add removable chips"));
+      return;
+    }
+    box.appendChild(el("span", { class: "nl-chips-label" }, "Active:"));
+    for (const it of items) {
+      const btn = el("button", { class: "nl-active-chip", type: "button", "aria-label": it.title }, `${it.label} ×`);
+      btn.addEventListener("click", it.remove);
+      box.appendChild(btn);
+    }
+    const clr = el("button", { class: "nl-clear-chip", type: "button" }, "Clear all");
+    clr.addEventListener("click", () => resetFilters());
+    box.appendChild(clr);
+  }
+
   function renderFilterChips() {
     const meta = DATASETS[state.dsId];
     const chips = document.getElementById("filter-chips");
@@ -1032,19 +1133,19 @@
     if (state.minM1 !== null) {
       totalChips++;
       const b = el("button", { class: "filter-chip", type: "button" }, `${meta.m1Label} > ${fmtMetric(state.minM1, meta.m1Format)} ×`);
-      b.addEventListener("click", () => { state.minM1 = null; state.page = 0; renderAll(); });
+      b.addEventListener("click", () => { state.minM1 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); });
       chips.appendChild(b);
     }
     if (state.maxM1 !== null) {
       totalChips++;
       const b = el("button", { class: "filter-chip", type: "button" }, `${meta.m1Label} < ${fmtMetric(state.maxM1, meta.m1Format)} ×`);
-      b.addEventListener("click", () => { state.maxM1 = null; state.page = 0; renderAll(); });
+      b.addEventListener("click", () => { state.maxM1 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); });
       chips.appendChild(b);
     }
     if (state.minM2 !== null) {
       totalChips++;
       const b = el("button", { class: "filter-chip", type: "button" }, `${meta.m2Label} > ${state.minM2} ×`);
-      b.addEventListener("click", () => { state.minM2 = null; state.page = 0; renderAll(); });
+      b.addEventListener("click", () => { state.minM2 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); });
       chips.appendChild(b);
     }
     if (!totalChips) {
@@ -1060,6 +1161,8 @@
     document.querySelectorAll(".chart-card[data-window]").forEach((card) => {
       card.classList.toggle("is-filtered", !!winMap[card.dataset.window]);
     });
+    renderNlActiveChips();
+    syncNlInputFromState(false);
   }
 
   function renderKpis() {

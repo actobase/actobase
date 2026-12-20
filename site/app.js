@@ -1808,6 +1808,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     "/docs/sdks": { docsPath: "/docs/sdks", title: "SDKs, Edge & Agents — Actobase Docs" },
     "/docs/console-and-bi": { docsPath: "/docs/console-and-bi", title: "Console & Built-In BI — Actobase Docs" },
     "/docs/migrate": { docsPath: "/docs/migrate", title: "Migrate & Branch — Actobase Docs" },
+    "/docs/hosting": { docsPath: "/docs/hosting", title: "App Hosting, Same-Node DB & Edge — Actobase Docs" },
     "/docs/security": { docsPath: "/docs/security", title: "Security & Verification — Actobase Docs" },
     "/calculator": { elId: "calculator", offset: 84, title: "Unified Pricing & TCO Calculator — Actobase" },
     "/calculator/bi": { elId: "calculator", offset: 84, title: "Built-In $0/Viewer BI & TCO Calculator — Actobase" },
