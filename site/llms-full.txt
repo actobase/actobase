@@ -317,6 +317,12 @@ Export collections to NDJSON and run Actobase schema inference to normalize tabl
 
 ---
 
+# Actobase Live BI Preview
+
+Try Actobase's built-in $0/viewer BI dashboards interactively at [https://actobase.com/bi/](https://actobase.com/bi/) with zero login and zero external CDN requests. Explore three open sample datasets (SaaS Revenue & Retention, Global E-Commerce & Fulfillment with Retail Margin, and Cloud API & Infrastructure Telemetry) with live cross-filtering, a read-only SQL Explorer, URL share links, standalone SVG export, and CSV export.
+
+---
+
 # Actobase vs Power BI & Tableau
 
 Actobase and Power BI & Tableau both serve demanding data workloads, but take different architectural paths. Power BI & Tableau excel as commercial BI platforms, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster on 100M-row grouped analytics (4.45 s vs DuckDB 23.90 s) and 3.88x faster 43-query analytics than DuckDB baselines.

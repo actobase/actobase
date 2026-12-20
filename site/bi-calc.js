@@ -561,9 +561,9 @@
           <div class="bi-preview-strip">
             <div class="bi-preview-left">
               <span class="pill pill-ok">BI Preview · $0/mo</span>
-              <span>Included free in every Actobase DB: auto KPIs, up to 3 certified zero-overlap live SQL charts &amp; SVG export.</span>
+              <span>Included free in every Actobase DB: auto KPIs, up to 3 certified zero-overlap live SQL charts &amp; SVG export ($0/viewer · $0 ETL).</span>
             </div>
-            <span class="bi-preview-right mono">$0/viewer · $0 ETL</span>
+            <a class="btn btn-primary btn-sm" href="/bi/">Live BI Preview &rarr;</a>
           </div>
 
           <div class="calc-presets-bar bi-presets-bar" id="bi-presets" role="group" aria-label="BI organization presets">

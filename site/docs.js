@@ -279,7 +279,7 @@ curl -sS https://actobase.com/.well-known/agent-manifest.json | jq .version`,
                 </tbody>
               </table>
             </div>
-            <p>Model your exact team size in the <a href="/calculator/bi">Built-In BI Calculator</a>.</p>`,
+            <p>Explore interactive sample dashboards with zero login in the <a href="/bi/">Live BI Preview</a>, or model your exact team size in the <a href="/calculator/bi">Built-In BI Calculator</a>.</p>`,
         },
         {
           heading: "Public Pricing & Live Estimator API",

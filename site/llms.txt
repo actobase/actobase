@@ -6,6 +6,7 @@
 - [Actobase](https://actobase.com/): Fast analytics, durable transactions, built-in $0/viewer BI, HTTP/3 API, and a 8.36 KiB edge WASM runtime in one platform.
 - [Actobase Cloud Cost Calculator](https://actobase.com/calculator): Compare monthly Actobase Cloud pricing against major database and warehouse stacks with transparent, reproducible workload presets.
 - [Actobase BI Cost Calculator](https://actobase.com/calculator/bi): Calculate annual savings from replacing per-seat BI viewer licenses with Actobase built-in live dashboards at $0 per viewer.
+- [Actobase Live BI Preview](https://actobase.com/bi/): Try interactive $0/viewer BI dashboards with zero login across 3 open sample datasets (SaaS Revenue, E-Commerce, Cloud Telemetry), live cross-filtering, SQL explorer, and share links.
 - [Actobase Benchmarks](https://actobase.com/benchmarks): Inspect verified OLAP, OLTP, SQL parity, binary wire protocol, HTTP/3, and 8.36 KiB WASM benchmark results and methodologies.
 - [Actobase Architecture](https://actobase.com/architecture): See how Actobase combines columnar analytics, durable transactions, binary HTTP/3 transport, and mathematically verified invariants.
 - [Actobase Pricing](https://actobase.com/pricing): Transparent flat tiers starting at $29/mo Starter, $149/mo Pro, and $699/mo Dedicated with $0 per-viewer built-in dashboards.
