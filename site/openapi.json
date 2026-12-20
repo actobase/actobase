@@ -36,7 +36,10 @@
                       "type": "string"
                     },
                     "alpn": {
-                      "type": "string"
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   }
                 }
@@ -307,7 +310,7 @@
     "/v1/billing/checkout": {
       "post": {
         "operationId": "createBillingCheckout",
-        "summary": "Create a Stripe Checkout session for Starter ($29/mo), Pro ($149/mo), or Dedicated ($699/mo)",
+        "summary": "Create a Stripe Checkout session for Starter ($19/mo), Growth ($99/mo), Scale ($349/mo), or Dedicated ($899+/mo) — Free ($0/mo) requires no checkout",
         "requestBody": {
           "required": true,
           "content": {

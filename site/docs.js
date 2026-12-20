@@ -109,7 +109,8 @@ actobase sql "SELECT 42 AS answer"`,
           code: {
             lang: "bash",
             label: "Zero-DDL Import",
-            text: `actobase import customers.csv orders.csv
+            text: `actobase load customers.csv
+actobase load orders.csv
 actobase insights
 actobase query "SELECT customer_id, SUM(amount) AS total FROM orders GROUP BY customer_id"`,
           },
@@ -349,7 +350,7 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
           body: `
             <ol>
               <li>Export existing data as CSV, NDJSON, SQLite, or PostgreSQL dump (<code>COPY</code>).</li>
-              <li>Run <code>actobase import</code> into a fresh database branch and confirm SHA-256 row parity.</li>
+              <li>Run <code>actobase load</code> into a fresh database branch and confirm SHA-256 row parity.</li>
               <li>Point your Postgres driver or SDK to Actobase over TLS 1.3 and verify queries against your staging branch.</li>
               <li>Replace separate dashboard/ETL jobs with built-in BI dashboards and <code>.pptx</code> exports.</li>
             </ol>`,

@@ -464,6 +464,9 @@ def resolve_config_dir(config_path: Optional[Union[str, Path]] = None) -> Path:
     env_dir = os.environ.get("ACTOBASE_CONFIG_DIR", "").strip()
     if env_dir:
         return Path(env_dir).expanduser()
+    xdg = os.environ.get("XDG_CONFIG_HOME", "").strip()
+    if xdg:
+        return Path(xdg).expanduser() / "actobase"
     return Path.home() / ".config" / "actobase"
 
 
@@ -476,6 +479,9 @@ def resolve_credentials_path(config_path: Optional[Union[str, Path]] = None) -> 
     env_dir = os.environ.get("ACTOBASE_CONFIG_DIR", "").strip()
     if env_dir:
         return Path(env_dir).expanduser() / "credentials.json"
+    xdg = os.environ.get("XDG_CONFIG_HOME", "").strip()
+    if xdg:
+        return Path(xdg).expanduser() / "actobase" / "credentials.json"
     return Path.home() / ".config" / "actobase" / "credentials.json"
 
 
@@ -978,7 +984,7 @@ class ApiClient:
             "ingest_response": parsed if isinstance(parsed, dict) else {},
         }
 
-    def signup(self, *, instant: bool = True, email: Optional[str] = None, tier: str = "starter") -> Dict[str, Any]:
+    def signup(self, *, instant: bool = True, email: Optional[str] = None, tier: str = "free") -> Dict[str, Any]:
         payload: Dict[str, Any] = {"instant": instant, "plan_tier": tier}
         if email:
             payload["email"] = email
@@ -1397,8 +1403,9 @@ def _build_parser() -> argparse.ArgumentParser:
     g = p_su.add_mutually_exclusive_group()
     g.add_argument("--instant", action="store_true")
     g.add_argument("--email", default=None)
-    p_su.add_argument("--plan", choices=("starter", "pro", "dedicated"), default="starter")
-    p_su.add_argument("--save", action="store_true")
+    p_su.add_argument("--plan", choices=("free", "starter", "growth", "scale", "dedicated"), default="free")
+    p_su.add_argument("--save", action="store_true", help="Save credentials (default: enabled).")
+    p_su.add_argument("--no-save", action="store_true", help="Do not persist credentials to disk.")
 
     p_proj = sub.add_parser("project", aliases=["projects"], parents=[common], help="Manage cloud projects.")
     ps = p_proj.add_subparsers(dest="project_action", required=True)
@@ -1908,7 +1915,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if args.command == "signup":
             with _make_client(args, auto_load_credentials=False) as client:
                 res = client.signup(instant=(not bool(args.email)), email=args.email, tier=args.plan)
-                if args.save:
+                should_save = not bool(getattr(args, "no_save", False))
+                if should_save:
                     dp_ep = str(res.get("endpoint") or res.get("endpoint_url") or "").strip().rstrip("/") or None
                     save_credentials(
                         {
@@ -1924,7 +1932,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         cfg_path,
                         merge=False,
                     )
-                    res = {**res, "credentials_saved": True}
+                    res = {**res, "credentials_saved": True, "credentials_path": str(cfg_path)}
+                else:
+                    res = {**res, "credentials_saved": False}
             if as_json:
                 _print_json(res)
             else:

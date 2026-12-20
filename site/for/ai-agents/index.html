@@ -90,7 +90,7 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
 <section class="cg-section">
   <h2>Agent-ready JSON provisioning &amp; ingest</h2>
   <pre class="cg-pre"><code>actobase signup --instant --json
-actobase import events.csv --table events --auto-schema
+actobase load events.csv --table events
 actobase query &quot;SELECT id, title FROM events LIMIT 10;&quot; --json</code></pre>
 </section>
 <section class="cg-section">
