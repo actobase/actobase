@@ -100,6 +100,21 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
   <div class="cg-card"><h2>When Actobase wins</h2><ul><li>One integrated database, HTTP/3 API, and BI backend instead of stitching multiple vendors</li><li>Predictable costs without escalating function/bandwidth overages on data-rich apps</li></ul></div>
 </section>
 <section class="cg-section">
+  <h2>Same-node app hosting + database vs split cloud</h2>
+  <p>Running your app on Vercel while querying a separate cloud database adds network round-trips and cross-vendor egress on every request. On our published <strong>Growing B2B SaaS</strong> workload (100K users, 40 GB, 300 QPS, Multi-AZ HA, 1.5 TB egress):</p>
+  <div style="overflow-x:auto;">
+  <table class="cg-tbl">
+    <thead><tr><th>Stack</th><th>Monthly</th><th>10-Query Load</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr><td>Actobase Integrated Cloud</td><td><strong>$221.42/mo</strong></td><td><strong>3.4 ms</strong></td><td>App + DB + $0/viewer BI</td></tr>
+      <tr><td>Vercel Pro + Supabase</td><td>$900.32/mo</td><td>100 ms</td><td>Split app + DB</td></tr>
+      <tr><td>Vercel Pro + Neon</td><td>$1,181.62/mo</td><td>110 ms</td><td>Split app + DB</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Honest trade-off:</strong> If you run a mostly static site or rely heavily on Next.js preview URLs and global CDN edge caching, Vercel remains the stronger fit. Pair it with Actobase over HTTP/3, or run your full data-intensive app and database together on one node when latency and monthly bills matter most.</p>
+</section>
+<section class="cg-section">
   <h2>Migration path</h2>
   <p>Keep or migrate static routes while pointing API queries to your Actobase HTTP/3 endpoint.</p>
 </section>

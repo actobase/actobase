@@ -100,6 +100,21 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
   <div class="cg-card"><h2>When Actobase wins</h2><ul><li>Unified high-speed analytics + transactions + built-in $0/viewer BI without add-on warehouses</li><li>Instant 10-second onboarding with smaller bills as traffic and query concurrency grow</li></ul></div>
 </section>
 <section class="cg-section">
+  <h2>Same-node app hosting + database vs DB-only BaaS</h2>
+  <p>Supabase covers your database and auth, so production apps still pay for separate app hosting and incur network hops between your API and Postgres. On our published <strong>Growing B2B SaaS</strong> workload (100K users, 40 GB, 300 QPS, Multi-AZ HA, 1.5 TB egress):</p>
+  <div style="overflow-x:auto;">
+  <table class="cg-tbl">
+    <thead><tr><th>Stack</th><th>Monthly</th><th>10-Query Load</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr><td>Actobase Integrated Cloud</td><td><strong>$221.42/mo</strong></td><td><strong>3.4 ms</strong></td><td>App + DB + $0/viewer BI</td></tr>
+      <tr><td>Supabase (DB + Auth only)</td><td>$603.00/mo</td><td>69 ms</td><td>No app hosting</td></tr>
+      <tr><td>Vercel Pro + Supabase</td><td>$900.32/mo</td><td>100 ms</td><td>App + DB + Auth</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Honest trade-off:</strong> At tiny hobby scale, Supabase ($25.00/mo) costs less than Actobase's Starter preset ($41.73/mo), and its free tier plus Postgres extension marketplace remain great choices for small prototypes.</p>
+</section>
+<section class="cg-section">
   <h2>Migration path</h2>
   <p>Export schema and rows with <code>pg_dump</code> and switch API/SDK endpoints cleanly.</p>
 </section>

@@ -154,8 +154,9 @@ Actobase and Supabase both serve demanding data workloads, but take different ar
 - Rich Postgres extension marketplace and mature client library ecosystem
 
 ## When Actobase wins
+- Same-node app hosting + database eliminates cross-network hops: on a Growing B2B SaaS preset (100K users, 40 GB, 300 QPS, Multi-AZ HA, 1.5 TB egress), Actobase costs $221.42/mo with 3.4 ms 10-query page loads vs Supabase DB + Auth only at $603.00/mo (69 ms, excludes app hosting) and Vercel Pro + Supabase at $900.32/mo (100 ms)
 - Unified high-speed analytics + transactions + built-in $0/viewer BI without add-on warehouses
-- Instant 10-second onboarding with smaller bills as traffic and query concurrency grow
+- Honest trade-off: at tiny hobby scale, Supabase ($25.00/mo) costs less than Actobase's $41.73/mo Starter preset
 
 ## Migration
 Export schema and rows with `pg_dump` and switch API/SDK endpoints cleanly.
@@ -256,8 +257,9 @@ Actobase and Vercel both serve demanding data workloads, but take different arch
 - Frictionless Git-push deploys for frontend-heavy marketing and web apps
 
 ## When Actobase wins
-- One integrated database, HTTP/3 API, and BI backend instead of stitching multiple vendors
-- Predictable costs without escalating function/bandwidth overages on data-rich apps
+- Same-node app hosting + database removes cross-network round-trips: on a Growing B2B SaaS preset (100K users, 40 GB, 300 QPS, Multi-AZ HA, 1.5 TB egress), Actobase costs $221.42/mo with 3.4 ms 10-query page loads vs Vercel Pro + Supabase at $900.32/mo (100 ms) and Vercel Pro + Neon at $1,181.62/mo (110 ms)
+- One integrated database, HTTP/3 API, and $0/viewer BI backend instead of stitching separate vendors
+- Honest trade-off: keep Vercel when your priority is a global static/CDN edge network, Next.js preview URLs, or frontend-only sites
 
 ## Migration
 Keep or migrate static routes while pointing API queries to your Actobase HTTP/3 endpoint.
@@ -337,7 +339,7 @@ Move extract SQL into Actobase and publish live interactive dashboards at $0/vie
 Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship real-time analytics without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
 
 ## Architecture
-Columnar compression with zone-map pruning, vectorized execution, and binary HTTP/3 transport.
+Columnar compression with min-max pruning, vectorized execution, and binary HTTP/3 transport.
 
 ---
 
@@ -406,7 +408,7 @@ Fast API signup, typed OpenAPI contracts, multi-tenant isolation, and low-overhe
 
 # Migrate from Supabase
 
-This guide explains how to migrate from supabase using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to migrate from supabase using the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Export schema and data with `pg_dump --no-owner --no-privileges`.
@@ -417,7 +419,7 @@ This guide explains how to migrate from supabase using the Actobase CLI v2.0.0 a
 
 # Migrate from ClickHouse
 
-This guide explains how to migrate from clickhouse using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to migrate from clickhouse using the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Export target tables using `SELECT * FROM table FORMAT Parquet`.
@@ -428,7 +430,7 @@ This guide explains how to migrate from clickhouse using the Actobase CLI v2.0.0
 
 # Migrate from PostgreSQL
 
-This guide explains how to migrate from postgresql using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to migrate from postgresql using the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Dump tables as CSV or SQL statements without proprietary extensions.
@@ -439,7 +441,7 @@ This guide explains how to migrate from postgresql using the Actobase CLI v2.0.0
 
 # Migrate from DuckDB
 
-This guide explains how to migrate from duckdb using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to migrate from duckdb using the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Run `COPY table TO 'table.parquet' (FORMAT PARQUET)` for each table.
@@ -450,7 +452,7 @@ This guide explains how to migrate from duckdb using the Actobase CLI v2.0.0 and
 
 # Migrate from Snowflake
 
-This guide explains how to migrate from snowflake using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to migrate from snowflake using the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Unload serving tables from Snowflake to Parquet using `COPY INTO @stage`.
@@ -461,7 +463,7 @@ This guide explains how to migrate from snowflake using the Actobase CLI v2.0.0 
 
 # Use the HTTP/3 SQL API
 
-This guide explains how to use the http/3 sql api using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to use the HTTP/3 SQL API with the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Install the Actobase CLI or SDK (`pip install actobase`, `npm install @actobase/sdk`).
@@ -472,7 +474,7 @@ This guide explains how to use the http/3 sql api using the Actobase CLI v2.0.0 
 
 # Post-Quantum TLS Setup
 
-This guide explains how to post-quantum tls setup using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to set up post-quantum TLS with the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Connect using TLS 1.3 with hybrid key-exchange group `X25519MLKEM768`.
@@ -483,7 +485,7 @@ This guide explains how to post-quantum tls setup using the Actobase CLI v2.0.0 
 
 # Zero-DDL Schema Inference
 
-This guide explains how to zero-ddl schema inference using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+This guide explains how to use zero-DDL schema inference with the Actobase v2.1.1 release and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
 1. Run `actobase import data.csv --table events` with zero manual DDL.
@@ -494,7 +496,7 @@ This guide explains how to zero-ddl schema inference using the Actobase CLI v2.0
 
 # GitHub — actobase/actobase
 
-Official Actobase package listing for GitHub — actobase/actobase version 2.0.0. Install via `git clone https://github.com/actobase/actobase.git` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for GitHub — actobase/actobase version 2.1.1. Install via `git clone https://github.com/actobase/actobase.git` to connect applications to Actobase over HTTP/3 binary transport.
 
 `git clone https://github.com/actobase/actobase.git`
 
@@ -502,7 +504,7 @@ Official Actobase package listing for GitHub — actobase/actobase version 2.0.0
 
 # npm — @actobase/sdk
 
-Official Actobase package listing for npm — @actobase/sdk version 2.0.0. Install via `npm install @actobase/sdk` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for npm — @actobase/sdk version 2.1.1. Install via `npm install @actobase/sdk` to connect applications to Actobase over HTTP/3 binary transport.
 
 `npm install @actobase/sdk`
 
@@ -510,7 +512,7 @@ Official Actobase package listing for npm — @actobase/sdk version 2.0.0. Insta
 
 # PyPI — actobase
 
-Official Actobase package listing for PyPI — actobase version 2.0.0. Install via `pip install actobase` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for PyPI — actobase version 2.1.1. Install via `pip install actobase` to connect applications to Actobase over HTTP/3 binary transport.
 
 `pip install actobase`
 
@@ -518,7 +520,7 @@ Official Actobase package listing for PyPI — actobase version 2.0.0. Install v
 
 # crates.io — actobase
 
-Official Actobase package listing for crates.io — actobase version 2.0.0. Install via `cargo add actobase` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for crates.io — actobase version 2.1.1. Install via `cargo add actobase` to connect applications to Actobase over HTTP/3 binary transport.
 
 `cargo add actobase`
 
@@ -526,16 +528,16 @@ Official Actobase package listing for crates.io — actobase version 2.0.0. Inst
 
 # pkg.go.dev — actobase-go
 
-Official Actobase package listing for pkg.go.dev — actobase-go version 2.0.0. Install via `go get github.com/actobase/actobase/packages/actobase-go` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for pkg.go.dev — actobase-go version 2.1.1. Install via `go get github.com/actobase/actobase/packages/actobase-go` to connect applications to Actobase over HTTP/3 binary transport.
 
 `go get github.com/actobase/actobase/packages/actobase-go`
 
 ---
 
-# GHCR — ghcr.io/actobase/client
+# GHCR — ghcr.io/actobase/actobase
 
-Official Actobase package listing for GHCR — ghcr.io/actobase/client version 2.0.0. Install via `docker pull ghcr.io/actobase/client:2.0.0` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for GHCR — ghcr.io/actobase/actobase version 2.1.1. Install via `docker pull ghcr.io/actobase/actobase:2.1.1` to connect applications to Actobase over HTTP/3 binary transport.
 
-`docker pull ghcr.io/actobase/client:2.0.0`
+`docker pull ghcr.io/actobase/actobase:2.1.1`
 
 ---

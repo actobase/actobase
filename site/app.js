@@ -1988,7 +1988,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       } else {
         titleEl.textContent = "Model your exact stack—and cut 10-query DB latency by 30×.";
         subEl.textContent =
-          "Compare Actobase Integrated Same-Node Cloud against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway, Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—or switch to compare Built-In BI vs Power BI, Tableau & Looker.";
+          "Compare Actobase same-node app hosting + database ($0 internal transfer, $0/seat) against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway, Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—including honest hobby-scale and DIY trade-offs.";
       }
     }
   }

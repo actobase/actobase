@@ -1341,6 +1341,9 @@
                   <div class="snp-badge">Zero Code Changes</div>
                   <div>
                     <strong>Why Actobase is 30×+ faster per page load:</strong> Your app container runs co-located on the same node as your database over zero-copy local IPC (<code>&lt;0.12 ms</code> RTT), eliminating <code>10–100 ms</code> of cross-network database hops and <code>$0.02–$0.15/GB</code> cross-AZ transfer fees without changing a single line of application code.
+                    <div class="calc-panel-note" style="margin-top:6px;">
+                      <strong>Growing B2B SaaS snapshot:</strong> $221.42/mo &amp; 3.4 ms vs <a href="/vs/vercel/" style="color:var(--accent-bright,#ff6b3d);text-decoration:underline;text-underline-offset:2px;">Vercel Pro + Supabase</a> ($900.32/mo, 100 ms) and <a href="/vs/supabase/" style="color:var(--accent-bright,#ff6b3d);text-decoration:underline;text-underline-offset:2px;">Supabase DB-only</a> ($603.00/mo, 69 ms). <strong>Trade-off:</strong> at tiny hobby scale, Supabase ($25.00) and Railway ($37.95) cost less than our $41.73 Starter preset; self-managed bare-metal DIY can cost less on raw infra at large scale.
+                    </div>
                   </div>
                 </div>
               </div>

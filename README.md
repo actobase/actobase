@@ -42,7 +42,7 @@ Registry packages are staged in `packages/` under MIT license; install directly 
 | **JavaScript / TypeScript (`@actobase/sdk`)** | `import { ActobaseClient } from "./packages/actobase-js/index.mjs"` (Node >= 20, Bun >= 1.2) | [`packages/actobase-js/`](packages/actobase-js/) |
 | **Rust (`actobase` crate)** | `actobase = { git = "https://github.com/actobase/actobase.git", package = "actobase" }` | [`packages/actobase-rs/`](packages/actobase-rs/) |
 | **Go (`actobase-go`)** | `packages/actobase-go` (`go test ./...`; standalone `github.com/actobase/actobase-go` mirror pending) | [`packages/actobase-go/`](packages/actobase-go/) |
-| **Docker (CLI & SDK)** | `docker build -f Dockerfile.client -t ghcr.io/actobase/actobase:2.0.0 .` | [`Dockerfile.client`](Dockerfile.client) |
+| **Docker (CLI & SDK)** | `docker build -f Dockerfile.client -t ghcr.io/actobase/actobase:2.1.1 .` | [`Dockerfile.client`](Dockerfile.client) |
 | **Postgres Wire v3.0** | Connect directly with `libpq v18` or `Bun 1.2.22` native SQL (TLS 1.3, SCRAM-SHA-256, streaming `COPY`) | [Docs](https://actobase.com/docs/postgres-and-sql) |
 | **Zero-Install Agent HTTP/3** | `curl --http3 -X POST https://api.actobase.com/v1/signup -H "Content-Type: application/json" -d '{"instant":true}'` | `0.64 ms` p50 · `586 B` (`~147` tokens) |
 

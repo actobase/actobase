@@ -33,14 +33,14 @@
 - [Actobase vs Power BI & Tableau](https://actobase.com/vs/powerbi-tableau/): Compare Actobase vs Power BI & Tableau (Commercial BI Platforms): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 
 ## Use Cases
-- [Real-Time Analytics](https://actobase.com/use-cases/real-time-analytics/): Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture.
-- [Postgres Migration](https://actobase.com/use-cases/postgres-migration/): Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture.
-- [Edge & Browser SQL](https://actobase.com/use-cases/edge-and-browser-sql/): Run fast local-first analytical SQL directly in browsers, Node, Bun, and edge runtimes with an 8.36 KiB gzipped WASM binary. Verified benchmarks.
-- [Embedded BI & Dashboards](https://actobase.com/use-cases/embedded-bi/): Ship customer-facing dashboards and executive exports at $0 per viewer without Power BI or Tableau seat taxes. Verified benchmarks, architecture, and.
-- [Multi-Tenant SaaS](https://actobase.com/use-cases/multi-tenant-saas/): Isolate hundreds of customer tenants strictly with row-level security, zero leaked rows, and predictable flat pricing. Verified benchmarks, architecture, and.
-- [Time-Series & IoT](https://actobase.com/use-cases/time-series-and-iot/): Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Verified benchmarks, architecture, and.
-- [Hybrid OLTP + OLAP](https://actobase.com/use-cases/hybrid-oltp-olap/): Handle durable transactional writes and wide analytical group-bys in a single engine without brittle CDC pipelines. Verified benchmarks, architecture, and.
-- [AI Agent Backends](https://actobase.com/use-cases/ai-agent-backends/): Give autonomous agents instant millisecond database provisioning, strict API contracts, and compact binary responses. Verified benchmarks, architecture, and.
+- [Real-Time Analytics](https://actobase.com/use-cases/real-time-analytics/): Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture, and deployment notes.
+- [Postgres Migration](https://actobase.com/use-cases/postgres-migration/): Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture, and migration notes.
+- [Edge & Browser SQL](https://actobase.com/use-cases/edge-and-browser-sql/): Run fast local-first analytical SQL directly in browsers, Node, Bun, and edge runtimes with an 8.36 KiB gzipped WASM binary. Verified benchmarks, architecture, and sync notes.
+- [Embedded BI & Dashboards](https://actobase.com/use-cases/embedded-bi/): Ship customer-facing dashboards and executive exports at $0 per viewer without Power BI or Tableau seat taxes. Verified benchmarks, architecture, and viewer licensing details.
+- [Multi-Tenant SaaS](https://actobase.com/use-cases/multi-tenant-saas/): Isolate hundreds of customer tenants strictly with row-level security, zero leaked rows, and predictable flat pricing. Verified benchmarks, architecture, and isolation notes.
+- [Time-Series & IoT](https://actobase.com/use-cases/time-series-and-iot/): Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Verified benchmarks, architecture, and compression notes.
+- [Hybrid OLTP + OLAP](https://actobase.com/use-cases/hybrid-oltp-olap/): Handle durable transactional writes and wide analytical group-bys in a single engine without brittle CDC pipelines. Verified benchmarks, architecture, and execution notes.
+- [AI Agent Backends](https://actobase.com/use-cases/ai-agent-backends/): Give autonomous agents instant millisecond database provisioning, strict API contracts, and compact binary responses. Verified benchmarks, architecture, and API contract notes.
 
 ## Guides
 - [Migrate from Supabase](https://actobase.com/guides/migrate-from-supabase/): Practical guide to migrate from supabase: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
@@ -53,9 +53,9 @@
 - [Zero-DDL Schema Inference](https://actobase.com/guides/zero-ddl-schema-inference/): Practical guide to zero-ddl schema inference: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
 
 ## Packages & Registries
-- [GitHub — actobase/actobase](https://actobase.com/registry/github-actobase): Install GitHub — actobase/actobase v2.0.0: official package metadata, verification command, and documentation links for Actobase.
-- [npm — @actobase/sdk](https://actobase.com/registry/npm-actobase-sdk): Install npm — @actobase/sdk v2.0.0: official package metadata, verification command, and documentation links for Actobase.
-- [PyPI — actobase](https://actobase.com/registry/pypi-actobase): Install PyPI — actobase v2.0.0: official package metadata, verification command, and documentation links for Actobase.
-- [crates.io — actobase](https://actobase.com/registry/crates-actobase): Install crates.io — actobase v2.0.0: official package metadata, verification command, and documentation links for Actobase.
-- [pkg.go.dev — actobase-go](https://actobase.com/registry/go-pkg-actobase): Install pkg.go.dev — actobase-go v2.0.0: official package metadata, verification command, and documentation links for Actobase.
-- [GHCR — ghcr.io/actobase/client](https://actobase.com/registry/docker-ghcr-actobase): Install GHCR — ghcr.io/actobase/client v2.0.0: official package metadata, verification command, and documentation links for Actobase.
+- [GitHub — actobase/actobase](https://actobase.com/registry/github-actobase): Install GitHub — actobase/actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
+- [npm — @actobase/sdk](https://actobase.com/registry/npm-actobase-sdk): Install npm — @actobase/sdk v2.1.1: official package metadata, verification command, and documentation links for Actobase.
+- [PyPI — actobase](https://actobase.com/registry/pypi-actobase): Install PyPI — actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
+- [crates.io — actobase](https://actobase.com/registry/crates-actobase): Install crates.io — actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
+- [pkg.go.dev — actobase-go](https://actobase.com/registry/go-pkg-actobase): Install pkg.go.dev — actobase-go v2.1.1: official package metadata, verification command, and documentation links for Actobase.
+- [GHCR — ghcr.io/actobase/actobase](https://actobase.com/registry/docker-ghcr-actobase): Install GHCR — ghcr.io/actobase/actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
