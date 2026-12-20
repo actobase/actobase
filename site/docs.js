@@ -382,7 +382,7 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
         {
           heading: "Reproduce Benchmarks Yourself",
           body: `
-            <p>Run the public 5-track benchmark suite locally (offline smoke test with zero network calls) or against any live endpoint using SHA-256 result checksums:</p>`,
+            <p>Explore the <a href="/security/">Trust Center</a> for honest Stage-0 compliance status, subprocessor certifications, GDPR DPA terms, and our 20-control CAIQ-Lite self-assessment. Run the public 5-track benchmark suite locally (offline smoke test with zero network calls) or against any live endpoint using SHA-256 result checksums:</p>`,
           code: {
             lang: "bash",
             label: "5-Track Repro Suite",
@@ -482,8 +482,12 @@ python3 run_repro.py --quick --out-json quick_report.json --out-md quick_report.
           <div class="docs-empty-search" id="docs-empty-search" hidden>No matching pages.</div>
           <div class="docs-side-foot">
             <a class="docs-side-ext" href="/">← Back to Home</a>
-            <a class="docs-side-ext" href="/calculator">Cloud Calculator</a>
-            <a class="docs-side-ext" href="/calculator/bi">BI Calculator</a>
+            <a class="docs-side-ext" href="/playground/">SQL Playground</a>
+            <a class="docs-side-ext" href="/showcase/">Live App Showcase</a>
+            <a class="docs-side-ext" href="/bi/">Live BI Preview</a>
+            <a class="docs-side-ext" href="/for/">Solutions by Role</a>
+            <a class="docs-side-ext" href="/security/">Trust Center</a>
+            <a class="docs-side-ext" href="/calculator">Unified Calculator</a>
             <a class="docs-side-ext" href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub →</a>
           </div>
         </aside>

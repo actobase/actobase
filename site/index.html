@@ -16,7 +16,7 @@
   <meta name="twitter:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads, $19/mo Starter, and $0/viewer BI.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261220-v230">
+  <link rel="stylesheet" href="/styles.css?v=20261220-v240">
   <script>
   (function(){var r=document.documentElement;try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")r.dataset.theme=t;}catch(_){}var p=location.pathname.replace(/\/+$/,"")||"/";r.dataset.route=p==="/docs"||p.indexOf("/docs/")===0?"docs":p==="/calculator/bi"?"bi":p==="/calculator"?"calculator":p==="/pricing"?"pricing":p==="/benchmarks"||p.indexOf("/benchmarks/")===0?"benchmarks":p==="/architecture"?"architecture":p==="/quickstart"?"quickstart":"home";})();
   </script>
@@ -121,7 +121,7 @@
             <div class="console-body">
               <pre class="console-cmd"><code id="hero-cmd"><span class="cmd-p">$</span> curl -fsSL https://actobase.com/install.sh | sh
 <span class="cmd-p">$</span> actobase init
-<span class="cmd-p">$</span> actobase sql <span class="cmd-s">"SELECT 42 AS answer"</span></code></pre>
+<span class="cmd-p">$</span> actobase sql <span class="cmd-s">"SELECT 42 AS answer"</span><span class="hero-cursor" aria-hidden="true"></span></code></pre>
               <div id="hero-console-metrics" class="console-metrics">
                 <div class="cm-cell">
                   <div class="cm-label">Real-World Analytics</div>
@@ -432,15 +432,15 @@
               </linearGradient>
             </defs>
 
-            <path d="M 278 46 C 325 46, 330 96, 378 96" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6" stroke-dasharray="4 4"></path>
-            <path d="M 278 104 C 325 104, 330 120, 378 120" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
-            <path d="M 278 162 C 325 162, 330 148, 378 148" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
-            <path d="M 278 220 C 325 220, 330 172, 378 172" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6" stroke-dasharray="4 4"></path>
+            <path class="arch-flow-beam" d="M 278 46 C 325 46, 330 96, 378 96" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
+            <path class="arch-flow-beam" d="M 278 104 C 325 104, 330 120, 378 120" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
+            <path class="arch-flow-beam" d="M 278 162 C 325 162, 330 148, 378 148" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
+            <path class="arch-flow-beam" d="M 278 220 C 325 220, 330 172, 378 172" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
 
-            <path d="M 742 96 C 790 96, 795 46, 842 46" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
-            <path d="M 742 120 C 790 120, 795 104, 842 104" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
-            <path d="M 742 148 C 790 148, 795 162, 842 162" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6"></path>
-            <path d="M 742 172 C 790 172, 795 220, 842 220" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.6" stroke-dasharray="4 4"></path>
+            <path class="arch-flow-beam" d="M 742 96 C 790 96, 795 46, 842 46" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
+            <path class="arch-flow-beam" d="M 742 120 C 790 120, 795 104, 842 104" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
+            <path class="arch-flow-beam" d="M 742 148 C 790 148, 795 162, 842 162" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
+            <path class="arch-flow-beam" d="M 742 172 C 790 172, 795 220, 842 220" fill="none" stroke="url(#actoLineGrad)" stroke-width="1.8" stroke-dasharray="6 6"></path>
 
             <g class="svg-node">
               <rect x="20" y="22" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
@@ -465,7 +465,7 @@
             </g>
 
             <g>
-              <rect x="378" y="34" width="364" height="196" rx="12" fill="url(#actoCoreGrad)" stroke="var(--accent)" stroke-width="1.5"></rect>
+              <rect class="arch-core-pulse" x="378" y="34" width="364" height="196" rx="12" fill="url(#actoCoreGrad)" stroke="var(--accent)" stroke-width="1.5"></rect>
               <text x="560" y="64" text-anchor="middle" fill="var(--accent-bright)" font-size="11" font-weight="700" letter-spacing="1.4" font-family="var(--font-mono)">ACTOBASE ADAPTIVE CORE</text>
               <text x="560" y="88" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="800" font-family="var(--font-sans)">Self-Optimizing Storage &amp; Execution</text>
 
@@ -536,12 +536,12 @@
             <text x="210" y="122" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">AI Agents &amp; MCP</text>
             <text x="198" y="142" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">0.64 ms 1-Call Signup</text>
 
-            <line x1="93" y1="162" x2="93" y2="196" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 3"></line>
+            <line class="arch-flow-beam" x1="93" y1="162" x2="93" y2="196" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5"></line>
             <polygon points="88,194 93,203 98,194" fill="var(--accent)"></polygon>
-            <line x1="267" y1="162" x2="267" y2="196" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="3 3"></line>
+            <line class="arch-flow-beam" x1="267" y1="162" x2="267" y2="196" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="5 5"></line>
             <polygon points="262,194 267,203 272,194" fill="var(--gold)"></polygon>
 
-            <rect x="12" y="206" width="336" height="224" rx="12" fill="url(#actoCoreGradV)" stroke="var(--accent)" stroke-width="1.5"></rect>
+            <rect class="arch-core-pulse" x="12" y="206" width="336" height="224" rx="12" fill="url(#actoCoreGradV)" stroke="var(--accent)" stroke-width="1.5"></rect>
             <text x="180" y="232" text-anchor="middle" fill="var(--accent-bright)" font-size="10.5" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">ACTOBASE ADAPTIVE CORE</text>
             <text x="180" y="254" text-anchor="middle" fill="var(--text)" font-size="15.5" font-weight="800" font-family="var(--font-sans)">Self-Optimizing Storage &amp; Execution</text>
 
@@ -561,9 +561,9 @@
             <text x="260" y="374" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">Verified Core</text>
             <text x="260" y="394" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-family="var(--font-mono)">403 Formal Proofs</text>
 
-            <line x1="93" y1="430" x2="93" y2="464" stroke="var(--accent)" stroke-width="1.6"></line>
+            <line class="arch-flow-beam" x1="93" y1="430" x2="93" y2="464" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5"></line>
             <polygon points="88,462 93,471 98,462" fill="var(--accent)"></polygon>
-            <line x1="267" y1="430" x2="267" y2="464" stroke="var(--gold)" stroke-width="1.6"></line>
+            <line class="arch-flow-beam" x1="267" y1="430" x2="267" y2="464" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="5 5"></line>
             <polygon points="262,462 267,471 272,462" fill="var(--gold)"></polygon>
 
             <text x="180" y="492" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">03 · EDGE, TIERED STORAGE &amp; STREAMS</text>
@@ -909,6 +909,7 @@ actobase sql "SELECT 42 AS answer"</pre>
         <span class="brand-word">actobase<span class="brand-dot">.</span></span>
       </a>
       <div class="footer-links">
+        <a href="/playground/">Playground</a>
         <a href="/showcase/">Showcase</a>
         <a href="/for/">For Teams</a>
         <a href="/bi/">Live BI Preview</a>
@@ -929,8 +930,8 @@ actobase sql "SELECT 42 AS answer"</pre>
     </div>
   </footer>
 
-  <script src="/model-d-calc.js?v=20261220-v230"></script>
-  <script src="/docs.js?v=20261220-v230"></script>
-  <script src="/app.js?v=20261220-v230"></script>
+  <script src="/model-d-calc.js?v=20261220-v240"></script>
+  <script src="/docs.js?v=20261220-v240"></script>
+  <script src="/app.js?v=20261220-v240"></script>
 </body>
 </html>

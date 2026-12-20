@@ -2050,8 +2050,12 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         const txt = QS_SNIPPETS[state.qsLang] || "";
         if (navigator?.clipboard?.writeText) {
           navigator.clipboard.writeText(txt).then(() => {
-            copyBtn.textContent = "Copied";
-            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+            copyBtn.textContent = "Copied ✓";
+            copyBtn.classList.add("is-copied");
+            setTimeout(() => {
+              copyBtn.textContent = "Copy";
+              copyBtn.classList.remove("is-copied");
+            }, 1400);
           });
         }
       });
@@ -2061,8 +2065,12 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       heroCopy.addEventListener("click", () => {
         if (navigator?.clipboard?.writeText) {
           navigator.clipboard.writeText(HERO_INSTALL_CMD).then(() => {
-            heroCopy.textContent = "Copied";
-            setTimeout(() => { heroCopy.textContent = "Copy"; }, 1400);
+            heroCopy.textContent = "Copied ✓";
+            heroCopy.classList.add("is-copied");
+            setTimeout(() => {
+              heroCopy.textContent = "Copy";
+              heroCopy.classList.remove("is-copied");
+            }, 1400);
           });
         }
       });
@@ -2097,6 +2105,88 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     }
   }
 
+  function initMotion2026() {
+    if (typeof window === "undefined") return;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    // 1. Scroll-progress hairline fallback (when CSS animation-timeline: scroll() is unsupported)
+    const supportsScrollTimeline =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("animation-timeline", "scroll()");
+    if (!supportsScrollTimeline) {
+      let scrollRaf = 0;
+      const updateScrollProgress = () => {
+        scrollRaf = 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        document.documentElement.style.setProperty("--scroll-progress", p.toFixed(4));
+      };
+      updateScrollProgress();
+      window.addEventListener("scroll", () => {
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollProgress);
+      }, { passive: true });
+    }
+
+    // 2. Pointer-tracking specular spotlight across interactive cards (rAF-throttled, GPU-only)
+    const CARD_SEL = ".cap-card, .vapp-card, .price-card, .persona-hub-card, .persona-card, .kpi-cell";
+    let spotRaf = 0;
+    let lastCard = null;
+    let lastX = 0;
+    let lastY = 0;
+    document.addEventListener("pointermove", (ev) => {
+      if (ev.pointerType === "touch") return;
+      const card = ev.target && ev.target.closest ? ev.target.closest(CARD_SEL) : null;
+      if (!card) return;
+      lastCard = card;
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+      if (!spotRaf) {
+        spotRaf = requestAnimationFrame(() => {
+          spotRaf = 0;
+          if (!lastCard) return;
+          const r = lastCard.getBoundingClientRect();
+          lastCard.style.setProperty("--mx", `${(lastX - r.left).toFixed(1)}px`);
+          lastCard.style.setProperty("--my", `${(lastY - r.top).toFixed(1)}px`);
+        });
+      }
+    }, { passive: true });
+
+    // 3. Staggered transform+opacity-only reveals for below-the-fold cards (ZERO layout shift)
+    if (typeof IntersectionObserver !== "undefined") {
+      const revealEls = Array.from(
+        document.querySelectorAll(".cap-card, .vapp-card, .price-card, .persona-hub-card, .persona-card")
+      );
+      const vh = window.innerHeight || 900;
+      const pending = [];
+      revealEls.forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.top > vh * 0.96) {
+          node.classList.add("acto-reveal");
+          pending.push(node);
+        }
+      });
+      if (pending.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            let stagger = 0;
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const target = entry.target;
+              target.style.transitionDelay = `${Math.min(stagger * 45, 220)}ms`;
+              target.classList.add("is-inview");
+              io.unobserve(target);
+              stagger += 1;
+            });
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+        );
+        pending.forEach((node) => io.observe(node));
+      }
+    }
+  }
+
   async function boot() {
     const initialRoute = resolveInitialRoute();
     if (initialRoute !== "/" && "scrollRestoration" in window.history) {
@@ -2106,6 +2196,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     initTheme();
     initQuickstart();
     initRouter();
+    initMotion2026();
 
     const modelDRoot = document.getElementById("model-d-calc-root");
     const calcPromise =

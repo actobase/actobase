@@ -39,6 +39,11 @@
   --radius-sm: 6px;
   --font-sans: "Space Grotesk", "Satoshi", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* 2026 Physics-Based Motion Tokens (GPU compositor-only) */
+  --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.6%, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-theme="light"] {
@@ -3302,9 +3307,87 @@ html[data-theme="light"] .cbar-track {
 
 .md-field input[type="range"] {
   width: 100%;
-  accent-color: var(--accent);
-  cursor: pointer;
-  margin: 0;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--gold) var(--pct, 0%),
+    var(--border-strong) var(--pct, 0%),
+    var(--border-strong) 100%
+  );
+  cursor: grab;
+  margin: 6px 0 4px;
+  outline: none;
+}
+
+.md-field input[type="range"]:active {
+  cursor: grabbing;
+}
+
+.md-field input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.md-field input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.md-field input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+}
+
+.md-field input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 0 var(--accent-soft);
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-tactile);
+}
+
+.md-field input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 0 var(--accent-soft);
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-tactile);
+}
+
+.md-field input[type="range"]:hover::-webkit-slider-thumb,
+.md-field input[type="range"]:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.16);
+  box-shadow: 0 3px 12px rgba(255, 77, 28, 0.4), 0 0 0 5px var(--accent-soft);
+}
+
+.md-field input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.24);
+  box-shadow: 0 3px 14px rgba(255, 77, 28, 0.5), 0 0 0 7px var(--accent-soft);
+}
+
+.md-field input[type="range"]:hover::-moz-range-thumb,
+.md-field input[type="range"]:focus-visible::-moz-range-thumb {
+  transform: scale(1.16);
+  box-shadow: 0 3px 12px rgba(255, 77, 28, 0.4), 0 0 0 5px var(--accent-soft);
+}
+
+.md-field input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.24);
+  box-shadow: 0 3px 14px rgba(255, 77, 28, 0.5), 0 0 0 7px var(--accent-soft);
 }
 
 .md-summary {
@@ -3340,7 +3423,7 @@ html[data-theme="light"] .cbar-track {
   font-variant-numeric: tabular-nums;
 }
 
-.md-total-v span {
+.md-total-v .md-total-unit {
   font-size: 14px;
   font-weight: 500;
   color: var(--text-muted);
@@ -3490,9 +3573,13 @@ html[data-theme="light"] .cbar-track {
 
 .md-tco-fill {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: 999px;
   background: var(--eng-rival);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--bar-scale, 0));
+  will-change: transform;
 }
 
 .md-tco-row.is-acto .md-tco-fill {
@@ -3950,5 +4037,244 @@ html[data-theme="light"] .cbar-track {
   .data-table td {
     padding: 8px 10px;
     font-size: 11.5px;
+  }
+}
+
+/* ==========================================================================
+   2026 GPU-Composited Motion & Specular Spotlight Layer (No-Motion-First)
+   Strictly transform / opacity / stroke-dashoffset — ZERO layout shifts.
+   ========================================================================== */
+
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+}
+
+.hero-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 5px;
+  vertical-align: -2px;
+  border-radius: 1px;
+  background: var(--accent-bright);
+  opacity: 0.85;
+}
+
+.cap-card,
+.vapp-card,
+.price-card,
+.persona-hub-card,
+.persona-card,
+.kpi-cell {
+  position: relative;
+  overflow: hidden;
+}
+
+.cap-card::before,
+.vapp-card::before,
+.price-card::before,
+.persona-hub-card::before,
+.persona-card::before,
+.kpi-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-theme="light"] .cap-card::before,
+html[data-theme="light"] .vapp-card::before,
+html[data-theme="light"] .price-card::before,
+html[data-theme="light"] .persona-hub-card::before,
+html[data-theme="light"] .persona-card::before,
+html[data-theme="light"] .kpi-cell::before {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 10%, transparent),
+    transparent 62%
+  );
+}
+
+.cap-card > *,
+.vapp-card > *,
+.price-card > *,
+.persona-hub-card > *,
+.persona-card > *,
+.kpi-cell > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes acto-scroll-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .topbar::after {
+      animation: acto-scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @keyframes acto-mesh-drift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+    50% { transform: translate3d(24px, -14px, 0) scale(1.06); opacity: 0.96; }
+  }
+
+  .hero {
+    position: relative;
+    overflow-x: clip;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 680px;
+    height: 440px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 77, 28, 0.14), rgba(255, 184, 0, 0.06) 45%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+    animation: acto-mesh-drift 14s ease-in-out infinite;
+  }
+
+  .hero > .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes acto-cursor-blink {
+    0%, 48% { opacity: 0.92; }
+    50%, 98% { opacity: 0.12; }
+    100% { opacity: 0.92; }
+  }
+
+  .hero-cursor {
+    animation: acto-cursor-blink 1.08s step-end infinite;
+  }
+
+  @keyframes acto-flow-dash {
+    to { stroke-dashoffset: -48; }
+  }
+
+  .arch-flow-beam {
+    animation: acto-flow-dash 2.2s linear infinite;
+    will-change: stroke-dashoffset;
+  }
+
+  @keyframes acto-core-pulse {
+    0%, 100% { stroke-opacity: 0.85; }
+    50% { stroke-opacity: 1; filter: drop-shadow(0 0 12px rgba(255, 77, 28, 0.25)); }
+  }
+
+  .arch-core-pulse {
+    animation: acto-core-pulse 3.6s ease-in-out infinite;
+  }
+
+  .cap-card,
+  .vapp-card,
+  .price-card,
+  .persona-hub-card,
+  .persona-card,
+  .kpi-cell {
+    transition:
+      transform 0.28s var(--ease-spring),
+      border-color 0.2s var(--ease-tactile),
+      box-shadow 0.24s var(--ease-tactile),
+      opacity 0.42s var(--ease-out-expo);
+  }
+
+  .cap-card::before,
+  .vapp-card::before,
+  .price-card::before,
+  .persona-hub-card::before,
+  .persona-card::before,
+  .kpi-cell::before {
+    transition: opacity 0.24s var(--ease-tactile);
+  }
+
+  .cap-card:hover,
+  .vapp-card:hover,
+  .price-card:hover,
+  .persona-hub-card:hover,
+  .persona-card:hover,
+  .kpi-cell:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: color-mix(in srgb, var(--accent) 52%, var(--border-strong));
+    box-shadow: 0 16px 36px -22px var(--accent-glow);
+  }
+
+  .cap-card:hover::before,
+  .vapp-card:hover::before,
+  .price-card:hover::before,
+  .persona-hub-card:hover::before,
+  .persona-card:hover::before,
+  .kpi-cell:hover::before {
+    opacity: 1;
+  }
+
+  .btn {
+    transition:
+      transform 0.2s var(--ease-spring),
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .btn:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+
+  .btn:active {
+    transform: translate3d(0, 0, 0) scale(0.97);
+  }
+
+  @keyframes acto-copied-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  .is-copied {
+    color: var(--ok) !important;
+    border-color: color-mix(in srgb, var(--ok) 55%, var(--border-strong)) !important;
+    animation: acto-copied-pop 0.34s var(--ease-spring);
+  }
+
+  .md-tco-fill {
+    transition: transform 0.26s var(--ease-out-expo);
+  }
+
+  /* Below-the-fold staggered reveals — ONLY transform & opacity (CLS == 0.000) */
+  .acto-reveal {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  .acto-reveal.is-inview {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }

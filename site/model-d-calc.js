@@ -1,4 +1,4 @@
-/* Actobase (actobase.com) — Unified Model D Pricing & Interactive Calculator (v2.3.0) */
+/* Actobase (actobase.com) — Unified Model D Pricing & Interactive Calculator (v2.4.0) */
 (() => {
   "use strict";
 
@@ -175,6 +175,18 @@
     dedicated: { label: "Dedicated Ent.", profile: "dedicated_ent", tier: "dedicated", queriesM: 1000, scanGb: 12000, hotGb: 1000, warmGb: 2000, archiveGb: 3000, egressGb: 5000, dashboards: 500, viewers: 500, pptx: 1000, gpuHrs: 0 },
   };
 
+  const SLIDER_SPECS = [
+    { key: "queriesM", label: "SQL & API Queries", unitSuffix: "M / mo", min: 0, max: 1500, step: 1 },
+    { key: "scanGb", label: "OLAP Scan Volume", unitSuffix: " GB / mo", min: 0, max: 16000, step: 10 },
+    { key: "hotGb", label: "Hot Storage", unitSuffix: " GB", min: 1, max: 1500, step: 1 },
+    { key: "warmGb", label: "Warm Storage", unitSuffix: " GB", min: 0, max: 3000, step: 5 },
+    { key: "archiveGb", label: "Archive Storage", unitSuffix: " GB", min: 0, max: 5000, step: 10 },
+    { key: "egressGb", label: "External Egress", unitSuffix: " GB / mo", min: 0, max: 8000, step: 10 },
+    { key: "viewers", label: "BI Viewers (always $0/seat)", unitSuffix: " viewers", min: 1, max: 5000, step: 10 },
+    { key: "pptx", label: "PPTX Deck Exports", unitSuffix: " decks / mo", min: 0, max: 1500, step: 5 },
+    { key: "gpuHrs", label: "Optional GPU Compute", unitSuffix: " hrs / mo", min: 0, max: 100, step: 1 },
+  ];
+
   const esc = (s) =>
     String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -184,6 +196,11 @@
 
   const fmtUsd = (v) =>
     "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function computeBill(state, tier) {
     const r = MODEL_D.overage_rates_usd;
@@ -211,96 +228,85 @@
     return { base: tier.monthly_price_usd, mult, rawOverage, overageTotal, total, items };
   }
 
+  function sliderPct(spec, val) {
+    const span = spec.max - spec.min;
+    if (span <= 0) return "0%";
+    const pct = Math.max(0, Math.min(100, ((Number(val) - spec.min) / span) * 100));
+    return pct.toFixed(2) + "%";
+  }
+
+  function fmtSliderVal(spec, val) {
+    const n = Number(val);
+    return n.toLocaleString("en-US") + spec.unitSuffix;
+  }
+
   function mount(rootEl) {
     if (!rootEl) return;
     let state = { ...PRESETS.growth };
     let activeProfile = "growth_saas";
+    let displayedTotal = computeBill(state, MODEL_D.tiers[2]).total;
+    let totalRaf = 0;
 
-    function render() {
-      const tier = MODEL_D.tiers.find((t) => t.id === state.tier) || MODEL_D.tiers[2];
-      const bill = computeBill(state, tier);
-      const tco = MODEL_D.competitor_tco[activeProfile] || MODEL_D.competitor_tco.growth_saas;
-      const maxUsd = Math.max(bill.total, ...tco.rows.map((r) => r.usd), 1);
+    // Persistent DOM refs (NEVER destroyed on slider drag!)
+    const sliderRefs = new Map();
+    const labelRefs = new Map();
+    let presetBtns = [];
+    let tierSelect = null;
+    let totalKickerEl = null;
+    let totalNumEl = null;
+    let totalSubEl = null;
+    let capWarnEl = null;
+    let itemsTbodyEl = null;
+    let tcoScopeEl = null;
+    let tcoBarsEl = null;
 
-      const presetButtons = Object.entries(PRESETS)
+    function mountShell() {
+      const presetButtonsHtml = Object.entries(PRESETS)
         .map(
           ([k, p]) =>
-            `<button type="button" class="seg-btn ${state.tier === p.tier && activeProfile === p.profile ? "is-active" : ""}" data-md-preset="${esc(k)}">${esc(p.label)}</button>`
+            `<button type="button" class="seg-btn" data-md-preset="${esc(k)}">${esc(p.label)}</button>`
         )
         .join("");
 
-      const tierOptions = MODEL_D.tiers
+      const tierOptionsHtml = MODEL_D.tiers
         .map(
           (t) =>
-            `<option value="${esc(t.id)}" ${t.id === state.tier ? "selected" : ""}>${esc(t.name)} (${esc(t.price_label)}${t.overage_discount_pct ? ` · ${t.overage_discount_pct}% off overage` : ""})</option>`
+            `<option value="${esc(t.id)}">${esc(t.name)} (${esc(t.price_label)}${t.overage_discount_pct ? ` · ${t.overage_discount_pct}% off overage` : ""})</option>`
         )
         .join("");
 
-      const itemRows = bill.items
-        .map((it) => {
-          const discounted = it.cost * bill.mult;
-          return `<tr>
-            <td>${esc(it.label)}</td>
-            <td class="mono">${esc(it.usage.toLocaleString("en-US"))} ${esc(it.unit)}</td>
-            <td class="mono">${esc(it.included.toLocaleString("en-US"))} ${esc(it.unit)}</td>
-            <td class="mono">${it.over > 0 ? `+${esc(it.over.toLocaleString("en-US"))} ${esc(it.unit)}` : "Included"}</td>
-            <td class="mono">${tier.hard_cap && it.over > 0 ? "Hard cap" : esc(fmtUsd(discounted))}</td>
-          </tr>`;
-        })
-        .join("");
-
-      const tcoBars = tco.rows
-        .map((row) => {
-          const dispUsd = row.cls === "is-acto" ? bill.total : row.usd;
-          const pct = Math.max(2, (dispUsd / maxUsd) * 100).toFixed(1);
-          return `<div class="md-tco-row ${row.cls}">
-            <div class="md-tco-head">
-              <span class="md-tco-name">${esc(row.name)} <small>${esc(row.note)}</small></span>
-              <span class="md-tco-val mono">${esc(fmtUsd(dispUsd))}/mo</span>
-            </div>
-            <div class="md-tco-track"><span class="md-tco-fill" style="width:${pct}%"></span></div>
-          </div>`;
-        })
-        .join("");
-
-      const capWarning = tier.hard_cap && bill.items.some((i) => i.over > 0)
-        ? `<div class="md-note"><strong>Free tier is hard-capped:</strong> usage above included limits stops cleanly instead of generating surprise bills. Switch to <strong>Starter $19/mo</strong> for pay-as-you-go headroom.</div>`
-        : "";
+      const slidersHtml = SLIDER_SPECS.map(
+        (s) => `
+          <label class="md-field">
+            <span>${esc(s.label)} <strong data-md-val="${esc(s.key)}">${esc(fmtSliderVal(s, state[s.key]))}</strong></span>
+            <input type="range" data-md-field="${esc(s.key)}" min="${esc(s.min)}" max="${esc(s.max)}" step="${esc(s.step)}" value="${esc(state[s.key])}" style="--pct:${esc(sliderPct(s, state[s.key]))}">
+          </label>`
+      ).join("");
 
       rootEl.innerHTML = `
         <div class="md-calc-shell">
           <div class="md-calc-top">
-            <div class="seg" role="group" aria-label="Workload presets">${presetButtons}</div>
+            <div class="seg" role="group" aria-label="Workload presets">${presetButtonsHtml}</div>
             <label class="md-tier-pick">
               <span>Selected Plan</span>
-              <select id="md-tier-select">${tierOptions}</select>
+              <select id="md-tier-select">${tierOptionsHtml}</select>
             </label>
           </div>
 
           <div class="md-calc-grid">
-            <div class="md-inputs">
-              <label class="md-field"><span>SQL &amp; API Queries <strong>${esc(state.queriesM.toLocaleString("en-US"))}M / mo</strong></span><input type="range" data-md-field="queriesM" min="0" max="1500" step="1" value="${esc(state.queriesM)}"></label>
-              <label class="md-field"><span>OLAP Scan Volume <strong>${esc(state.scanGb.toLocaleString("en-US"))} GB / mo</strong></span><input type="range" data-md-field="scanGb" min="0" max="16000" step="10" value="${esc(state.scanGb)}"></label>
-              <label class="md-field"><span>Hot Storage <strong>${esc(state.hotGb.toLocaleString("en-US"))} GB</strong></span><input type="range" data-md-field="hotGb" min="1" max="1500" step="1" value="${esc(state.hotGb)}"></label>
-              <label class="md-field"><span>Warm Storage <strong>${esc(state.warmGb.toLocaleString("en-US"))} GB</strong></span><input type="range" data-md-field="warmGb" min="0" max="3000" step="5" value="${esc(state.warmGb)}"></label>
-              <label class="md-field"><span>Archive Storage <strong>${esc(state.archiveGb.toLocaleString("en-US"))} GB</strong></span><input type="range" data-md-field="archiveGb" min="0" max="5000" step="10" value="${esc(state.archiveGb)}"></label>
-              <label class="md-field"><span>External Egress <strong>${esc(state.egressGb.toLocaleString("en-US"))} GB / mo</strong></span><input type="range" data-md-field="egressGb" min="0" max="8000" step="10" value="${esc(state.egressGb)}"></label>
-              <label class="md-field"><span>BI Viewers (always $0/seat) <strong>${esc(state.viewers.toLocaleString("en-US"))} viewers</strong></span><input type="range" data-md-field="viewers" min="1" max="5000" step="10" value="${esc(state.viewers)}"></label>
-              <label class="md-field"><span>PPTX Deck Exports <strong>${esc(state.pptx.toLocaleString("en-US"))} decks / mo</strong></span><input type="range" data-md-field="pptx" min="0" max="1500" step="5" value="${esc(state.pptx)}"></label>
-              <label class="md-field"><span>Optional GPU Compute <strong>${esc(state.gpuHrs.toLocaleString("en-US"))} hrs / mo</strong></span><input type="range" data-md-field="gpuHrs" min="0" max="100" step="1" value="${esc(state.gpuHrs)}"></label>
-            </div>
+            <div class="md-inputs">${slidersHtml}</div>
 
             <div class="md-summary">
               <div class="md-total-box">
-                <div class="md-total-k">Exact Monthly Estimate (${esc(tier.name)})</div>
-                <div class="md-total-v mono">${esc(fmtUsd(bill.total))}<span>/mo</span></div>
-                <div class="md-total-sub mono">Base ${esc(fmtUsd(bill.base))} + Usage Overage ${esc(fmtUsd(bill.overageTotal))}${tier.overage_discount_pct ? ` (${tier.overage_discount_pct}% tier discount)` : ""} · BI Viewers (${esc(state.viewers)}): <strong>$0.00</strong></div>
+                <div class="md-total-k" id="md-total-kicker"></div>
+                <div class="md-total-v mono"><span id="md-total-num">${esc(fmtUsd(displayedTotal))}</span><span class="md-total-unit">/mo</span></div>
+                <div class="md-total-sub mono" id="md-total-sub"></div>
               </div>
-              ${capWarning}
+              <div id="md-cap-warning"></div>
               <div class="md-table-wrap">
                 <table class="md-tbl">
                   <thead><tr><th>Line Item</th><th>Usage</th><th>Included</th><th>Overage</th><th>Charge</th></tr></thead>
-                  <tbody>${itemRows}</tbody>
+                  <tbody id="md-items-tbody"></tbody>
                 </table>
               </div>
               <div class="md-why">
@@ -312,41 +318,181 @@
           <div class="md-tco-box">
             <div class="md-tco-title-row">
               <h4>Competitor TCO Comparison</h4>
-              <span class="md-tco-scope">${esc(tco.label)}</span>
+              <span class="md-tco-scope" id="md-tco-scope"></span>
             </div>
-            <div class="md-tco-bars">${tcoBars}</div>
+            <div class="md-tco-bars" id="md-tco-bars"></div>
             <p class="md-tco-disclaimer">Illustrative 2026 published list rates (non-contractual estimates). <strong>Honest DIY note:</strong> raw bare-metal compute can cost less on cash spend if you already manage Linux, PostgreSQL, backups, TLS, and dashboards yourself. Note: the legacy full-stack 100K-user B2B SaaS calculator preset ($900.32 Vercel + Supabase vs $221.42 Actobase) models Multi-AZ HA + 1.5 TB egress separately from the Growth SaaS baseline above.</p>
           </div>
         </div>
       `;
 
-      rootEl.querySelectorAll("[data-md-preset]").forEach((btn) => {
+      // Cache persistent DOM references ONCE
+      presetBtns = Array.from(rootEl.querySelectorAll("[data-md-preset]"));
+      tierSelect = rootEl.querySelector("#md-tier-select");
+      totalKickerEl = rootEl.querySelector("#md-total-kicker");
+      totalNumEl = rootEl.querySelector("#md-total-num");
+      totalSubEl = rootEl.querySelector("#md-total-sub");
+      capWarnEl = rootEl.querySelector("#md-cap-warning");
+      itemsTbodyEl = rootEl.querySelector("#md-items-tbody");
+      tcoScopeEl = rootEl.querySelector("#md-tco-scope");
+      tcoBarsEl = rootEl.querySelector("#md-tco-bars");
+
+      SLIDER_SPECS.forEach((s) => {
+        const inp = rootEl.querySelector(`input[data-md-field="${s.key}"]`);
+        const lbl = rootEl.querySelector(`[data-md-val="${s.key}"]`);
+        if (inp) {
+          sliderRefs.set(s.key, inp);
+          // Attach listener ONCE on persistent <input type="range"> node
+          inp.addEventListener("input", () => {
+            const val = Number(inp.value);
+            state[s.key] = val;
+            inp.style.setProperty("--pct", sliderPct(s, val));
+            if (lbl) lbl.textContent = fmtSliderVal(s, val);
+            updateOutputs({ animate: false, syncInputs: false });
+          });
+        }
+        if (lbl) labelRefs.set(s.key, lbl);
+      });
+
+      presetBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           const p = PRESETS[btn.getAttribute("data-md-preset")];
           if (p) {
             state = { ...p };
             activeProfile = p.profile;
-            render();
+            updateOutputs({ animate: true, syncInputs: true });
           }
         });
       });
-      const sel = rootEl.querySelector("#md-tier-select");
-      if (sel) {
-        sel.addEventListener("change", () => {
-          state.tier = sel.value;
-          render();
+
+      if (tierSelect) {
+        tierSelect.addEventListener("change", () => {
+          state.tier = tierSelect.value;
+          updateOutputs({ animate: true, syncInputs: false });
         });
       }
-      rootEl.querySelectorAll("[data-md-field]").forEach((inp) => {
-        inp.addEventListener("input", () => {
-          const k = inp.getAttribute("data-md-field");
-          state[k] = Number(inp.value);
-          render();
-        });
-      });
+
+      rootEl.dataset.mdMounted = "1";
     }
 
-    render();
+    function setTotalDisplay(targetUsd, animate) {
+      if (totalRaf) {
+        cancelAnimationFrame(totalRaf);
+        totalRaf = 0;
+      }
+      if (!totalNumEl) return;
+      if (!animate || prefersReducedMotion() || Math.abs(targetUsd - displayedTotal) < 0.01) {
+        displayedTotal = targetUsd;
+        totalNumEl.textContent = fmtUsd(targetUsd);
+        return;
+      }
+      const startVal = displayedTotal;
+      const delta = targetUsd - startVal;
+      const startTs = performance.now();
+      const durationMs = 160;
+      const step = (now) => {
+        const t = Math.min(1, (now - startTs) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = startVal + delta * eased;
+        displayedTotal = cur;
+        totalNumEl.textContent = fmtUsd(cur);
+        if (t < 1) {
+          totalRaf = requestAnimationFrame(step);
+        } else {
+          displayedTotal = targetUsd;
+          totalNumEl.textContent = fmtUsd(targetUsd);
+          totalRaf = 0;
+        }
+      };
+      totalRaf = requestAnimationFrame(step);
+    }
+
+    function updateOutputs(opts = {}) {
+      const animate = Boolean(opts.animate);
+      const syncInputs = Boolean(opts.syncInputs);
+      const tier = MODEL_D.tiers.find((t) => t.id === state.tier) || MODEL_D.tiers[2];
+      const bill = computeBill(state, tier);
+      const tco = MODEL_D.competitor_tco[activeProfile] || MODEL_D.competitor_tco.growth_saas;
+      const maxUsd = Math.max(bill.total, ...tco.rows.map((r) => r.usd), 1);
+
+      // Update active preset pill classes in place
+      presetBtns.forEach((btn) => {
+        const p = PRESETS[btn.getAttribute("data-md-preset")];
+        const on = Boolean(p && state.tier === p.tier && activeProfile === p.profile);
+        btn.classList.toggle("is-active", on);
+      });
+
+      if (tierSelect && tierSelect.value !== state.tier) {
+        tierSelect.value = state.tier;
+      }
+
+      // Sync persistent slider values & --pct fill ONLY when changing preset (never while dragging!)
+      if (syncInputs) {
+        SLIDER_SPECS.forEach((s) => {
+          const inp = sliderRefs.get(s.key);
+          const lbl = labelRefs.get(s.key);
+          if (inp) {
+            inp.value = String(state[s.key]);
+            inp.style.setProperty("--pct", sliderPct(s, state[s.key]));
+          }
+          if (lbl) lbl.textContent = fmtSliderVal(s, state[s.key]);
+        });
+      }
+
+      if (totalKickerEl) {
+        totalKickerEl.textContent = `Exact Monthly Estimate (${tier.name})`;
+      }
+      setTotalDisplay(bill.total, animate);
+      if (totalSubEl) {
+        const disc = tier.overage_discount_pct ? ` (${tier.overage_discount_pct}% tier discount)` : "";
+        totalSubEl.innerHTML =
+          `Base ${esc(fmtUsd(bill.base))} + Usage Overage ${esc(fmtUsd(bill.overageTotal))}${esc(disc)} · BI Viewers (${esc(state.viewers.toLocaleString("en-US"))}): <strong>$0.00</strong>`;
+      }
+
+      if (capWarnEl) {
+        const overAny = tier.hard_cap && bill.items.some((i) => i.over > 0);
+        capWarnEl.innerHTML = overAny
+          ? `<div class="md-note"><strong>Free tier is hard-capped:</strong> usage above included limits stops cleanly instead of generating surprise bills. Switch to <strong>Starter $19/mo</strong> for pay-as-you-go headroom.</div>`
+          : "";
+      }
+
+      if (itemsTbodyEl) {
+        itemsTbodyEl.innerHTML = bill.items
+          .map((it) => {
+            const discounted = it.cost * bill.mult;
+            return `<tr>
+              <td>${esc(it.label)}</td>
+              <td class="mono">${esc(it.usage.toLocaleString("en-US"))} ${esc(it.unit)}</td>
+              <td class="mono">${esc(it.included.toLocaleString("en-US"))} ${esc(it.unit)}</td>
+              <td class="mono">${it.over > 0 ? `+${esc(it.over.toLocaleString("en-US"))} ${esc(it.unit)}` : "Included"}</td>
+              <td class="mono">${tier.hard_cap && it.over > 0 ? "Hard cap" : esc(fmtUsd(discounted))}</td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      if (tcoScopeEl) tcoScopeEl.textContent = tco.label;
+
+      if (tcoBarsEl) {
+        tcoBarsEl.innerHTML = tco.rows
+          .map((row) => {
+            const dispUsd = row.cls === "is-acto" ? bill.total : row.usd;
+            const scale = Math.max(0.02, Math.min(1, dispUsd / maxUsd)).toFixed(4);
+            return `<div class="md-tco-row ${esc(row.cls)}">
+              <div class="md-tco-head">
+                <span class="md-tco-name">${esc(row.name)} <small>${esc(row.note)}</small></span>
+                <span class="md-tco-val mono">${esc(fmtUsd(dispUsd))}/mo</span>
+              </div>
+              <div class="md-tco-track"><span class="md-tco-fill" style="--bar-scale:${scale};transform:scaleX(${scale})"></span></div>
+            </div>`;
+          })
+          .join("");
+      }
+    }
+
+    mountShell();
+    updateOutputs({ animate: false, syncInputs: true });
+
     // Refresh metadata asynchronously if site/data/model_d_pricing.json is present (exact parity => 0px shift)
     fetch("/data/model_d_pricing.json", { cache: "no-cache" }).catch(() => null);
   }

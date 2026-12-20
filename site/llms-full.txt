@@ -73,7 +73,7 @@ Actobase and ClickHouse both serve demanding data workloads, but take different 
 - Low-latency HTTP/3 binary protocol with compact 8.36 KiB edge/browser runtime
 
 ## Migration
-Export Parquet or CSV from ClickHouse and load directly via `actobase import` or SQL COPY.
+Export Parquet or CSV from ClickHouse and load directly via `actobase load` or SQL COPY.
 
 ---
 
@@ -424,7 +424,7 @@ This guide explains how to migrate from Supabase using the Actobase CLI v2.1.2 a
 
 ## Steps
 1. Export schema and data with `pg_dump --no-owner --no-privileges`.
-1. Load exported CSV or SQL tables into Actobase via `actobase import`.
+1. Load exported CSV or SQL tables into Actobase via `actobase load`.
 1. Verify row counts, sums, and tenant RLS filters before cutting traffic over.
 
 ---
@@ -435,7 +435,7 @@ This guide explains how to migrate from ClickHouse using the Actobase CLI v2.1.2
 
 ## Steps
 1. Export target tables using `SELECT * FROM table FORMAT Parquet`.
-1. Import Parquet or CSV files with `actobase import` and confirm schema types.
+1. Load Parquet or CSV files with `actobase load` and confirm schema types.
 1. Compare aggregate parity across core dashboard queries and switch clients.
 
 ---
@@ -446,7 +446,7 @@ This guide explains how to migrate from PostgreSQL using the Actobase CLI v2.1.2
 
 ## Steps
 1. Dump tables as CSV or SQL statements without proprietary extensions.
-1. Import tables via `actobase import` and verify inferred primary/foreign keys.
+1. Load tables via `actobase load` and verify inferred primary/foreign keys.
 1. Point application reads and writes at Actobase after checksum verification.
 
 ---
@@ -500,7 +500,7 @@ This guide explains how to post-quantum TLS setup using the Actobase CLI v2.1.2 
 This guide explains how to zero-DDL schema inference using the Actobase CLI v2.1.2 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
 
 ## Steps
-1. Run `actobase import data.csv --table events` with zero manual DDL.
+1. Run `actobase load data.csv --table events` with zero manual DDL.
 1. Review inferred column types, nullability, and candidate foreign keys.
 1. Query immediately over SQL or render built-in live dashboard previews.
 
@@ -586,7 +586,7 @@ Free $0/mo → Starter $19/mo — Agent-friendly JSON CLI output, typed OpenAPI 
 ## Agent-ready JSON provisioning & ingest
 ```
 actobase signup --instant --json
-actobase import events.csv --table events --auto-schema
+actobase load events.csv --table events
 actobase query "SELECT id, title FROM events LIMIT 10;" --json
 ```
 
@@ -693,5 +693,16 @@ Actobase is NOT yet SOC 2 Type II or ISO/IEC 27001 certified as a company, and H
 - Stripe: PCI DSS Level 1 and SOC 2 Type II (card data never touches Actobase servers).
 
 GDPR Data Processing Addendum (DPA) is available (Articles 28, 32, 33; 72-hour breach notice; 30-day subprocessor notice; EU SCCs; 30-day active deletion + 30-day backup expiry; zero customer data used for third-party model training). Includes a 20-control CSA CAIQ-Lite self-assessment and the Solo-Founder & Automated Agent Governance Policy. Security contact: security@actobase.com (48-hour acknowledgment).
+
+---
+
+# Interactive SQL & Zero-DDL Playground (/playground/)
+
+URL: https://actobase.com/playground/
+
+100% client-side browser sandbox (zero external downloads or login required) offering:
+- Six interactive synthetic SQL presets: SaaS MRR, E-Commerce, Cloud Logs, Vector Hybrid Search (in-browser cosine ranking), Zero-DDL Column Add (online additive evolution preview), and Multi-Tenant RLS (session tenant switcher demonstrating fail-closed isolation).
+- Live query result table, inline SVG bar chart, and copy-paste `actobase init && actobase sql` commands.
+- Zero-DDL Schema Inference tool accepting CSV, JSON arrays, or NDJSON to infer SQL types (`BIGINT`, `DOUBLE`, `BOOLEAN`, `TIMESTAMP`, `DATE`, `UUID`, `JSONB`, `TEXT`), nullability, primary keys, foreign-key references, generated `CREATE TABLE` DDL, and an inline SVG ER diagram.
 
 ---

@@ -65,6 +65,9 @@
 ## Trust & Security
 - [Trust Center & Security](https://actobase.com/security/): Honest Stage-0 security posture (company not yet SOC 2 Type II or ISO/IEC 27001 certified), infrastructure-only subprocessor certification matrix, GDPR DPA summary, 20-control CSA CAIQ-Lite self-assessment, and founder + agent governance policy.
 
+## Interactive Playground
+- [SQL & Zero-DDL Playground](https://actobase.com/playground/): 100% client-side browser sandbox with 6 interactive SQL presets (SaaS MRR, E-Commerce, Cloud Logs, Vector Hybrid, Zero-DDL Column Add, Multi-Tenant RLS), live inline SVG charts, and instant CSV/JSON schema inference with generated SQL DDL.
+
 ## Packages & Registries
 - [GitHub — actobase/actobase](https://actobase.com/registry/github-actobase): Install GitHub — actobase/actobase v2.3.0: official package metadata, verification command, and documentation links for Actobase.
 - [npm — @actobase/sdk](https://actobase.com/registry/npm-actobase-sdk): Install npm — @actobase/sdk v2.3.0: official package metadata, verification command, and documentation links for Actobase.

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive SQL &amp; Zero-DDL Playground — Actobase</title>
+  <meta name="description" content="Try Actobase in your browser with zero login: run SQL queries with live SVG charts, test multi-tenant RLS isolation, and infer relational schemas from CSV or JSON.">
+  <link rel="canonical" href="https://actobase.com/playground/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Actobase">
+  <meta property="og:title" content="Interactive SQL &amp; Zero-DDL Playground — Actobase">
+  <meta property="og:description" content="Run interactive SQL queries, test multi-tenant RLS isolation, and infer relational schemas from raw CSV or JSON payloads directly in your browser.">
+  <meta property="og:url" content="https://actobase.com/playground/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/playground/playground.css?v=20261220-v240">
+  <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Actobase Interactive SQL & Zero-DDL Playground","url":"https://actobase.com/playground/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://actobase.com/"},{"@type":"ListItem","position":2,"name":"Playground","item":"https://actobase.com/playground/"}]}]}</script>
+</head>
+<body>
+  <header class="pg-top">
+    <div class="wrap pg-top-in">
+      <a class="pg-brand" href="/" aria-label="Actobase Home">
+        <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
+          <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
+        </svg>
+        <span>actobase<span class="pg-dot">.</span></span>
+      </a>
+      <nav class="pg-nav" aria-label="Primary navigation">
+        <a href="/playground/" class="is-here">Playground</a>
+        <a href="/showcase/">Showcase</a>
+        <a href="/for/">For Teams</a>
+        <a href="/docs">Docs</a>
+        <a href="/pricing">Pricing</a>
+        <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="pg-actions">
+        <button id="theme-toggle" class="pg-btn" type="button" aria-label="Toggle color theme">Light</button>
+        <a class="pg-btn pg-btn-primary" href="/docs/quickstart">Start Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="pg-hero">
+      <div class="pg-crumb"><a href="/">Home</a> / Interactive Playground</div>
+      <span class="pg-eyebrow">Zero-Login Browser Sandbox</span>
+      <h1>Try SQL, RLS &amp; Zero-DDL schema inference live.</h1>
+      <p class="pg-lead">
+        Explore six synthetic query presets—including hybrid vector ranking, online column evolution, and fail-closed multi-tenant RLS—or paste raw CSV/JSON to generate typed relational schemas instantly.
+      </p>
+      <div class="pg-pills">
+        <span class="pg-pill is-ok">100% Client-Side</span>
+        <span class="pg-pill is-hot">Zero Login</span>
+        <span class="pg-pill is-gold">6 SQL Presets</span>
+        <span class="pg-pill is-info">Zero-DDL Inference</span>
+      </div>
+    </section>
+
+    <div class="pg-tabs" role="tablist" aria-label="Playground mode">
+      <button type="button" class="pg-tab is-active" role="tab" aria-selected="true" data-pg-tab="sql">SQL + Live Chart + RLS Sandbox</button>
+      <button type="button" class="pg-tab" role="tab" aria-selected="false" data-pg-tab="schema">Zero-DDL Schema Inference</button>
+    </div>
+
+    <!-- PANEL 1: SQL + LIVE CHART + RLS -->
+    <section id="panel-sql" class="pg-panel" aria-label="SQL Sandbox">
+      <div class="pg-card">
+        <div class="pg-preset-bar" id="sql-preset-bar" role="group" aria-label="SQL presets">
+          <button type="button" class="pg-preset is-active" data-sql-preset="mrr">SaaS MRR</button>
+          <button type="button" class="pg-preset" data-sql-preset="ecommerce">E-Commerce</button>
+          <button type="button" class="pg-preset" data-sql-preset="logs">Cloud Logs</button>
+          <button type="button" class="pg-preset" data-sql-preset="vector">Vector Hybrid</button>
+          <button type="button" class="pg-preset" data-sql-preset="ddl">Zero-DDL Column Add</button>
+          <button type="button" class="pg-preset" data-sql-preset="rls">Multi-Tenant RLS</button>
+        </div>
+
+        <div id="sql-rls-bar" class="pg-rls-bar" hidden>
+          <strong>Session Tenant Scope:</strong>
+          <button type="button" class="pg-rls-btn is-active" data-tenant="acme_corp">acme_corp</button>
+          <button type="button" class="pg-rls-btn" data-tenant="northwind_io">northwind_io</button>
+          <button type="button" class="pg-rls-btn" data-tenant="all_tenants_denied">unscoped (denied)</button>
+        </div>
+
+        <div class="pg-editor-wrap">
+          <div class="pg-editor-head">
+            <label for="sql-editor">SQL Query Editor</label>
+            <button type="button" id="sql-run-btn" class="pg-btn pg-btn-primary">Run Query</button>
+          </div>
+          <textarea id="sql-editor" class="pg-textarea" spellcheck="false" aria-label="SQL editor"></textarea>
+        </div>
+
+        <div id="sql-note" class="pg-note">Grouped revenue rollup across synthetic subscription ledger rows.</div>
+
+        <div class="pg-out-grid">
+          <div>
+            <div class="pg-subhead">
+              <span>Query Results</span>
+              <span id="sql-row-count">0 rows</span>
+            </div>
+            <div class="pg-table-wrap">
+              <table id="sql-result-table" class="pg-tbl"></table>
+            </div>
+          </div>
+          <div>
+            <div class="pg-subhead">
+              <span>Live SVG Chart</span>
+              <span>Hover bars</span>
+            </div>
+            <div class="pg-chart-box">
+              <svg id="sql-result-chart" class="pg-chart-svg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="Interactive SQL result bar chart"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="pg-cli-box">
+          <pre id="sql-cli-cmd">actobase init &amp;&amp; actobase sql "SELECT region, SUM(mrr_usd) AS mrr_usd FROM mrr_ledger GROUP BY region ORDER BY mrr_usd DESC"</pre>
+          <button type="button" id="sql-cli-copy" class="pg-btn">Copy</button>
+        </div>
+
+        <p class="pg-caption">
+          <span>Interactive browser sandbox over synthetic datasets · zero data leaves your device.</span>
+          <a href="/bi/" style="color:var(--accent-bright);text-decoration:underline;">Try full Live BI Preview &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- PANEL 2: ZERO-DDL SCHEMA INFERENCE -->
+    <section id="panel-schema" class="pg-panel" hidden aria-label="Zero-DDL Schema Inference">
+      <div class="pg-card">
+        <div class="pg-preset-bar" role="group" aria-label="Sample payloads">
+          <button type="button" class="pg-preset is-active" data-schema-sample="billing">SaaS Billing JSON</button>
+          <button type="button" class="pg-preset" data-schema-sample="ecommerce">E-Commerce CSV</button>
+          <button type="button" class="pg-preset" data-schema-sample="tickets">Support Tickets JSON</button>
+          <button type="button" class="pg-preset" data-schema-sample="clinic">Clinic Schedule CSV</button>
+        </div>
+
+        <div class="pg-editor-wrap">
+          <div class="pg-editor-head">
+            <label for="schema-input">Paste JSON Array, NDJSON, or CSV</label>
+            <button type="button" id="schema-infer-btn" class="pg-btn pg-btn-primary">Infer Schema</button>
+          </div>
+          <textarea id="schema-input" class="pg-textarea" spellcheck="false" aria-label="CSV or JSON payload input"></textarea>
+        </div>
+
+        <div id="schema-note" class="pg-note">Inferred columns and foreign keys appear instantly below.</div>
+
+        <div class="pg-er-box">
+          <svg id="schema-er-svg" class="pg-er-svg" viewBox="0 0 840 190" width="840" height="190" role="img" aria-label="Inferred relational entity diagram"></svg>
+        </div>
+
+        <div class="pg-out-grid">
+          <div>
+            <div class="pg-subhead"><span>Inferred Columns</span><span>PK &amp; FK Detection</span></div>
+            <div class="pg-table-wrap">
+              <table id="schema-result-table" class="pg-tbl"></table>
+            </div>
+          </div>
+          <div>
+            <div class="pg-subhead">
+              <span>Generated SQL DDL</span>
+              <button type="button" id="ddl-copy-btn" class="pg-btn" style="padding:3px 9px;font-size:11px;">Copy</button>
+            </div>
+            <pre id="schema-ddl-out" class="pg-ddl-pre"></pre>
+          </div>
+        </div>
+
+        <p class="pg-caption">
+          <span>Client-side type &amp; foreign-key inference preview · works with CSV, JSON arrays, and NDJSON.</span>
+          <a href="/guides/zero-ddl-schema-inference/" style="color:var(--accent-bright);text-decoration:underline;">Read Zero-DDL guide &rarr;</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pg-foot">
+    <div class="wrap pg-foot-in">
+      <a class="pg-brand" href="/">
+        <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+          <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
+          <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
+        </svg>
+        <span>actobase<span class="pg-dot">.</span></span>
+      </a>
+      <div class="pg-foot-links">
+        <a href="/playground/">Playground</a>
+        <a href="/showcase/">Showcase</a>
+        <a href="/for/">For Teams</a>
+        <a href="/bi/">Live BI Preview</a>
+        <a href="/security/">Security</a>
+        <a href="/docs">Docs</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/calculator">Calculator</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/playground/playground.js?v=20261220-v240"></script>
+</body>
+</html>
