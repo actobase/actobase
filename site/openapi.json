@@ -1043,7 +1043,7 @@
             "properties": {
               "cli": {
                 "type": "string",
-                "const": "acto signup --instant --json"
+                "const": "actobase signup --instant --json"
               },
               "endpoint": {
                 "type": "string",

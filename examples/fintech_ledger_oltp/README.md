@@ -22,7 +22,7 @@ python3 examples/fintech_ledger_oltp/run_ledger.py --json
 ## Deploy to Actobase Cloud
 
 ```bash
-acto signup --instant --save --json
+actobase signup --instant --save --json
 acto project create --name fintech-ledger --region eu-central --json
 acto project bootstrap \
   --project-id <project_id> \

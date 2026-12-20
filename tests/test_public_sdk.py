@@ -135,7 +135,7 @@ class _MockControlServer:
                         "error": "unauthorized",
                         "detail": detail,
                         "recovery": {
-                            "cli": "acto signup --instant --json",
+                            "cli": "actobase signup --instant --json",
                             "endpoint": "POST /v1/signup",
                         },
                     },
@@ -836,7 +836,7 @@ def test_control_client_lifecycle_keepalive_and_402() -> None:
                 assert exc.status_code == 401
                 assert exc.www_authenticate == 'Bearer realm="actobase"'
                 assert isinstance(exc.recovery, dict)
-                assert exc.recovery["cli"] == "acto signup --instant --json"
+                assert exc.recovery["cli"] == "actobase signup --instant --json"
 
         # 2. Full authenticated lifecycle over a single persistent HTTP/1.1 keep-alive connection
         with ActoControlClient(srv.base_url, config_path=cfg, auto_load_credentials=False) as client:
@@ -954,7 +954,7 @@ def test_cli_control_api_commands() -> None:
         schema_p = tmp / "schema.json"
         schema_p.write_text(_sample_schema().to_json(), encoding="utf-8")
 
-        # 1. acto signup --instant --plan dedicated --save --json (hardened Free Sandbox + 0o600)
+        # 1. actobase signup --instant --plan dedicated --save --json (hardened Free Sandbox + 0o600)
         rc, out, err = _run_cli_capture(
             [
                 "signup",
@@ -1091,7 +1091,7 @@ def test_cli_control_api_commands() -> None:
         assert err401["code"] == "AUTH_REQUIRED"
         assert err401["http_status"] == 401
         assert err401["www_authenticate"] == 'Bearer realm="actobase"'
-        assert err401["recovery"]["cli"] == "acto signup --instant --json"
+        assert err401["recovery"]["cli"] == "actobase signup --instant --json"
 
 
 def test_runnable_developer_examples() -> None:

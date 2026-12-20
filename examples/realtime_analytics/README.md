@@ -23,7 +23,7 @@ python3 examples/realtime_analytics/run_analytics.py --rows 50000 --emit-sdk /tm
 
 ```bash
 # 1. Provision an instant sandbox key (0.64 ms)
-acto signup --instant --save --json
+actobase signup --instant --save --json
 
 # 2. Generate typed bindings via CLI
 acto codegen --schema examples/realtime_analytics/schema.json --out ./sdk --json

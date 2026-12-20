@@ -24,7 +24,7 @@ python3 examples/x402_autonomous_agent/run_agent_billing.py --json
 ## Equivalent Live CLI Flow (`https://api.actobase.com`)
 
 ```bash
-acto signup --instant --save --json
+actobase signup --instant --save --json
 acto billing query --sql "SELECT 42 AS answer;" --json
 acto billing upgrade --plan starter --x402-payment "$X402_PROOF" --query "SELECT 42 AS answer;" --json
 acto billing upgrade --plan pro --json

@@ -91,7 +91,7 @@ class _LocalMockControlApi:
                         "error": "unauthorized",
                         "detail": "missing_or_invalid_bearer_api_key",
                         "recovery": {
-                            "cli": "acto signup --instant --json",
+                            "cli": "actobase signup --instant --json",
                             "endpoint": "POST /v1/signup",
                         },
                     },

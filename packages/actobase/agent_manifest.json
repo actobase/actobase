@@ -40,7 +40,7 @@
     "auth_scheme": "Bearer acto_live_*",
     "unauthorized_401_recovery": {
       "header": "WWW-Authenticate: Bearer realm=\"actobase\"",
-      "cli": "acto signup --instant --json",
+      "cli": "actobase signup --instant --json",
       "endpoint": "POST /v1/signup"
     },
     "payment_required_402": {
@@ -123,7 +123,7 @@
     {
       "name": "actobase_signup",
       "description": "Provision an unpaid Free Sandbox tenant, default project, bearer API key, HTTP/3 endpoint, and Stripe checkout URL in one roundtrip (0.64 ms p50, 586 wire bytes).",
-      "cli_command": "acto signup --instant --json",
+      "cli_command": "actobase signup --instant --json",
       "http_endpoint": "POST /v1/signup",
       "http_402_protocols": [
         "x402",
@@ -2381,7 +2381,7 @@
               "properties": {
                 "cli": {
                   "type": "string",
-                  "const": "acto signup --instant --json"
+                  "const": "actobase signup --instant --json"
                 },
                 "endpoint": {
                   "type": "string",

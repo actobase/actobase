@@ -276,7 +276,7 @@ def run_demo(as_json: bool = False) -> Dict[str, Any]:
     parity_ok = verify_ledger_sqlite(account_cols, transfer_cols, tenant_bal_res, currency_vol_res, high_val_res)
 
     cloud_cli_commands = [
-        "acto signup --instant --save --json",
+        "actobase signup --instant --save --json",
         "acto project create --name fintech-ledger --region eu-central --json",
         "acto project bootstrap --project-id <project_id> --schema examples/fintech_ledger_oltp/schema.json --query \"SELECT 1 AS ok\" --json",
         "acto codegen --schema examples/fintech_ledger_oltp/schema.json --out ./ledger_sdk --json",

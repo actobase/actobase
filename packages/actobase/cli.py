@@ -6,7 +6,7 @@ typed bindings generator, ACTOWIRE v1 binary framing, and HTTP/3 (ALPN "h3")
 cloud queries.
 
 Usage:
-  acto signup [--instant | --email EMAIL] [--plan starter|pro|dedicated] [--save] [--json]
+  actobase signup [--instant | --email EMAIL] [--plan starter|pro|dedicated] [--save] [--json]
   acto project <create|list|bootstrap|delete> [options] [--json]
   acto key rotate [--save] [--json]
   acto billing <upgrade|portal|query> [options] [--json]
@@ -2188,7 +2188,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         raise ActoCliError(
                             "Missing --project-id (and no default_project_id found in credentials).",
                             code="MISSING_PROJECT_ID",
-                            hint="Pass --project-id <id> or run `acto signup --instant --save` first.",
+                            hint="Pass --project-id <id> or run `actobase signup --instant --save` first.",
                         )
                     schema_arg = _resolve_optional_json_dict(args.schema, label="schema")
                     seed_rows_arg = _resolve_optional_json_dict(args.seed_rows, label="seed_rows")
