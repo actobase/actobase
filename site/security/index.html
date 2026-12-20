@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trust Center &amp; Security — Actobase</title>
+  <meta name="description" content="Honest Stage-0 security posture, company vs infrastructure compliance matrix, GDPR DPA summary, 20-control CAIQ-Lite self-assessment, and agent governance policy.">
+  <link rel="canonical" href="https://actobase.com/security/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Actobase">
+  <meta property="og:title" content="Trust Center &amp; Security — Actobase">
+  <meta property="og:description" content="Honest Stage-0 security posture: Actobase is not yet SOC 2 Type II or ISO/IEC 27001 certified as a company. Inspect subprocessors, GDPR DPA terms, and CAIQ-Lite controls.">
+  <meta property="og:url" content="https://actobase.com/security/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/security/security.css?v=20261220-v231">
+  <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Actobase Trust Center & Security", "url": "https://actobase.com/security/", "description": "Honest Stage-0 security, GDPR DPA summary, subprocessor certification matrix, 20-control CSA CAIQ-Lite self-assessment, and agent governance policy.", "dateModified": "2026-12-20", "publisher": {"@type": "Organization", "name": "Actobase", "url": "https://actobase.com/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://actobase.com/"}, {"@type": "ListItem", "position": 2, "name": "Trust Center", "item": "https://actobase.com/security/"}]}]}</script>
+</head>
+<body>
+  <header class="tc-top">
+    <div class="wrap tc-top-in">
+      <a class="tc-brand" href="/" aria-label="Actobase Home">
+        <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
+          <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
+        </svg>
+        <span>actobase<span class="tc-dot">.</span></span>
+      </a>
+      <nav class="tc-nav" aria-label="Primary navigation">
+        <a href="/showcase/">Showcase</a>
+        <a href="/for/">For Teams</a>
+        <a href="/security/" class="is-here">Security</a>
+        <a href="/docs">Docs</a>
+        <a href="/pricing">Pricing</a>
+        <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="tc-actions">
+        <button id="theme-toggle" class="tc-btn" type="button" aria-label="Toggle color theme">Light</button>
+        <a class="tc-btn tc-btn-primary" href="/docs/quickstart">Start Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tc-hero">
+      <div class="wrap">
+        <div class="tc-crumb"><a href="/">Home</a> / Security &amp; Trust Center</div>
+        <span class="tc-eyebrow">Stage-0 Trust &amp; Compliance Center</span>
+        <h1>Honest security posture.<br>Zero inherited-cert claims.</h1>
+        <p class="tc-lead">
+          Everything security teams ask before adopting Actobase—company certification status, infrastructure-only subprocessor certifications,
+          GDPR Data Processing Addendum (DPA) commitments, a 20-control CSA CAIQ-Lite self-assessment, and our founder + automated agent governance policy.
+        </p>
+        <div class="tc-meta-row">
+          <span class="tc-pill is-gold">Company SOC 2 Type II: Not Yet Certified</span>
+          <span class="tc-pill is-ok">GDPR DPA Available</span>
+          <span>Last reviewed: 2026-12-20</span>
+          <span>Contact: <a href="mailto:security@actobase.com" style="color:var(--accent-bright);text-decoration:underline;">security@actobase.com</a></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tc-sec" id="status">
+      <div class="wrap">
+        <div class="tc-honest" role="note">
+          <strong>Plain Compliance Statement</strong>
+          <p>Actobase is NOT yet SOC 2 Type II or ISO/IEC 27001 certified as a company. Certifications listed below belong strictly to the underlying infrastructure and payment subprocessors, never to Actobase itself. EU bare-metal hosting is ISO/IEC 27001 certified (not SOC 2 Type II); customers requiring underlying SOC 2 Type II infrastructure are routed to AWS, GCP, OVHcloud, or Cloudflare.</p>
+        </div>
+
+        <div class="tc-kpi-grid">
+          <div class="tc-kpi">
+            <div class="tc-kpi-k">Company SOC 2 Type II</div>
+            <div class="tc-kpi-v is-gold">Not Yet Certified</div>
+            <p>Planned after SOC 2 Type I readiness and independent third-party penetration testing.</p>
+          </div>
+          <div class="tc-kpi">
+            <div class="tc-kpi-k">Company ISO/IEC 27001</div>
+            <div class="tc-kpi-v is-gold">Not Yet Certified</div>
+            <p>Underlying EU bare-metal hosting holds ISO/IEC 27001 independently; Actobase itself does not.</p>
+          </div>
+          <div class="tc-kpi">
+            <div class="tc-kpi-k">HIPAA BAA</div>
+            <div class="tc-kpi-v is-gold">Not Available Today</div>
+            <p>Do not store protected health information (PHI) requiring an executed Actobase BAA today.</p>
+          </div>
+          <div class="tc-kpi">
+            <div class="tc-kpi-k">GDPR DPA</div>
+            <div class="tc-kpi-v is-ok">Available</div>
+            <p>Art. 28/32/33 clauses, 72-hour breach notice, 30-day subprocessor notice, and EU SCCs.</p>
+          </div>
+        </div>
+
+        <div class="tc-sec-head">
+          <h2>Certification Roadmap</h2>
+          <p>Milestones tracked honestly without claiming attestations before an auditor signs them.</p>
+        </div>
+        <div class="tc-roadmap">
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="mono" style="font-size:11px;color:var(--text-dim);">STEP 01</span>
+              <span class="tc-pill is-hot">Planned</span>
+            </div>
+            <h3>SOC 2 Type I readiness &amp; evidence automation</h3>
+            <p>Tracked on the public Stage-0 readiness roadmap prior to claiming company-level attestation.</p>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="mono" style="font-size:11px;color:var(--text-dim);">STEP 02</span>
+              <span class="tc-pill is-hot">Planned</span>
+            </div>
+            <h3>Independent third-party penetration test</h3>
+            <p>Tracked on the public Stage-0 readiness roadmap prior to claiming company-level attestation.</p>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="mono" style="font-size:11px;color:var(--text-dim);">STEP 03</span>
+              <span class="tc-pill is-hot">Planned</span>
+            </div>
+            <h3>SOC 2 Type II observation window</h3>
+            <p>Tracked on the public Stage-0 readiness roadmap prior to claiming company-level attestation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tc-sec" id="subprocessors">
+      <div class="wrap">
+        <div class="tc-sec-head">
+          <h2>Company vs. Infrastructure Compliance Matrix</h2>
+          <p>
+            Subprocessor certifications apply strictly to the underlying hosting or payment layer—never to Actobase as a company.
+            Tenants requiring SOC 2 Type II underlying infrastructure are routed to AWS, GCP, OVHcloud, or Cloudflare.
+          </p>
+        </div>
+        <div class="tc-table-wrap">
+          <table class="tc-tbl">
+            <thead>
+              <tr>
+                <th>Subprocessor</th>
+                <th>Role</th>
+                <th>Region</th>
+                <th>Provider Certifications</th>
+                <th>SOC 2 Type II</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><strong>EU Dedicated Bare-Metal Hosting Provider</strong><span class="tc-subnote">Holds ISO/IEC 27001 certification. Does NOT hold SOC 2 Type II; tenants requiring SOC 2 Type II underlying infrastructure are routed to AWS, GCP, OVHcloud, or Cloudflare.</span></td>
+              <td>Primary EU compute and encrypted storage nodes</td>
+              <td class="mono" style="font-size:12px;">EU (Germany / Finland)</td>
+              <td>ISO/IEC 27001</td>
+              <td><span class="tc-pill is-gold">No (ISO 27001 only)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Amazon Web Services (AWS)</strong><span class="tc-subnote">Infrastructure-level certifications inherited only for the underlying hosting layer, not company-level Actobase certification.</span></td>
+              <td>Optional SOC 2-infrastructure compute, backup, and US/EU routing</td>
+              <td class="mono" style="font-size:12px;">US / EU (tenant-selected)</td>
+              <td>SOC 2 Type II, ISO/IEC 27001, HIPAA BAA eligible</td>
+              <td><span class="tc-pill is-ok">Yes (Infra)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Google Cloud Platform (GCP)</strong><span class="tc-subnote">Available for tenants requiring US/EU cloud provider diversity and SOC 2 Type II underlying infrastructure.</span></td>
+              <td>Optional SOC 2-infrastructure compute and regional failover</td>
+              <td class="mono" style="font-size:12px;">US / EU (tenant-selected)</td>
+              <td>SOC 2 Type II, ISO/IEC 27001, HIPAA BAA eligible</td>
+              <td><span class="tc-pill is-ok">Yes (Infra)</span></td>
+            </tr>
+            <tr>
+              <td><strong>OVHcloud</strong><span class="tc-subnote">EU-headquartered provider supporting data residency commitments.</span></td>
+              <td>EU-sovereign cloud and object storage provider</td>
+              <td class="mono" style="font-size:12px;">EU / US (tenant-selected)</td>
+              <td>SOC 2 Type II, ISO/IEC 27001, ISO/IEC 27701</td>
+              <td><span class="tc-pill is-ok">Yes (Infra)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Cloudflare</strong><span class="tc-subnote">Used for edge routing, DDoS mitigation, and encrypted off-host backup storage.</span></td>
+              <td>Edge DNS, TLS termination, DDoS protection, and zero-egress object storage</td>
+              <td class="mono" style="font-size:12px;">Global edge / EU-US pinned buckets</td>
+              <td>SOC 2 Type II, ISO/IEC 27001</td>
+              <td><span class="tc-pill is-ok">Yes (Infra)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Stripe</strong><span class="tc-subnote">Actobase never stores raw card numbers or payment credentials.</span></td>
+              <td>Subscription billing and payment processing</td>
+              <td class="mono" style="font-size:12px;">US / EU</td>
+              <td>PCI DSS Level 1, SOC 2 Type II</td>
+              <td><span class="tc-pill is-ok">Yes (Infra)</span></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="tc-sec" id="controls">
+      <div class="wrap">
+        <div class="tc-sec-head">
+          <h2>Implemented Security Controls</h2>
+          <p>Baseline technical and organizational safeguards protecting data in transit, at rest, and across tenants.</p>
+        </div>
+        <div class="tc-grid-3">
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="tc-pill is-ok">Implemented</span>
+            </div>
+            <h3>Encryption in Transit</h3>
+            <p>TLS 1.3 minimum on public endpoints with post-quantum hybrid key exchange preference where supported by client and server libraries.</p>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="tc-pill is-ok">Implemented</span>
+            </div>
+            <h3>Encryption at Rest</h3>
+            <p>Encrypted storage volumes and authenticated encrypted off-host backup archives with separate key material.</p>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="tc-pill is-ok">Implemented</span>
+            </div>
+            <h3>Tenant Isolation &amp; Access Control</h3>
+            <p>Row-level tenant scoping, role-based access control (Owner, Manager, Viewer), constant-time token comparison, and strict identifier validation.</p>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="tc-pill is-ok">Implemented</span>
+            </div>
+            <h3>Backups &amp; Recovery</h3>
+            <p>Continuous encrypted log archival, point-in-time recovery, and automated checksum verification on restore drills.</p>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="tc-pill is-ok">Implemented</span>
+            </div>
+            <h3>Customer Data Usage</h3>
+            <p>Zero training of third-party or shared models on customer data, schemas, or queries.</p>
+          </article>
+          <article class="tc-card">
+            <div class="tc-card-top">
+              <span class="tc-pill is-ok">Implemented</span>
+            </div>
+            <h3>Vulnerability Disclosure</h3>
+            <p>Report security issues to security@actobase.com; acknowledgment within 48 hours and coordinated disclosure.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tc-sec" id="caiq">
+      <div class="wrap">
+        <div class="tc-sec-head">
+          <h2>CSA CAIQ-Lite Self-Assessment (20 Controls)</h2>
+          <p>Self-assessment completed honestly. Provider certifications apply strictly to underlying infrastructure subprocessors and do not constitute company-level certification for Actobase.</p>
+        </div>
+        <div class="tc-caiq-wrap">
+          <div class="tc-filter-bar" role="group" aria-label="Filter CAIQ-Lite controls by status">
+            <button type="button" class="tc-filter-btn is-active" data-caiq-filter="all" aria-pressed="true">All (20)</button>
+            <button type="button" class="tc-filter-btn" data-caiq-filter="implemented" aria-pressed="false">Implemented (15)</button>
+            <button type="button" class="tc-filter-btn" data-caiq-filter="provider_inherited" aria-pressed="false">Provider-Inherited (1)</button>
+            <button type="button" class="tc-filter-btn" data-caiq-filter="partial" aria-pressed="false">Partial (1)</button>
+            <button type="button" class="tc-filter-btn" data-caiq-filter="planned" aria-pressed="false">Planned (1)</button>
+            <button type="button" class="tc-filter-btn" data-caiq-filter="not_yet_certified" aria-pressed="false">Not Yet Certified (2)</button>
+            <span id="caiq-visible-count" class="mono" style="margin-left:auto;font-size:11.5px;color:var(--text-dim);">Showing 20 of 20 controls</span>
+          </div>
+          <div class="tc-table-wrap">
+            <table class="tc-tbl">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Domain</th>
+                  <th>Control &amp; Honest Notes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">AIS-01</td>
+              <td>Application &amp; Interface Security</td>
+              <td><strong>Are public APIs secured with strict input validation and parameterized queries?</strong><span class="tc-subnote">Strict identifier allowlists, parameterized queries, and bounds checks on request bodies and headers.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">AIS-02</td>
+              <td>Application &amp; Interface Security</td>
+              <td><strong>Are automated security and memory-safety checks run before release?</strong><span class="tc-subnote">Automated negative/adversarial tests, sanitizer suites, and static secret scanning run prior to release.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">BCR-01</td>
+              <td>Business Continuity</td>
+              <td><strong>Are automated off-host backups performed and tested for restore integrity?</strong><span class="tc-subnote">Authenticated encrypted backups with checksum verification and periodic restore drills.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="partial">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">BCR-02</td>
+              <td>Business Continuity</td>
+              <td><strong>Are multi-region failover topologies available for higher-SLA tiers?</strong><span class="tc-subnote">Multi-region failover architecture is validated; dedicated customer multi-region topologies are provisioned on request for higher-SLA tiers.</span></td>
+              <td><span class="tc-pill is-gold">Partial</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">CCC-01</td>
+              <td>Change Control</td>
+              <td><strong>Do production deployments require independent review and founder sign-off?</strong><span class="tc-subnote">Enforced by the Solo-Founder &amp; Agent Governance Policy with atomic versioned rollback.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">CEK-01</td>
+              <td>Cryptography &amp; Encryption</td>
+              <td><strong>Is data encrypted in transit using TLS 1.3?</strong><span class="tc-subnote">TLS 1.3 minimum enforced on public HTTPS/API endpoints with hybrid post-quantum group preference.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">CEK-02</td>
+              <td>Cryptography &amp; Encryption</td>
+              <td><strong>Are backups and stored volumes encrypted at rest with separate key handling?</strong><span class="tc-subnote">Authenticated encryption applied to off-host archives; keys stored independently from archive payloads.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="provider_inherited">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">DCS-01</td>
+              <td>Datacenter Security</td>
+              <td><strong>Do hosting providers hold independent security certifications?</strong><span class="tc-subnote">EU bare-metal hosts hold ISO/IEC 27001 (not SOC 2 Type II). US/EU SOC 2 Type II infrastructure options use AWS, GCP, OVHcloud, or Cloudflare.</span></td>
+              <td><span class="tc-pill is-info">Provider-Inherited</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">DSP-01</td>
+              <td>Data Security &amp; Privacy</td>
+              <td><strong>Is a GDPR Data Processing Addendum (DPA) available?</strong><span class="tc-subnote">Includes Art. 28/32/33 clauses, 72-hour breach notice, 30-day subprocessor notice, and SCCs.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">DSP-02</td>
+              <td>Data Security &amp; Privacy</td>
+              <td><strong>Is customer data excluded from third-party or shared model training?</strong><span class="tc-subnote">Never used for training third-party or shared models.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">DSP-03</td>
+              <td>Data Security &amp; Privacy</td>
+              <td><strong>Is customer data deleted upon contract termination?</strong><span class="tc-subnote">Export available anytime; active data removed within 30 days and backups expire within 30 additional days.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="not_yet_certified">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">GRC-01</td>
+              <td>Governance &amp; Risk</td>
+              <td><strong>Is Actobase certified for SOC 2 Type II as a company?</strong><span class="tc-subnote">Not yet certified. SOC 2 Type I readiness, external pentest, and Type II observation are on the roadmap.</span></td>
+              <td><span class="tc-pill is-gold">Not Yet Certified</span></td>
+            </tr>
+            <tr data-caiq-status="not_yet_certified">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">GRC-02</td>
+              <td>Governance &amp; Risk</td>
+              <td><strong>Is Actobase certified for ISO/IEC 27001 as a company?</strong><span class="tc-subnote">Not yet certified; EU bare-metal infrastructure holds ISO/IEC 27001 independently.</span></td>
+              <td><span class="tc-pill is-gold">Not Yet Certified</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">IAM-01</td>
+              <td>Identity &amp; Access Management</td>
+              <td><strong>Is multi-tenant isolation and RBAC enforced server-side?</strong><span class="tc-subnote">Row-level tenant scoping with Owner, Manager, and Viewer roles and fail-closed authorization.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">IAM-02</td>
+              <td>Identity &amp; Access Management</td>
+              <td><strong>Are automated operational agents restricted from production root keys and live PII?</strong><span class="tc-subnote">Zero prod root keys, zero live payment secrets, and zero live customer PII granted to agents.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">IPY-01</td>
+              <td>Interoperability &amp; Portability</td>
+              <td><strong>Can customers export their data in open formats?</strong><span class="tc-subnote">CSV, JSON, and SQL exports available without lock-in fees.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">LOG-01</td>
+              <td>Logging &amp; Monitoring</td>
+              <td><strong>Are billing and operational audit logs tamper-evident?</strong><span class="tc-subnote">Append-only hash-chained audit logs preserve immutable history.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">SEF-01</td>
+              <td>Security Incident Management</td>
+              <td><strong>Is there a documented breach notification SLA?</strong><span class="tc-subnote">Within 72 hours of confirming a breach affecting customer personal data via security@actobase.com.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="implemented">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">STA-01</td>
+              <td>Supply Chain &amp; Subprocessors</td>
+              <td><strong>Is a current subprocessor list published with advance change notice?</strong><span class="tc-subnote">Published in the Trust Center with 30 days prior written notice before adding new subprocessors.</span></td>
+              <td><span class="tc-pill is-ok">Implemented</span></td>
+            </tr>
+            <tr data-caiq-status="planned">
+              <td class="mono" style="font-weight:700;white-space:nowrap;">TVM-01</td>
+              <td>Threat &amp; Vulnerability Management</td>
+              <td><strong>Has Actobase completed an independent third-party penetration test?</strong><span class="tc-subnote">Scheduled ahead of SOC 2 Type I readiness; vulnerability reports accepted at security@actobase.com.</span></td>
+              <td><span class="tc-pill is-hot">Planned</span></td>
+            </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tc-sec" id="dpa-governance">
+      <div class="wrap">
+        <div class="tc-grid-2">
+          <article class="tc-card" id="gdpr-dpa">
+            <div class="tc-card-top">
+              <span class="tc-pill is-ok">GDPR Arts. 28 / 32 / 33</span>
+              <span class="mono" style="font-size:11px;color:var(--text-dim);">Stage-0 Template</span>
+            </div>
+            <h3>GDPR Data Processing Addendum (DPA)</h3>
+            <p>Core commitments available for review and execution alongside our Terms of Service (qualified legal counsel review recommended for custom enterprise schedules):</p>
+            <ul class="tc-list">
+              <li><strong>Purpose limitation:</strong> data processed solely per Controller instructions; zero sale of customer data and zero training of third-party or shared models.</li>
+              <li><strong>Security measures (Art. 32):</strong> TLS 1.3 minimum in transit, authenticated encryption at rest and in off-host backups, strict tenant RLS and RBAC.</li>
+              <li><strong>Breach notice (Art. 33):</strong> notification within <strong>72 hours</strong> of confirming a Personal Data Breach affecting customer data via <code>security@actobase.com</code>.</li>
+              <li><strong>Subprocessors &amp; transfers:</strong> <strong>30 days'</strong> prior written notice before new subprocessors; EU SCCs (Module Two) and UK IDTA for EEA/UK transfers.</li>
+              <li><strong>Portability &amp; deletion:</strong> open CSV/JSON/SQL export anytime; active data deleted within <strong>30 days</strong> after termination, backups expire within <strong>30 additional days</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="tc-card" id="agent-governance">
+            <div class="tc-card-top">
+              <span class="tc-pill is-info">Active Internal Policy</span>
+              <span class="mono" style="font-size:11px;color:var(--text-dim);">Reviewed Quarterly</span>
+            </div>
+            <h3>Solo-Founder &amp; Automated Agent Governance</h3>
+            <p>Automation accelerates engineering consistency—never bypassing security boundaries, independent review, or human accountability:</p>
+            <ul class="tc-list">
+              <li><strong>Zero production root keys for agents:</strong> no SSH root keys, cloud owner credentials, registrar tokens, or database superuser passwords.</li>
+              <li><strong>Zero live payment secrets for agents:</strong> live billing and webhook secrets stay strictly in founder-controlled storage; agents test against synthetic fixtures.</li>
+              <li><strong>Zero live customer PII for agents:</strong> engineering, benchmarking, and marketing runs use open synthetic datasets only.</li>
+              <li><strong>Independent review &amp; founder sign-off:</strong> separate reviewer gate before acceptance; only the founder approves production deploys, DNS/TLS, pricing, or billing changes.</li>
+              <li><strong>Auditability &amp; kill switch:</strong> immutable hash-chained logs, atomic versioned release rollback, and instant scoped-token revocation if an agent misbehaves.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tc-sec" id="disclosure">
+      <div class="wrap">
+        <div class="tc-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+          <div>
+            <span class="tc-eyebrow" style="margin-bottom:4px;">Coordinated Vulnerability Disclosure</span>
+            <h3 style="margin:0 0 4px;">Found a security issue or need our DPA?</h3>
+            <p style="max-width:660px;">Email <a href="mailto:security@actobase.com" style="color:var(--accent-bright);text-decoration:underline;">security@actobase.com</a>. We acknowledge reports within 48 hours and coordinate remediation before public disclosure.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="tc-btn tc-btn-primary" href="mailto:security@actobase.com">Email Security Team</a>
+            <a class="tc-btn" href="/guides/post-quantum-database-security/">Post-Quantum TLS Guide &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tc-foot">
+    <div class="wrap tc-foot-in">
+      <a class="tc-brand" href="/">
+        <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+          <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
+          <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
+        </svg>
+        <span>actobase<span class="tc-dot">.</span></span>
+      </a>
+      <div class="tc-foot-links">
+        <a href="/showcase/">Showcase</a>
+        <a href="/for/">For Teams</a>
+        <a href="/bi/">Live BI Preview</a>
+        <a href="/security/">Security</a>
+        <a href="/docs">Docs</a>
+        <a href="/vs/">Comparisons</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/calculator">Calculator</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/security/security.js?v=20261220-v231"></script>
+</body>
+</html>

@@ -59,8 +59,11 @@
 - [Actobase for Data & BI Teams](https://actobase.com/for/data-and-bi-teams/): Eliminate Power BI and Tableau viewer seat taxes and stale extract refreshes. Query live tables directly with $0/viewer dashboards and clean exports.
 - [Actobase for Backend Engineers](https://actobase.com/for/backend-engineers/): Drop-in Postgres wire compatibility, 3.4 ms same-node app loads, zero-downtime schema evolution, and self-tuning columnar analytics in one binary.
 - [Actobase for AI Agents](https://actobase.com/for/ai-agents/): Give autonomous agents sub-second CLI/API database provisioning, zero-DDL schema inference, native vector + SQL search, and metered HTTP 402 billing.
-- [Actobase for Enterprise Architects](https://actobase.com/for/enterprise-architects/): Machine-checked tenant isolation and recovery invariants, hybrid post-quantum TLS 1.3 transport, strict multi-tenant RLS, and predictable Scale $349/mo or.
+- [Actobase for Enterprise Architects](https://actobase.com/for/enterprise-architects/): Machine-checked tenant isolation and recovery invariants, hybrid post-quantum TLS 1.3 transport, strict multi-tenant RLS, and predictable Scale $349/mo or Dedicated $899+/mo SLAs.
 - [Actobase for Edge Developers](https://actobase.com/for/edge-developers/): Ship a 9.4 KiB gzipped zero-import WebAssembly SQL engine directly in browsers and edge workers with offline OPFS persistence and seamless cloud sync.
+
+## Trust & Security
+- [Trust Center & Security](https://actobase.com/security/): Honest Stage-0 security posture (company not yet SOC 2 Type II or ISO/IEC 27001 certified), infrastructure-only subprocessor certification matrix, GDPR DPA summary, 20-control CSA CAIQ-Lite self-assessment, and founder + agent governance policy.
 
 ## Packages & Registries
 - [GitHub — actobase/actobase](https://actobase.com/registry/github-actobase): Install GitHub — actobase/actobase v2.3.0: official package metadata, verification command, and documentation links for Actobase.

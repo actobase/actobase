@@ -682,3 +682,16 @@ Official Actobase package listing for GHCR — ghcr.io/actobase/actobase version
 `docker pull ghcr.io/actobase/actobase:2.3.0`
 
 ---
+
+# Trust Center & Security (/security/)
+
+URL: https://actobase.com/security/
+
+Actobase is NOT yet SOC 2 Type II or ISO/IEC 27001 certified as a company, and HIPAA BAA is not available today. Subprocessor certifications apply strictly to underlying infrastructure and payment providers:
+- EU Dedicated Bare-Metal Hosting Provider: ISO/IEC 27001 only (not SOC 2 Type II).
+- AWS, GCP, OVHcloud, Cloudflare: SOC 2 Type II and ISO/IEC 27001 infrastructure options for tenants requiring SOC 2 Type II underlying infrastructure.
+- Stripe: PCI DSS Level 1 and SOC 2 Type II (card data never touches Actobase servers).
+
+GDPR Data Processing Addendum (DPA) is available (Articles 28, 32, 33; 72-hour breach notice; 30-day subprocessor notice; EU SCCs; 30-day active deletion + 30-day backup expiry; zero customer data used for third-party model training). Includes a 20-control CSA CAIQ-Lite self-assessment and the Solo-Founder & Automated Agent Governance Policy. Security contact: security@actobase.com (48-hour acknowledgment).
+
+---

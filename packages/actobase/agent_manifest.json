@@ -81,7 +81,7 @@
       "actobase.client.ActoControlClient"
     ],
     "cloud_endpoints": [
-      "GET /ping",
+      "GET /healthz",
       "POST /v1/signup",
       "GET /v1/projects",
       "POST /v1/projects",
