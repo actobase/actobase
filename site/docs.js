@@ -1,0 +1,606 @@
+/* ==========================================================================
+   Actobase Documentation Hub (/docs/*)
+   History-API routed, searchable, zero-CDN, light/dark theme compatible.
+   ========================================================================== */
+(function (root) {
+  "use strict";
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  const DOC_PAGES = [
+    {
+      path: "/docs",
+      group: "Start Here",
+      navLabel: "Overview",
+      title: "Actobase Documentation",
+      summary: "One fast database and app platform replacing Postgres, separate analytics warehouses, vector & graph stores, app hosting, and Power BI.",
+      keywords: "overview intro architecture postgres analytics bi vector graph pricing",
+      sections: [
+        {
+          heading: "What Actobase Replaces",
+          body: `
+            <p>Most production apps stitch together five or six billed services: a transactional database, a separate analytics warehouse, an ETL sync pipeline, a vector database, a hosting platform, and a per-seat BI tool. Every network hop adds latency and every extra vendor multiplies your bill.</p>
+            <p>Actobase puts them inside one self-tuning engine and runs your app on the same server right beside your data:</p>
+            <div class="docs-grid">
+              <a class="doc-card" href="/docs/quickstart">
+                <div class="doc-card-k">10-Second Start</div>
+                <h4>Quickstart</h4>
+                <p>Install the CLI, create a database, run SQL, and import a CSV with zero manual schema setup.</p>
+              </a>
+              <a class="doc-card" href="/docs/postgres-and-sql">
+                <div class="doc-card-k">Drop-In SQL</div>
+                <h4>Postgres &amp; Analytics</h4>
+                <p>Connect with psql, libpq, or Bun SQL. Run transactions, analytics, window functions, and live views.</p>
+              </a>
+              <a class="doc-card" href="/docs/sdks">
+                <div class="doc-card-k">Every Language</div>
+                <h4>SDKs, Edge &amp; Agents</h4>
+                <p>Python, TypeScript, Rust, Go, C, standalone 29.3 KiB Edge WebAssembly, and HTTP 402 agent billing.</p>
+              </a>
+              <a class="doc-card" href="/docs/console-and-bi">
+                <div class="doc-card-k">$0 / Viewer</div>
+                <h4>Console &amp; Built-In BI</h4>
+                <p>Live SQL dashboards, multi-tenant embedded BI, and 1:1 editable PowerPoint exports with zero ETL.</p>
+              </a>
+              <a class="doc-card" href="/docs/migrate">
+                <div class="doc-card-k">Zero Downtime</div>
+                <h4>Migrate &amp; Branch</h4>
+                <p>Import CSV/NDJSON/SQLite without CREATE TABLE, create instant copy-on-write branches, and recover to any point in time.</p>
+              </a>
+              <a class="doc-card" href="/docs/security">
+                <div class="doc-card-k">Verified Core</div>
+                <h4>Security &amp; Verification</h4>
+                <p>TLS 1.3, SCRAM-SHA-256, per-customer isolation, 403 machine-checked protocol proofs, and reproducible benchmarks.</p>
+              </a>
+            </div>`,
+        },
+        {
+          heading: "Measured Highlights",
+          body: `
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr><th>Workload</th><th>What It Means for Your App</th><th>Measured Result</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>10-query page load</strong></td><td>App and database live on the same node instead of crossing the cloud network.</td><td><code>3.4 ms</code> vs <code>15–110 ms</code> networked stacks</td></tr>
+                  <tr><td><strong>Web-traffic analytics</strong></td><td>43 real-world analytics queries run natively with zero fallback to another engine.</td><td><code>3.88×</code> faster overall than DuckDB 2.0.1 (up to <code>32.7×</code> on heavy queries)</td></tr>
+                  <tr><td><strong>AI &amp; semantic search</strong></td><td>Search 100K 768-dim vectors at 99.7% recall inside your main database.</td><td><code>38.7K–56.7K QPS</code> CPU · <code>47.4K QPS</code> GPU exact</td></tr>
+                  <tr><td><strong>Built-in BI</strong></td><td>Live dashboards &amp; editable PowerPoint decks straight from live SQL.</td><td><code>$0/viewer</code> · <code>$0 ETL</code> · <code>$0</code> separate warehouse</td></tr>
+                  <tr><td><strong>Edge WebAssembly</strong></td><td>Embed a standalone zero-import query engine in browsers or edge workers.</td><td><code>29.3 KiB</code> raw (<code>12.36 KiB</code> gzip), <code>0</code> imports</td></tr>
+                  <tr><td><strong>Safety verification</strong></td><td>Mathematical checks over core storage, recovery, transactions, and isolation models.</td><td><code>403 / 403</code> proofs across <code>11</code> modules (<code>0</code> unproved)</td></tr>
+                </tbody>
+              </table>
+            </div>`,
+        },
+      ],
+    },
+    {
+      path: "/docs/quickstart",
+      group: "Start Here",
+      navLabel: "10-Second Quickstart",
+      title: "10-Second Quickstart",
+      summary: "Install once, create a database in one command, run your first query, or import data with zero manual DDL.",
+      keywords: "install curl cli init sql import quickstart python typescript node bun postgres",
+      sections: [
+        {
+          heading: "1. Install the CLI & Create a Database",
+          body: `
+            <p>One line installs the standalone CLI with zero package-manager conflicts or virtual environments:</p>`,
+          code: {
+            lang: "bash",
+            label: "Terminal",
+            text: `curl -fsSL https://actobase.com/install.sh | sh
+actobase init
+actobase sql "SELECT 42 AS answer"`,
+          },
+        },
+        {
+          heading: "2. Import Real Data Without Writing CREATE TABLE",
+          body: `
+            <p>Drop any CSV, NDJSON, or SQLite file. Actobase automatically infers column types and foreign-key relationships, loads the rows, and generates starter KPIs and charts:</p>`,
+          code: {
+            lang: "bash",
+            label: "Zero-DDL Import",
+            text: `actobase import customers.csv orders.csv
+actobase insights
+actobase query "SELECT customer_id, SUM(amount) AS total FROM orders GROUP BY customer_id"`,
+          },
+        },
+        {
+          heading: "3. Connect From Your Language",
+          body: `
+            <p>Every SDK shares the same SQL, vector, graph, and row-isolation semantics locally and in the cloud:</p>`,
+          code: {
+            lang: "python",
+            label: "Python",
+            text: `from actobase import ActobaseClient
+
+client = ActobaseClient.from_env()  # uses ACTOBASE_ENDPOINT + ACTOBASE_API_KEY
+res = client.query("SELECT 42 AS answer")
+print(res.rows)  # [[42]]`,
+          },
+        },
+        {
+          heading: "4. Connect From TypeScript (Node or Bun)",
+          body: `
+            <p>Use the zero-dependency TypeScript client for cloud queries or local development parity:</p>`,
+          code: {
+            lang: "typescript",
+            label: "TypeScript (Bun / Node 24)",
+            text: `import { ActobaseClient } from "actobase";
+
+const db = ActobaseClient.fromEnv();
+const result = await db.query("SELECT 42 AS answer");
+console.log(result.rows);`,
+          },
+        },
+        {
+          heading: "5. Estimate Your Cloud & BI Bill",
+          body: `
+            <p>Compare exact monthly bills side by side using our live, audited 2026 calculators—no signup required:</p>
+            <ul>
+              <li><a href="/calculator">Cloud App + Database Stack Calculator</a> (vs Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway, AWS, ClickHouse, Snowflake)</li>
+              <li><a href="/calculator/bi">Built-In BI Calculator</a> (vs Power BI / Fabric, Tableau Cloud, Google Looker, Metabase, Preset)</li>
+            </ul>`,
+        },
+      ],
+    },
+    {
+      path: "/docs/postgres-and-sql",
+      group: "Core Platform",
+      navLabel: "Postgres & SQL",
+      title: "Postgres Compatibility & SQL Guide",
+      summary: "Keep your existing Postgres drivers, run fast analytics and window queries on the same data, and maintain real-time views.",
+      keywords: "postgres pgwire libpq psql bun sql transactions mvcc ssi window asof ohlcv dbsp incremental views copy scram",
+      sections: [
+        {
+          heading: "Drop-In PostgreSQL Wire v3.0",
+          body: `
+            <p>Actobase speaks standard PostgreSQL wire protocol v3.0 with TLS 1.3 and SCRAM-SHA-256 authentication. Official <code>libpq v18</code> and <code>Bun 1.2.22</code> native SQL drivers are verified end-to-end across Simple Queries, Extended Queries, prepared statements, Binary OIDs, parameterized safety, and streaming <code>COPY</code> (CSV/TSV).</p>`,
+          code: {
+            lang: "bash",
+            label: "psql / libpq",
+            text: `psql "postgresql://tenant:\${ACTOBASE_API_KEY}@api.actobase.com:5432/main?sslmode=require"
+\copy events(id, user_id, amount) FROM 'events.csv' WITH (FORMAT csv, HEADER true);`,
+          },
+        },
+        {
+          heading: "Strict-Serializable Transactions (Zero Lost Updates)",
+          body: `
+            <p>Every transactional write uses strict-serializable MVCC isolation (verified across all 7 Hermitage isolation tests and 2,000 adversarial write-skew rounds with zero anomalies). Your balances, inventory counts, and multi-row workflows stay exact under concurrent load—while analytical queries run live against the same dataset.</p>`,
+          code: {
+            lang: "sql",
+            label: "Atomic Transfer",
+            text: `BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1 AND balance >= 100;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;`,
+          },
+        },
+        {
+          heading: "Analytics, Window Functions & Time-Series",
+          body: `
+            <p>Run rollups, joins, top-K leaderboards, and time-series queries directly on your operational data—no separate warehouse or nightly ETL sync:</p>
+            <ul>
+              <li><strong>43 real-world web-traffic analytics queries</strong> execute natively in <code>202.46 ms</code> total vs DuckDB 2.0.1's <code>785.63 ms</code> (<code>3.88×</code> faster wall time, up to <code>32.7×</code> on heavy aggregations, zero fallback).</li>
+              <li><strong>Vectorized SQL windows &amp; time-series:</strong> <code>ROW_NUMBER</code>, <code>LAG</code>/<code>LEAD</code>, rolling <code>ROWS</code> and <code>RANGE</code> frames, <code>PERCENTILE_CONT</code>, <code>ASOF JOIN</code>, and OHLCV gap-fill buckets.</li>
+              <li><strong>Built-in AI vector &amp; graph queries:</strong> Combine SQL filters with 768-dim vector similarity search and multi-hop graph traversals in one roundtrip.</li>
+            </ul>`,
+        },
+        {
+          heading: "Real-Time Incremental Views",
+          body: `
+            <p>Instead of recomputing heavy dashboard queries from scratch on every refresh, incremental views maintain joined aggregates, min/max, and top-K results as rows arrive—measured at <code>5.97 µs</code> p50 single-event update (<code>21.4 µs</code> end-to-end) and <code>142K events/s</code> on 5M joined rows with exact DuckDB 2.0.1 parity across inserts, updates, and deletes.</p>`,
+        },
+      ],
+    },
+    {
+      path: "/docs/sdks",
+      group: "Developers",
+      navLabel: "SDKs, Edge & Agents",
+      title: "SDKs, Edge WebAssembly & AI Agents",
+      summary: "Zero-dependency client libraries, a 29.3 KiB standalone WebAssembly engine, and 0.64 ms autonomous agent onboarding with HTTP 402.",
+      keywords: "sdk python typescript node bun rust go c wasm webassembly edge agent http 402 x402 stripe openapi manifest",
+      sections: [
+        {
+          heading: "Language SDKs & Wire Performance",
+          body: `
+            <p>Actobase supports standard JSON APIs, PostgreSQL drivers, and a zero-copy binary columnar wire format that decodes <strong>2,687× faster than JSON</strong> (<code>74.3 GB/s</code>) and cuts payload size by <code>2.31×</code>.</p>
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr><th>Runtime</th><th>Package / Entry</th><th>Best For</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Python</strong></td><td><code>packages/actobase/</code></td><td>APIs, notebooks, data pipelines, CLI workflows</td></tr>
+                  <tr><td><strong>TypeScript / Bun / Node</strong></td><td><code>packages/actobase-ts/</code></td><td>Full-stack web apps, serverless handlers, edge workers</td></tr>
+                  <tr><td><strong>Rust / C</strong></td><td>OpenAPI + binary wire</td><td>Ultra-low-latency services and embedded systems</td></tr>
+                  <tr><td><strong>Postgres Drivers</strong></td><td><code>libpq</code>, <code>psql</code>, Bun SQL</td><td>Existing ORMs, BI tools, zero-rewrite migrations</td></tr>
+                </tbody>
+              </table>
+            </div>`,
+        },
+        {
+          heading: "Standalone 29.3 KiB Edge WebAssembly",
+          body: `
+            <p>Run queries directly in browsers, desktop apps, or edge workers with zero network dependency:</p>
+            <ul>
+              <li><strong>Zero-import full edge runtime:</strong> <code>29,998 B</code> raw (<code>29.3 KiB</code>, <code>12.36 KiB</code> gzip), <code>0</code> imports, <code>44</code> exports, zero standard-library or WASI dependencies.</li>
+              <li><strong>Micro embedded runtime:</strong> <code>8.36 KiB</code> gzipped (vs <code>329.7 KiB</code> for <code>sql.js</code> and <code>8.78 MiB</code> for DuckDB-WASM).</li>
+            </ul>`,
+        },
+        {
+          heading: "Autonomous AI Agents & HTTP 402 Dual Settlement",
+          body: `
+            <p>AI agents can discover Actobase, provision an isolated tenant, run hybrid SQL + vector + graph queries, and settle metered usage without human signup forms:</p>
+            <ul>
+              <li><strong>Instant signup:</strong> <code>0.64 ms</code> provisioning returning a <code>586 B</code> (~147-token) JSON response with tenant ID and API key.</li>
+              <li><strong>Machine-readable specs:</strong> <a href="/openapi.json"><code>/openapi.json</code></a> · <a href="/.well-known/agent-manifest.json"><code>/.well-known/agent-manifest.json</code></a> · <a href="/llms.txt"><code>/llms.txt</code></a>.</li>
+              <li><strong>HTTP 402 billing:</strong> Metered endpoints return <code>PAYMENT-REQUIRED</code> and <code>X-Stripe-Checkout-Url</code> headers supporting both <code>x402</code> (Base USDC, <code>1.77 ms</code> p50) and Stripe.</li>
+            </ul>`,
+          code: {
+            lang: "bash",
+            label: "Agent 1-Call Provisioning",
+            text: `curl -sS -X POST https://api.actobase.com/v1/signup | jq .
+curl -sS https://actobase.com/.well-known/agent-manifest.json | jq .version`,
+          },
+        },
+      ],
+    },
+    {
+      path: "/docs/console-and-bi",
+      group: "Analytics & BI",
+      navLabel: "Console & Built-In BI",
+      title: "Management Console & $0/Viewer Built-In BI",
+      summary: "Replace Power BI, Tableau, Looker, Metabase, and separate ETL connectors with live SQL dashboards and editable PowerPoint exports.",
+      keywords: "bi dashboards powerpoint pptx svg console embedded rls white label pricing overage power bi tableau looker metabase preset",
+      sections: [
+        {
+          heading: "Three Clear Tiers — Always $0/Viewer",
+          body: `
+            <p>Standalone BI tools charge per viewer seat, plus an ETL connector to copy data out of your database, plus a separate warehouse to query stale extracts. Actobase renders live SQL dashboards directly inside your database with zero viewer fees and zero ETL:</p>
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr><th>Tier</th><th>Base Price</th><th>Included Capacity</th><th>Key Capabilities</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>BI Preview</strong></td><td><code>$0 / forever</code></td><td>Unlimited preview viewers · up to 3 live charts</td><td>Instant SQL Studio, management console, SVG export</td></tr>
+                  <tr><td><strong>BI Pro</strong></td><td><code>$49 / mo base</code></td><td>15 editors · 100 viewers · 100 dashboards · 15K exports/mo (<code>$15/10K</code> overage)</td><td>Live streaming charts, 1:1 editable PowerPoint (<code>.pptx</code>) export, scheduled snapshots</td></tr>
+                  <tr><td><strong>BI Enterprise &amp; Embedded</strong></td><td><code>$249 / mo base</code></td><td>Unlimited viewers · 25K exports/mo (<code>$15/10K</code>) · 700K live renders/mo (<code>$0.35/1K</code>)</td><td>White-label themes, multi-tenant RLS embedded SaaS BI, 3D/4D spatial charts</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Model your exact team size in the <a href="/calculator/bi">Built-In BI Calculator</a>.</p>`,
+        },
+        {
+          heading: "Public Pricing & Live Estimator API",
+          body: `
+            <p>Every calculator number comes from public, unauthenticated JSON endpoints backed by audited 2026 published list rates:</p>`,
+          code: {
+            lang: "bash",
+            label: "Public Pricing API",
+            text: `curl -sS https://api.actobase.com/v1/pricing/comparisons | jq '.presets | length'
+curl -sS https://api.actobase.com/v1/pricing/bi | jq '.presets[].workload.preset_id'
+curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
+  -H "Content-Type: application/json" \\
+  -d '{"editors":15,"viewers":85,"dashboards":80,"monthly_exports":8000}'`,
+          },
+        },
+        {
+          heading: "Zero-DDL Auto-Import in the Console",
+          body: `
+            <p>Upload CSV or NDJSON directly through the authenticated console endpoint to infer schemas and foreign keys, ingest rows over HTTP/3, and immediately render certified zero-overlap SVG preview dashboards:</p>`,
+          code: {
+            lang: "bash",
+            label: "Console Auto-Import API",
+            text: `curl -sS -X POST "https://api.actobase.com/console/api/\${PROJECT_ID}/auto-import" \\
+  -H "Authorization: Bearer \${SESSION_TOKEN}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"mode":"merge","tables":{"customers":"id,name\\n1,Ada\\n","orders":"id,customer_id,total\\n10,1,49.0\\n"}}'`,
+          },
+        },
+      ],
+    },
+    {
+      path: "/docs/migrate",
+      group: "Operations",
+      navLabel: "Migrate & Branch",
+      title: "Migrate Without Downtime & Branch Instantly",
+      summary: "Move from Postgres, Supabase, Vercel, or Power BI smoothly using zero-DDL imports, instant copy-on-write branches, and point-in-time recovery.",
+      keywords: "migrate import evolve insights supabase vercel postgres branching pitr copy-on-write schema zero downtime",
+      sections: [
+        {
+          heading: "Zero-DDL Import, Evolve & Insights",
+          body: `
+            <p>The workflow commands eliminate boilerplate schema migrations when onboarding new datasets:</p>
+            <ul>
+              <li><code>import &lt;files&gt;</code> — infers tables, column types, and foreign keys automatically, loads data, and verifies SHA-256 row checksums.</li>
+              <li><code>query &lt;sql&gt; --auto-schema</code> — runs queries against new or evolving tables without manual <code>CREATE TABLE</code> DDL.</li>
+              <li><code>evolve --from &lt;data&gt; --dry-run|--apply</code> — applies non-blocking additive columns and lossless type widenings with automatic rollback on conflicts.</li>
+              <li><code>insights</code> — generates starter KPIs, top join queries, and chart specs derived directly from the discovered schema.</li>
+            </ul>`,
+        },
+        {
+          heading: "Instant Copy-on-Write Branching & PITR",
+          body: `
+            <p>Test migrations, preview pull requests, or investigate past bugs without duplicating terabytes of data:</p>
+            <ul>
+              <li><strong>O(1) branching:</strong> measured at <code>5.3 ms</code> p50 durable sync on a <code>256 MiB</code> (<code>917K</code>-key) database.</li>
+              <li><strong>Zero idle bloat:</strong> <code>100</code> idle branches share the exact same base pages (<code>1.00×</code> idle footprint vs <code>100×</code> for full copies).</li>
+              <li><strong>Point-in-time recovery:</strong> restore or branch from any prior sequence position in <code>5.3 ms</code> p50.</li>
+            </ul>`,
+        },
+        {
+          heading: "Zero-Downtime Online Schema Changes",
+          body: `
+            <p>Online column additions (<code>2.37 µs</code>), drops (<code>1.89 µs</code>, freeing <code>51.5%</code> RAM in the background), and type widenings (<code>1.61 µs</code>) run without locking live reads or writes—verified at <code>21.7M ops/s</code> concurrent traffic with zero errors.</p>`,
+        },
+        {
+          heading: "Migration Checklist",
+          body: `
+            <ol>
+              <li>Export existing data as CSV, NDJSON, SQLite, or PostgreSQL dump (<code>COPY</code>).</li>
+              <li>Run <code>actobase import</code> into a fresh database branch and confirm SHA-256 row parity.</li>
+              <li>Point your Postgres driver or SDK to Actobase over TLS 1.3 and verify queries against your staging branch.</li>
+              <li>Replace separate dashboard/ETL jobs with built-in BI dashboards and <code>.pptx</code> exports.</li>
+            </ol>`,
+        },
+      ],
+    },
+    {
+      path: "/docs/security",
+      group: "Trust & Verification",
+      navLabel: "Security & Proofs",
+      title: "Security, Isolation & Reproducible Benchmarks",
+      summary: "Per-customer row isolation, TLS 1.3 + SCRAM-SHA-256, 403 machine-checked protocol proofs, and black-box reproduction scripts.",
+      keywords: "security rls isolation tls scram key rotation formal proofs verification 403 benchmarks repro sha256",
+      sections: [
+        {
+          heading: "Multi-Tenant Isolation & Auth",
+          body: `
+            <ul>
+              <li><strong>Row-level security everywhere:</strong> mandatory tenant isolation enforced across SQL, OLAP, Vector, Graph, and live reactive streams—<strong>10/10</strong> adversarial cross-tenant attack vectors blocked with zero leaked rows.</li>
+              <li><strong>Encrypted transport &amp; strong auth:</strong> TLS 1.3, SCRAM-SHA-256 for Postgres wire connections, constant-time bearer verification, and fail-closed missing/empty credential handling.</li>
+              <li><strong>Wait-free live key rotation:</strong> rotate API keys across up to <strong>512 active tenants per node</strong> in <code>0.25 ms</code> with zero restarts and 100% table preservation.</li>
+            </ul>`,
+        },
+        {
+          heading: "403 Machine-Checked Proofs",
+          body: `
+            <p>Core protocol and algorithm models across <strong>11 verified modules</strong> are mathematically machine-checked with <strong>0 unproved assumptions</strong>, <strong>0 custom axioms</strong>, and <strong>17/17 adversarial mutations rejected</strong>—covering storage pruning (30), crash recovery (20), strict-serializable MVCC/SSI (17), auth hot-reload (14), multi-tenant non-interference (16), online schema evolution (16), certified zero-overlap visualization (41), platform invariants (58), distributed consensus &amp; autoscaling (59), incremental views/migration/PG wire/edge WebAssembly (67), and distributed 2PC/COW branching/remote caching/metering (65).</p>
+            <p class="doc-callout"><strong>Model scope:</strong> These proofs verify the mathematical protocol and algorithm models. Fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model and are tested separately with deterministic fault injection (<code>120/120</code> seeds, <code>600</code> crash recoveries, <code>0</code> failures).</p>`,
+        },
+        {
+          heading: "Reproduce Benchmarks Yourself",
+          body: `
+            <p>Run the public 5-track benchmark suite locally (offline smoke test with zero network calls) or against any live endpoint using SHA-256 result checksums:</p>`,
+          code: {
+            lang: "bash",
+            label: "5-Track Repro Suite",
+            text: `git clone https://github.com/actobase/actobase.git
+cd actobase/benchmarks
+python3 run_repro.py --quick --out-json quick_report.json --out-md quick_report.md`,
+          },
+        },
+      ],
+    },
+  ];
+
+  const PAGE_MAP = new Map(DOC_PAGES.map((p, i) => [p.path, { page: p, idx: i }]));
+
+  function isDocsRoute(pathname) {
+    return pathname === "/docs" || pathname.startsWith("/docs/");
+  }
+
+  function resolveDocPath(pathname) {
+    const clean = (pathname || "/docs").replace(/\/+$/, "") || "/docs";
+    return PAGE_MAP.has(clean) ? clean : "/docs";
+  }
+
+  function getDocTitle(pathname) {
+    const entry = PAGE_MAP.get(resolveDocPath(pathname));
+    return entry ? `${entry.page.title} — Actobase Docs` : "Actobase Documentation";
+  }
+
+  function renderDocsView(rootEl, rawPath, onNavigate) {
+    if (!rootEl) return;
+    const activePath = resolveDocPath(rawPath);
+    const { page, idx } = PAGE_MAP.get(activePath);
+    const prev = idx > 0 ? DOC_PAGES[idx - 1] : null;
+    const next = idx < DOC_PAGES.length - 1 ? DOC_PAGES[idx + 1] : null;
+
+    // Group sidebar entries
+    const groups = [];
+    for (const p of DOC_PAGES) {
+      let g = groups.find((x) => x.name === p.group);
+      if (!g) {
+        g = { name: p.group, items: [] };
+        groups.push(g);
+      }
+      g.items.push(p);
+    }
+
+    const navHtml = groups
+      .map(
+        (g) => `
+        <div class="docs-nav-group">
+          <div class="docs-nav-label">${esc(g.name)}</div>
+          ${g.items
+            .map(
+              (item) => `
+            <a class="docs-nav-link ${item.path === activePath ? "is-active" : ""}" href="${esc(item.path)}" data-doc-link="${esc(item.path)}" data-doc-search="${esc((item.title + " " + item.summary + " " + item.keywords).toLowerCase())}">
+              ${esc(item.navLabel)}
+            </a>`
+            )
+            .join("")}
+        </div>`
+      )
+      .join("");
+
+    const sectionsHtml = page.sections
+      .map(
+        (s, si) => `
+        <section class="docs-section">
+          <h2>${esc(s.heading)}</h2>
+          ${s.body || ""}
+          ${
+            s.code
+              ? `
+            <div class="docs-code-card">
+              <div class="docs-code-head">
+                <span class="docs-code-label">${esc(s.code.label || s.code.lang || "Code")}</span>
+                <button class="btn btn-ghost btn-sm docs-copy-btn" type="button" data-copy-idx="${si}">Copy</button>
+              </div>
+              <pre class="docs-pre"><code>${esc(s.code.text)}</code></pre>
+            </div>`
+              : ""
+          }
+        </section>`
+      )
+      .join("");
+
+    rootEl.innerHTML = `
+      <div class="container docs-shell">
+        <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+          <div class="docs-side-top">
+            <label class="docs-search-wrap" for="docs-search-input">
+              <span class="sr-only">Search documentation</span>
+              <input id="docs-search-input" class="docs-search" type="search" placeholder="Search docs..." autocomplete="off" />
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm docs-mobile-close" id="docs-mobile-close" aria-label="Close docs menu">Close</button>
+          </div>
+          <nav class="docs-nav" id="docs-nav">${navHtml}</nav>
+          <div class="docs-empty-search" id="docs-empty-search" hidden>No matching pages.</div>
+          <div class="docs-side-foot">
+            <a class="docs-side-ext" href="/">← Back to Home</a>
+            <a class="docs-side-ext" href="/calculator">Cloud Calculator</a>
+            <a class="docs-side-ext" href="/calculator/bi">BI Calculator</a>
+            <a class="docs-side-ext" href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub →</a>
+          </div>
+        </aside>
+
+        <article class="docs-article">
+          <div class="docs-mobile-bar">
+            <button type="button" class="btn btn-outline btn-sm" id="docs-mobile-toggle" aria-expanded="false" aria-controls="docs-sidebar">Docs Menu</button>
+            <a class="btn btn-ghost btn-sm" href="/">← Home</a>
+          </div>
+
+          <header class="docs-head">
+            <div class="eyebrow">${esc(page.group)}</div>
+            <h1 class="docs-title">${esc(page.title)}</h1>
+            <p class="docs-lead">${esc(page.summary)}</p>
+          </header>
+
+          ${sectionsHtml}
+
+          <nav class="docs-pager" aria-label="Documentation pagination">
+            ${
+              prev
+                ? `<a class="docs-pager-card" href="${esc(prev.path)}" data-doc-link="${esc(prev.path)}"><span class="docs-pager-k">← Previous</span><strong>${esc(prev.navLabel)}</strong></a>`
+                : `<div></div>`
+            }
+            ${
+              next
+                ? `<a class="docs-pager-card is-next" href="${esc(next.path)}" data-doc-link="${esc(next.path)}"><span class="docs-pager-k">Next →</span><strong>${esc(next.navLabel)}</strong></a>`
+                : `<div></div>`
+            }
+          </nav>
+        </article>
+      </div>`;
+
+    // Bind sidebar filter
+    const searchInput = rootEl.querySelector("#docs-search-input");
+    const emptyMsg = rootEl.querySelector("#docs-empty-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let shown = 0;
+        rootEl.querySelectorAll(".docs-nav-group").forEach((grp) => {
+          let grpShown = 0;
+          grp.querySelectorAll("[data-doc-link]").forEach((a) => {
+            const hay = a.getAttribute("data-doc-search") || "";
+            const match = !q || hay.includes(q);
+            a.hidden = !match;
+            if (match) {
+              grpShown++;
+              shown++;
+            }
+          });
+          grp.hidden = grpShown === 0;
+        });
+        if (emptyMsg) emptyMsg.hidden = shown > 0;
+      });
+    }
+
+    // Bind copy buttons
+    rootEl.querySelectorAll(".docs-copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const si = Number(btn.getAttribute("data-copy-idx"));
+        const txt = page.sections[si]?.code?.text || "";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          btn.textContent = "Copied";
+          setTimeout(() => {
+            btn.textContent = "Copy";
+          }, 1400);
+        } catch {
+          btn.textContent = "Copy failed";
+        }
+      });
+    });
+
+    // Bind mobile drawer toggle
+    const side = rootEl.querySelector("#docs-sidebar");
+    const tog = rootEl.querySelector("#docs-mobile-toggle");
+    const cls = rootEl.querySelector("#docs-mobile-close");
+    if (tog && side) {
+      tog.addEventListener("click", () => {
+        const open = side.classList.toggle("is-open");
+        tog.setAttribute("aria-expanded", String(open));
+      });
+    }
+    if (cls && side && tog) {
+      cls.addEventListener("click", () => {
+        side.classList.remove("is-open");
+        tog.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    // Optional navigation hook (main app router handles <a> clicks globally too)
+    if (typeof onNavigate === "function") {
+      rootEl.querySelectorAll("[data-doc-link]").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          onNavigate(a.getAttribute("data-doc-link"));
+        });
+      });
+    }
+  }
+
+  root.ActobaseDocs = {
+    DOC_PAGES,
+    isDocsRoute,
+    resolveDocPath,
+    getDocTitle,
+    renderDocsView,
+  };
+})(typeof window !== "undefined" ? window : globalThis);

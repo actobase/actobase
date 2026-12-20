@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from urllib.parse import quote, urlparse
 
-CLI_VERSION = "1.6.0"
+CLI_VERSION = "2.0.0"
 DEFAULT_API_URL = "https://api.actobase.com"
 
 # ---------------------------------------------------------------------------

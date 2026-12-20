@@ -614,7 +614,7 @@ def test_canonical_manifest_openapi_and_site_sync() -> None:
     mf = json.loads(pkg_mf_path.read_text(encoding="utf-8"))
     openapi = json.loads(site_openapi_path.read_text(encoding="utf-8"))
     assert mf["openapi"] == openapi, "Canonical manifest['openapi'] must equal site/openapi.json"
-    assert mf["version"] == "1.6.0" and openapi["info"]["version"] == "1.6.0"
+    assert mf["version"] == "2.0.0" and openapi["info"]["version"] == "2.0.0"
     assert "/v1/pricing/comparisons" in openapi["paths"] and "/v1/pricing/estimate" in openapi["paths"]
 
     # Every cli_command in the canonical manifest must parse cleanly against cli._build_parser()
@@ -1310,7 +1310,7 @@ def test_posix_installer_and_standalone_cli_e2e() -> None:
             assert installed_alias.is_symlink()
 
             p_ver = subprocess.run([str(installed_bin), "--version"], capture_output=True, text=True, env=base_env, check=False)
-            assert p_ver.returncode == 0 and p_ver.stdout.strip() == "actobase 1.6.0"
+            assert p_ver.returncode == 0 and p_ver.stdout.strip() == "actobase 2.0.0"
 
             # (a2) Tampered SHA256 must fail closed without installing
             bad_site = tmp / "tampered_site"
@@ -2025,8 +2025,8 @@ def test_installer_instant_path_and_polite_act_alias() -> None:
             # Both `actobase` and `act` run IMMEDIATELY in the exact same shell with zero PATH edits
             v_main = subprocess.run(["sh", "-c", "actobase --version"], capture_output=True, text=True, env=env1, check=False)
             v_act = subprocess.run(["sh", "-c", "act --version"], capture_output=True, text=True, env=env1, check=False)
-            assert v_main.returncode == 0 and v_main.stdout.strip() == "actobase 1.6.0"
-            assert v_act.returncode == 0 and v_act.stdout.strip() == "actobase 1.6.0"
+            assert v_main.returncode == 0 and v_main.stdout.strip() == "actobase 2.0.0"
+            assert v_act.returncode == 0 and v_act.stdout.strip() == "actobase 2.0.0"
 
             # argv[0] polish: `act --help`, `act init --local`, `act load`, `act sql`
             h_act = subprocess.run(["sh", "-c", "act --help"], capture_output=True, text=True, env=env1, check=False)
@@ -2081,7 +2081,7 @@ def test_installer_instant_path_and_polite_act_alias() -> None:
                 assert (lb2 / "actobase").is_symlink()
                 assert not (lb2 / "act").exists() and not (lb2 / "act").is_symlink()
                 v2 = subprocess.run(["sh", "-c", "actobase --version"], capture_output=True, text=True, env=env2, check=False)
-                assert v2.returncode == 0 and v2.stdout.strip() == "actobase 1.6.0"
+                assert v2.returncode == 0 and v2.stdout.strip() == "actobase 2.0.0"
                 f2 = subprocess.run(["sh", "-c", "act"], capture_output=True, text=True, env=env2, check=False)
                 assert f2.returncode == 0 and f2.stdout.strip() == "FOREIGN_ACT_UNTOUCHED"
                 # Uninstall must never touch unrelated 'act'
@@ -2202,7 +2202,7 @@ def test_installer_instant_path_and_polite_act_alias() -> None:
                     env={"PATH": ro_sys, "HOME": str(h_rce)},
                     check=False,
                 )
-                assert p_src.returncode == 0 and p_src.stdout.strip() == "actobase 1.6.0", p_src.stderr
+                assert p_src.returncode == 0 and p_src.stdout.strip() == "actobase 2.0.0", p_src.stderr
             p_dash_src = subprocess.run(
                 [posix_sh, "-c", f'. "{rc_rce}" && actobase --version'],
                 capture_output=True,
@@ -2210,7 +2210,7 @@ def test_installer_instant_path_and_polite_act_alias() -> None:
                 env={"PATH": ro_sys, "HOME": str(h_rce)},
                 check=False,
             )
-            assert p_dash_src.returncode == 0 and p_dash_src.stdout.strip() == "actobase 1.6.0", p_dash_src.stderr
+            assert p_dash_src.returncode == 0 and p_dash_src.stdout.strip() == "actobase 2.0.0", p_dash_src.stderr
             assert not pwn_marker.exists(), "Sourcing generated .bashrc must never execute command substitution!"
 
             # Reject newline, CR, and ':' fail-closed in ACTOBASE_INSTALL_DIR
@@ -2289,7 +2289,7 @@ def test_installer_instant_path_and_polite_act_alias() -> None:
                 out_lines = [ln.strip() for ln in p_check_ro.stdout.splitlines() if ln.strip()]
                 assert out_lines[0] == str(nektos_ro), f"act was shadowed: {out_lines}"
                 assert out_lines[1] == "NEKTOS_ACT_RO_PATH", out_lines
-                assert out_lines[2] == "actobase 1.6.0", out_lines
+                assert out_lines[2] == "actobase 2.0.0", out_lines
             finally:
                 os.chmod(ro_act_dir, 0o755)
 
@@ -2315,7 +2315,7 @@ def test_installer_instant_path_and_polite_act_alias() -> None:
             assert Path(raw_target).resolve() == (rel_cwd / "relbin" / "actobase").resolve()
             # Must execute cleanly even from a completely different cwd!
             p_rel_run = subprocess.run([posix_sh, "-c", "actobase --version"], cwd=str(tmp), capture_output=True, text=True, env=env_rel, check=False)
-            assert p_rel_run.returncode == 0 and p_rel_run.stdout.strip() == "actobase 1.6.0", p_rel_run.stderr
+            assert p_rel_run.returncode == 0 and p_rel_run.stdout.strip() == "actobase 2.0.0", p_rel_run.stderr
             # Uninstalling with the same relative ACTOBASE_INSTALL_DIR cleanly removes the ~/.local/bin symlink too
             p_rel_un = subprocess.run([posix_sh, str(install_sh), "--uninstall"], cwd=str(rel_cwd), capture_output=True, text=True, env=env_rel, check=False)
             assert p_rel_un.returncode == 0, p_rel_un.stderr

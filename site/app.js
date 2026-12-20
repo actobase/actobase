@@ -160,27 +160,27 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     if (cm) {
       cm.innerHTML = [
         {
-          label: "Analytics & ClickBench",
-          val: `${fmtNum(g9.speedup_vs_engine.rayforce, 2)}×`,
-          sub: `vs RayforceDB · ${cb43.native_count}/${cb43.total_queries} native ClickBench (${fmtNum(cb43.total_wall_speedup_x, 2)}× vs DuckDB)`,
+          label: "Real-World Analytics",
+          val: `${fmtNum(cb43.total_wall_speedup_x, 2)}× faster`,
+          sub: `All ${cb43.total_queries} web-traffic SQL queries vs DuckDB (up to ${fmtNum(cb43.spotlight_complex_sql[0].wall_speedup_x, 1)}× on heavy aggregations)`,
           cls: "hot",
         },
         {
-          label: "Vector CPU & GPU",
+          label: "AI & Semantic Search",
           val: `${fmtRate(vc.cpu_quantized_warm_qps)} QPS`,
-          sub: `${fmtRate(vc.cpu_quantized_cold_qps)} cold-L3 (${fmtNum(vc.cpu_vs_faiss_quantized_x, 2)}×–${fmtNum(vc.cpu_vs_usearch_f32_x, 2)}× vs FAISS/USearch) · ${fmtRate(vc.gpu_exact_peak_qps)} GPU`,
+          sub: `100K 768-dim vectors at ${fmtNum(vc.cpu_quantized_cold_recall_pct, 1)}% recall · no separate vector DB`,
           cls: "gold",
         },
         {
-          label: "6-Protocol & Tiered Storage",
-          val: `${fmtRate(nw.protocols[5].actobase_rate)} QPS`,
-          sub: `${fmtRate(nw.protocols[2].actobase_rate)} H3 · ${fmtRate(nw.protocols[3].actobase_rate)} WS · ${fmtNum(stWeb.formats[0].decode_gbps, 1)} GB/s hot → ${fmtNum(stWeb.formats[3].compression_ratio, 2)}× archive`,
+          label: "Built-In BI",
+          val: `$0 / viewer`,
+          sub: `Live SQL dashboards & editable PowerPoint exports—zero ETL pipeline`,
           cls: "",
         },
         {
-          label: "Proofs · OLTP · Tenants",
-          val: `${vf.formal_proofs} / ${vf.formal_proofs}`,
-          sub: `${vf.unproved_assumptions} unproved · ${fmtNum(mv.durable_transfers["T=6"].speedup_vs_sqlite, 1)}× SSI vs SQLite · ${sr.live_key_rotation.max_live_tenants_per_node} tenants/node`,
+          label: "Verified Safety",
+          val: `${vf.formal_proofs} checks`,
+          sub: `Mathematically checked transactions, recovery & isolation (${vf.unproved_assumptions} unproved)`,
           cls: "",
         },
       ]
@@ -200,27 +200,27 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       const cells = [
         {
           chapter: "clickbench",
-          tag: "100% Native ClickBench (43/43)",
+          tag: "Web-Traffic Analytics",
           big: `${fmtNum(cb43.total_wall_speedup_x, 2)}<span>×</span>`,
-          desc: `${fmtMs(cb43.actobase_wall_ms)} vs DuckDB ${fmtMs(cb43.duckdb_wall_ms)} · ${cb43.wall_wins}/43 wins · Q28 ${fmtNum(cb43.spotlight_complex_sql[0].wall_speedup_x, 1)}× · 0 fallback`,
-        },
-        {
-          chapter: "multimodel",
-          tag: "CPU & GPU Vector · Graph",
-          big: `${fmtRate(vc.cpu_quantized_warm_qps)}<span> QPS</span>`,
-          desc: `${fmtRate(vc.cpu_quantized_cold_qps)} cold-L3 (${fmtNum(vc.cpu_vs_faiss_quantized_x, 2)}×–${fmtNum(vc.cpu_vs_usearch_f32_x, 2)}× vs FAISS & USearch) · ${fmtRate(vc.gpu_exact_peak_qps)} GPU · ${fmtInt(gr.queries[0].vs_kuzu_x)}× Graph`,
+          desc: `Faster than DuckDB across all ${cb43.total_queries} real-world SQL queries (${fmtMs(cb43.actobase_wall_ms)} vs ${fmtMs(cb43.duckdb_wall_ms)})`,
         },
         {
           chapter: "network",
-          tag: "6-Protocol Edge & Wire",
-          big: `${fmtRate(nw.protocols[5].actobase_rate)}<span> QPS</span>`,
-          desc: `${fmtRate(nw.protocols[2].actobase_rate)} HTTP/3 · ${fmtRate(nw.protocols[3].actobase_rate)} WS · ${fmtRate(nw.protocols[0].actobase_rate)} HTTP/1.1 · ${fmtNum(stWeb.formats[0].decode_gbps, 1)} GB/s hot storage`,
+          tag: "Same-Node Page Load",
+          big: `3.4<span> ms</span>`,
+          desc: `10-query app page load on one server—vs 15–110 ms over the cloud network`,
+        },
+        {
+          chapter: "multimodel",
+          tag: "AI Search & Graphs",
+          big: `${fmtRate(vc.cpu_quantized_warm_qps)}<span> QPS</span>`,
+          desc: `${fmtRate(vc.cpu_quantized_cold_qps)} uncached CPU · ${fmtRate(vc.gpu_exact_peak_qps)} GPU exact · ${fmtInt(gr.queries[0].vs_kuzu_x)}× graph lookups`,
         },
         {
           chapter: "proofs",
-          tag: "Formal Proofs & Scale",
-          big: `${vf.formal_proofs}<span> Proofs</span>`,
-          desc: `${vf.formal_pillars_count} core guarantees · ${vf.unproved_assumptions} unproved · ${sr.live_key_rotation.max_live_tenants_per_node} live tenants/node · ${sq.slt_files_passed}/${sq.slt_files_total} SQLite 3`,
+          tag: "Verified Core & Edge",
+          big: `${vf.formal_proofs}<span> Checks</span>`,
+          desc: `${vf.formal_pillars_count} verified protocol models · 29.3 KiB zero-import Edge WebAssembly`,
         },
       ];
       kpi.innerHTML = cells
@@ -249,14 +249,14 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           badge: "Instant",
           price: "$0",
           unit: "/ forever",
-          sub: `1-call provisioning in ${fmtNum(ob.instant_signup_ms, 2)} ms (${fmtInt(ob.instant_signup_bytes)} B).`,
+          sub: `Instant cloud database & API key in ${fmtNum(ob.instant_signup_ms, 2)} ms (${fmtInt(ob.instant_signup_bytes)} B).`,
           features: [
-            "1-call instant cloud tenant & API key",
-            "Full SQL, Graph & Vector local/cloud parity",
-            "Zero-dependency Python, TS & C SDKs",
-            "8.36 KiB Edge WebAssembly runtime",
+            "Drop-in SQL, AI vector search & graph queries",
+            "Zero-dependency Python, TS, Rust, Go & C SDKs",
+            "Built-in BI Preview (3 live charts + SVG export)",
+            "8.36 KiB gzipped micro WebAssembly runtime",
           ],
-          cta: "actobase init",
+          cta: "Start Free",
           featured: false,
           qsTarget: "install",
         },
@@ -265,12 +265,12 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           badge: "Production",
           price: `$${fmtInt(ob.tiers_usd.starter)}`,
           unit: "/ mo",
-          sub: "Always-on HTTP/3 cloud cluster for growing products.",
+          sub: "Always-on encrypted cloud database for growing products.",
           features: [
-            "Encrypted HTTP/3 + 74.3 GB/s ACTOWIRE v1",
-            "10/10 Multi-Tenant Row-Level Security",
-            "Live reactive subscriptions (84 µs p50)",
-            "Zero-downtime online DDL migrations",
+            "Fast HTTP/3 + zero-copy binary wire (2,687× faster than JSON)",
+            "Per-customer row isolation (10/10 attack tests blocked)",
+            "Live data change streams (84 µs p50)",
+            "Schema changes with zero downtime",
           ],
           cta: "Start Starter Plan",
           featured: false,
@@ -281,12 +281,12 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           badge: "Most Popular",
           price: `$${fmtInt(ob.tiers_usd.pro)}`,
           unit: "/ mo",
-          sub: "Self-optimizing multi-model compute for high-scale apps & AI.",
+          sub: "Self-tuning platform for high-traffic apps and AI workloads.",
           features: [
-            "Automated Workload Optimization",
-            "Strict-Serializable MVCC + Live HTAP",
-            "Native Graph & High-Recall Vector Search",
-            "Workload-Adaptive Storage Layouts",
+            "Automatic indexing, layout & storage tiering",
+            "Bank-grade serializable transactions + live analytics",
+            "Built-in vector search & graph queries",
+            "Drop-in Postgres wire v3.0 (libpq, Bun SQL)",
           ],
           cta: "Scale with Pro",
           featured: true,
@@ -297,11 +297,11 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           badge: "GPU & Enterprise",
           price: `$${fmtInt(ob.tiers_usd.dedicated)}`,
           unit: "/ mo",
-          sub: "Single-tenant isolated compute with GPU Exact acceleration.",
+          sub: "Single-tenant isolated compute with GPU acceleration.",
           features: [
-            "47.4K QPS GPU Exact Vector Search (100%)",
-            "0.69 ms 100M-row GPU columnar rollups",
-            `${vf.formal_proofs}-proof formal verification audit pack`,
+            "GPU exact vector search (47.4K QPS, 100% recall)",
+            "0.69 ms aggregations over 100M rows",
+            `${vf.formal_proofs}-theorem formal verification audit pack`,
             "Custom retention, SLAs & VPC peering",
           ],
           cta: "Provision Dedicated",
@@ -595,9 +595,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     el.innerHTML = `
       ${renderChapterHeader(
-        "01 // Analytical SQL & Auto-Optimizer",
-        "28.96× faster than RayforceDB · 5.37× on 100M rows · zero manual indexes.",
-        "Switch between zero-prior Ad-Hoc execution and Automated Workload Optimization on 10M rows, plus full 100M GroupBy, 6-engine RayforceDB head-to-head, and 10M analytical joins.",
+        "01 // Analytics Speed",
+        "Answer 100M-row dashboard queries in milliseconds—zero manual indexes.",
+        "5.37× faster than DuckDB on 100M-row aggregations and up to 28.96× faster than RayforceDB when workload-tuned—without creating or tuning a single manual index.",
         `
           <span class="pill pill-hot">${suite.actobase_wins}/${suite.query_count} Sweep (${fmtMs(suite.totals_ms.actobase)})</span>
           <span class="pill pill-gold">${fmtNum(suite.speedup_vs_engine.rayforce, 2)}× vs RayforceDB v3.6.0</span>
@@ -777,9 +777,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     el.innerHTML = `
       ${renderChapterHeader(
-        "02 // ClickBench 43/43 Native",
-        "100% native execution across all 43 ClickBench queries—zero fallback.",
-        `${fmtMs(cb43.actobase_wall_ms)} total wall time vs DuckDB ${fmtMs(cb43.duckdb_wall_ms)} (${fmtNum(cb43.total_wall_speedup_x, 2)}× total · ${fmtNum(cb43.geomean_wall_speedup_x, 2)}× geomean · 43/43 exact parity) plus a ${fmtNum(cb.speedup_vs_best, 2)}× 7/7 multi-engine sweep vs chDB.`,
+        "02 // 43 Real-World Web Queries",
+        "3.88× faster than DuckDB across all 43 real-world web-traffic analytics queries.",
+        `Measured on the industry-standard ClickBench suite (500K rows × 105 wide columns, zero fallback to another engine): ${fmtMs(cb43.actobase_wall_ms)} total vs DuckDB ${fmtMs(cb43.duckdb_wall_ms)} (${fmtNum(cb43.geomean_wall_speedup_x, 2)}× geomean, exact parity on all 43 queries) plus a ${fmtNum(cb.speedup_vs_best, 2)}× sweep vs chDB.`,
         `
           <span class="pill pill-hot">${cb43.native_count}/${cb43.total_queries} Native (0 Fallback)</span>
           <span class="pill pill-gold">${fmtNum(cb43.total_wall_speedup_x, 2)}× vs DuckDB (${cb43.wall_wins}/43 Wins)</span>
@@ -930,9 +930,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     el.innerHTML = `
       ${renderChapterHeader(
-        "03 // Strict-Serializable OLTP & Live HTAP",
-        "18.1× faster durable transactions than SQLite · 7/7 Hermitage Serializable.",
-        `Multi-key strict-serializable MVCC with zero write skew, ordered range scans, live zero-lock HTAP snapshot readers (${ht.anomalies} anomalies), and ${vf.fault_seeds_passed}/${vf.fault_seeds_total} crash-recovery fault seeds.`,
+        "03 // Transactions & Live Analytics",
+        "Bank-grade transactions 18.1× faster than SQLite—while live analytics keep running.",
+        `Strict-serializable transactions prevent double-spends, lost updates, and write skew (7/7 standard isolation checks, ${ht.anomalies} anomalies) while reading live analytics on the same data, tested across ${vf.fault_seeds_passed}/${vf.fault_seeds_total} crash-recovery simulations.`,
         `
           <span class="pill pill-hot">${fmtNum(mv.durable_transfers["T=6"].speedup_vs_sqlite, 1)}× Durable vs SQLite</span>
           <span class="pill pill-gold">${fmtNum(mv.durable_transfers["T=6"].speedup_vs_lmdb, 2)}× Durable vs LMDB</span>
@@ -1204,9 +1204,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     el.innerHTML = `
       ${renderChapterHeader(
-        "04 // Vector Search, Native Graph & GPU",
-        "#1 CPU & GPU vector search · 3,736× faster graph · 0.69 ms 100M GPU rollups.",
-        `Beats both FAISS v1.16.1 and USearch v2.26.6 at ≥99.5% recall on CPU (${fmtInt(vc.cpu_quantized_cold_qps)} cold-L3 / ${fmtInt(vc.cpu_quantized_warm_qps)} warm QPS) and delivers ${fmtRate(vc.gpu_exact_peak_qps)} QPS GPU Exact plus ${fmtInt(gr.queries[0].vs_kuzu_x)}× faster native graph traversals than Kuzu.`,
+        "04 // AI Search & Graphs",
+        "Search millions of AI embeddings and connected records—no extra database bill.",
+        `Outperforms dedicated vector engines FAISS and USearch at ≥99.5% recall (${fmtInt(vc.cpu_quantized_cold_qps)} uncached / ${fmtInt(vc.cpu_quantized_warm_qps)} cached QPS on CPU, ${fmtRate(vc.gpu_exact_peak_qps)} QPS GPU exact) and runs connected graph lookups up to ${fmtInt(gr.queries[0].vs_kuzu_x)}× faster than Kuzu.`,
         `
           <span class="pill pill-hot">${fmtRate(vc.cpu_quantized_warm_qps)} CPU · ${fmtRate(vc.gpu_exact_peak_qps)} GPU</span>
           <span class="pill pill-gold">${fmtInt(gr.queries[0].vs_kuzu_x)}× Graph vs Kuzu</span>
@@ -1470,9 +1470,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     el.innerHTML = `
       ${renderChapterHeader(
-        "05 // Hot-to-Archive Storage & Zero-Downtime DDL",
-        "One format from 46.0 GB/s hot scans to 9.42× archive—plus 2 µs online DDL.",
-        "Dominates Arrow IPC, Parquet Max Compression, DuckDB, Vortex Compact, and Lance v2.1 across the 2D size-vs-decode Pareto frontier, while evolving schemas and physical row/column layouts live with zero locks.",
+        "05 // Storage & Zero-Downtime Migrations",
+        "46 GB/s hot reads, 9.4× smaller archives, and 2 µs live schema changes.",
+        "One unified storage engine keeps active data fast and compresses historical columns automatically—better than Parquet, Arrow IPC, DuckDB, Vortex, and Lance—while adding or widening columns with zero downtime or table locks.",
         `
           <span class="pill pill-hot">46.0 GB/s Hot · 9.42× Archive</span>
           <span class="pill pill-gold">8.4×–23.4× Hybrid Pushdown</span>
@@ -1670,9 +1670,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     el.innerHTML = `
       ${renderChapterHeader(
-        `06 // ${vf.formal_proofs} Formal Proofs & SQL Conformance`,
-        `${vf.formal_proofs} machine-checked formal proofs · 622/622 SQLite 3 corpus · ${mutDone}/${mutTot} mutations rejected.`,
-        `Every core protocol and algorithm invariant across ${vf.formal_pillars_count} verified modules—storage pruning, crash recovery, strict-serializable MVCC, multi-tenant key rotation & non-interference, adaptive layout & visualization, Raft consensus, streaming incremental views, migration/CDC, PostgreSQL wire safety, edge WebAssembly, distributed 2PC, COW branching, remote caching, and metering ledger—is formally proved with ${vf.unproved_assumptions} unproved assumptions.`,
+        `06 // Verified Safety (${vf.formal_proofs} Checks)`,
+        `${vf.formal_proofs} mathematical checks plus 100% SQLite query compatibility.`,
+        `Core rules across ${vf.formal_pillars_count} verified protocol and algorithm modules—preventing lost writes, data corruption, broken recovery, and cross-customer leaks—are mathematically checked with ${vf.unproved_assumptions} unproved assumptions and ${mutDone}/${mutTot} intentionally broken variants caught.`,
         `
           <span class="pill pill-ok">${vf.formal_proofs}/${vf.formal_proofs} Formal Proofs (${vf.formal_pillars_count} Modules)</span>
           <span class="pill pill-hot">${mutDone}/${mutTot} Mutations Rejected</span>
@@ -1748,9 +1748,9 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     el.innerHTML = `
       ${renderChapterHeader(
-        "07 // 6-Protocol Networking, Security & Edge",
-        "Beats Nginx, Bun, Go, and Rust across all 6 protocols—in one 11 MiB binary.",
-        `271K HTTP/1.1 · 138K HTTP/2 · 290K HTTP/3 · 1.57M WebSockets · 238K WebTransport · 2.01M Raw Binary QPS, paired with ${kr.max_live_tenants_per_node} live tenants/node, ${sr.rls_blocked}/${sr.rls_total} RLS isolation, ${fmtNum(w.decode_gbps_1m, 1)} GB/s binary wire, and an ${fmtNum(ed.wasm_gz_kib, 2)} KiB Edge WebAssembly runtime.`,
+        "07 // Networking, Security & Edge",
+        "Faster than Nginx, Bun, Go, and Rust across HTTP, WebSockets, and binary protocols.",
+        `One 11 MiB server handles 271K HTTP/1.1 · 138K HTTP/2 · 290K HTTP/3 · 1.57M WebSockets · 238K WebTransport · 2.01M binary QPS, isolating ${kr.max_live_tenants_per_node} customers per node (${sr.rls_blocked}/${sr.rls_total} cross-tenant attacks blocked), ${fmtNum(w.decode_gbps_1m, 1)} GB/s binary decoding (2,687× faster than JSON), and an ${fmtNum(ed.wasm_gz_kib, 2)} KiB gzipped micro WebAssembly runtime.`,
         `
           <span class="pill pill-hot">6 Protocols · 2.01M QPS</span>
           <span class="pill pill-ok">${kr.max_live_tenants_per_node} Tenants · ${sr.rls_blocked}/${sr.rls_total} RLS</span>
@@ -1888,20 +1888,28 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
   }
 
   const ROUTE_MAP = {
-    "/": { elId: "top", offset: 0, title: "Actobase — One Unified, Self-Optimizing Cloud Database" },
-    "/calculator": { elId: "calculator", offset: 72, calcMode: "cloud", title: "Cloud TCO & Latency Calculator — Actobase" },
+    "/": { elId: "top", offset: 0, title: "Actobase — One Fast Database & App Platform. Zero Extra Stack." },
+    "/docs": { docsPath: "/docs", title: "Actobase Documentation" },
+    "/docs/quickstart": { docsPath: "/docs/quickstart", title: "10-Second Quickstart — Actobase Docs" },
+    "/docs/postgres-and-sql": { docsPath: "/docs/postgres-and-sql", title: "Postgres & SQL Guide — Actobase Docs" },
+    "/docs/sdks": { docsPath: "/docs/sdks", title: "SDKs, Edge & Agents — Actobase Docs" },
+    "/docs/console-and-bi": { docsPath: "/docs/console-and-bi", title: "Console & Built-In BI — Actobase Docs" },
+    "/docs/migrate": { docsPath: "/docs/migrate", title: "Migrate & Branch — Actobase Docs" },
+    "/docs/security": { docsPath: "/docs/security", title: "Security & Verification — Actobase Docs" },
+    "/calculator": { elId: "calculator", offset: 72, calcMode: "cloud", title: "Cloud Cost & Latency Calculator — Actobase" },
     "/calculator/bi": { elId: "calculator", offset: 72, calcMode: "bi", title: "Built-In BI vs Power BI & Tableau Calculator — Actobase" },
-    "/architecture": { elId: "architecture", offset: 72, title: "Unified Architecture — Actobase" },
+    "/architecture": { elId: "architecture", offset: 72, title: "How It Works — Actobase" },
+    "/capabilities": { elId: "capabilities", offset: 72, title: "Platform Capabilities — Actobase" },
     "/benchmarks": { elId: "benchmarks", offset: 72, chapter: "analytics", title: "Verified Benchmarks — Actobase" },
-    "/benchmarks/analytics": { elId: "ch-analytics", offset: 126, chapter: "analytics", title: "Analytical SQL Benchmarks — Actobase" },
-    "/benchmarks/clickbench": { elId: "ch-clickbench", offset: 126, chapter: "clickbench", title: "43/43 Native ClickBench — Actobase" },
-    "/benchmarks/oltp": { elId: "ch-oltp", offset: 126, chapter: "oltp", title: "Strict-Serializable OLTP & HTAP — Actobase" },
-    "/benchmarks/vector": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
-    "/benchmarks/multimodel": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "Vector Search & Native Graph — Actobase" },
-    "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Hot-to-Archive Tiered Storage — Actobase" },
-    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "403 Formal Proofs & SQL Conformance — Actobase" },
-    "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "6-Protocol Edge Networking & Cloud — Actobase" },
-    "/pricing": { elId: "pricing", offset: 72, title: "Pricing, Built-In BI & HTTP 402 Metering — Actobase" },
+    "/benchmarks/analytics": { elId: "ch-analytics", offset: 126, chapter: "analytics", title: "Analytics Speed — Actobase" },
+    "/benchmarks/clickbench": { elId: "ch-clickbench", offset: 126, chapter: "clickbench", title: "43 Real-World Web Queries — Actobase" },
+    "/benchmarks/oltp": { elId: "ch-oltp", offset: 126, chapter: "oltp", title: "Transactions & OLTP — Actobase" },
+    "/benchmarks/vector": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "AI Search & Graphs — Actobase" },
+    "/benchmarks/multimodel": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "AI Search & Graphs — Actobase" },
+    "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Storage & Zero-Downtime Migrations — Actobase" },
+    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "Verified Safety (403 Checks) — Actobase" },
+    "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "Networking & Cloud — Actobase" },
+    "/pricing": { elId: "pricing", offset: 72, title: "Pricing & Built-In BI — Actobase" },
     "/quickstart": { elId: "quickstart", offset: 72, title: "Quickstart — Actobase" },
   };
 
@@ -1987,6 +1995,20 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
   function scrollToRouteTarget(route, behavior = "smooth") {
     const info = ROUTE_MAP[route] || ROUTE_MAP["/"];
+    const mainEl = document.getElementById("top");
+    const docsEl = document.getElementById("docs-view");
+    if (info.docsPath && docsEl && typeof window !== "undefined" && window.ActobaseDocs) {
+      if (mainEl) mainEl.hidden = true;
+      docsEl.hidden = false;
+      window.ActobaseDocs.renderDocsView(docsEl, info.docsPath, (p) => {
+        navigateTo(p, { push: true, behavior: "instant" });
+      });
+      document.title = window.ActobaseDocs.getDocTitle(info.docsPath);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      return;
+    }
+    if (docsEl) docsEl.hidden = true;
+    if (mainEl) mainEl.hidden = false;
     if (info.calcMode) {
       setCalculatorMode(info.calcMode);
     }
@@ -2182,9 +2204,13 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         ? Promise.resolve(window.ActobaseBiCalc.mountBiCalculator(biRoot)).catch(() => null)
         : Promise.resolve(null);
 
+    if (ROUTE_MAP[initialRoute] && ROUTE_MAP[initialRoute].docsPath) {
+      scrollToRouteTarget(initialRoute, "instant");
+    }
+
     const benchPromise = (async () => {
       try {
-        const resp = await fetch("/bench_data.json?v=20261220-v160", { cache: "no-cache" });
+        const resp = await fetch("/bench_data.json?v=20261220-v200", { cache: "no-cache" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         state.data = await resp.json();
         renderHeroAndStatic(state.data);

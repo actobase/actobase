@@ -1126,7 +1126,7 @@
   async function mountCalculator(rootEl, options) {
     if (!rootEl) return null;
     const opts = options || {};
-    const staticUrl = opts.staticUrl || "/data/platform_cost_comparisons.json?v=20261220-v160";
+    const staticUrl = opts.staticUrl || "/data/platform_cost_comparisons.json?v=20261220-v200";
     const liveUrl = opts.liveUrl !== undefined ? opts.liveUrl : LIVE_COMPARISONS_URL;
     const estimateUrl = opts.estimateUrl || LIVE_ESTIMATE_URL;
 

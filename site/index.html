@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Actobase — One Unified, Self-Optimizing Cloud Database</title>
-  <meta name="description" content="One unified, self-optimizing cloud database, built-in BI console, and same-node app platform: 43/43 full native ClickBench, #1 CPU and GPU vector search, PostgreSQL wire v3.0, 29.3 KiB edge WebAssembly, real-time DBSP incremental views, instant COW branching, 403 machine-checked formal proofs, and live Cloud & BI TCO calculators.">
+  <title>Actobase — One Fast Database &amp; App Platform. Zero Extra Stack.</title>
+  <meta name="description" content="Replace Postgres, a separate analytics warehouse, vector and graph databases, app hosting, and Power BI with one self-tuning platform. Faster page loads (3.4 ms), real-world analytics 3.88× faster than DuckDB, built-in $0/viewer dashboards & PowerPoint exports, drop-in Postgres compatibility, and 70%–95% lower cloud & BI bills.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261220-v160">
+  <link rel="stylesheet" href="/styles.css?v=20261220-v200">
   <style>.arch-svg-vertical{display:none}@media(max-width:899px){.arch-svg-horizontal{display:none}.arch-svg-vertical{display:block}}</style>
 </head>
 <body>
@@ -22,20 +22,21 @@
       </a>
 
       <nav class="topnav" aria-label="Navigation">
-        <a href="/calculator">Cost Calculator</a>
-        <a href="/architecture">Architecture</a>
+        <a href="/docs">Docs</a>
+        <a href="/calculator">Calculators</a>
         <a href="/benchmarks">Benchmarks</a>
         <a href="/pricing">Pricing</a>
-        <a href="/quickstart">Quickstart</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
       </nav>
 
       <div class="topbar-actions">
         <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle theme">Light</button>
-        <a class="btn btn-primary btn-sm" href="/pricing">Start Free</a>
+        <a class="btn btn-primary btn-sm" href="/docs/quickstart">Start Free</a>
       </div>
     </div>
   </header>
+
+  <section id="docs-view" class="docs-view" hidden aria-label="Documentation"></section>
 
   <main id="top">
     <!-- HERO -->
@@ -45,32 +46,31 @@
           <div>
             <div class="hero-kicker">
               <span class="pulse-dot" aria-hidden="true"></span>
-              <span>43/43 ClickBench · #1 Vector · 6-Protocol Edge · Same-Node Cloud</span>
+              <span>Drop-in Postgres · Built-in BI ($0/viewer) · Same-node app hosting</span>
             </div>
 
             <h1 class="hero-title">
-              One unified,
-              <span class="hero-accent">self-optimizing database.</span>
+              One fast database.
+              <span class="hero-accent">Zero extra stack.</span>
             </h1>
 
             <p class="hero-lead">
-              Replace five brittle data stores—plus separate BI tools—with one adaptive cloud engine and co-locate your app on the same node
-              over local IPC for 3.4&nbsp;ms 10-query page loads at up to 7&times; lower cloud TCO. Strict-serializable
-              transactions, 43/43 native ClickBench SQL, #1 CPU &amp; GPU vector search, native graph, hot-to-archive
-              storage, built-in zero-copy BI ($0/viewer), and 403 formal proofs—with zero manual indexes and zero schema-migration downtime.
+              Replace Postgres, a separate analytics warehouse, vector &amp; graph databases, your app host, and Power BI
+              with one self-tuning platform. Run your app right beside your data for 3.4&nbsp;ms 10-query page loads,
+              cut cloud and BI bills by 70%–95%, and keep queries fast with zero manual indexes or migration downtime.
             </p>
 
             <div class="hero-cta">
-              <a class="btn btn-primary" href="/quickstart">Start Free in 10s</a>
-              <a class="btn btn-outline" href="/calculator">Compare Cloud Costs</a>
-              <a class="btn btn-ghost" href="/benchmarks">Explore Benchmarks &rarr;</a>
+              <a class="btn btn-primary" href="/docs/quickstart">Start Free in 10 Seconds</a>
+              <a class="btn btn-outline" href="/calculator">Estimate Your Savings</a>
+              <a class="btn btn-ghost" href="/docs">Read the Docs &rarr;</a>
             </div>
           </div>
 
-          <div class="hero-console" aria-label="Actobase 3-line quickstart and live benchmark highlights">
+          <div class="hero-console" aria-label="Actobase 3-line quickstart and key outcomes">
             <div class="console-bar">
               <div class="console-dots"><span></span><span></span><span></span></div>
-              <span class="console-title">actobase · CLI · HTTP/3</span>
+              <span class="console-title">actobase · 10-second setup</span>
               <button id="hero-copy" class="console-copy" type="button" aria-label="Copy install commands">Copy</button>
             </div>
             <div class="console-body">
@@ -489,21 +489,21 @@
       <div class="container">
         <div class="section-head section-head-center">
           <div class="eyebrow">Verified Benchmarks</div>
-          <h2 class="section-title">#1 across analytics, transactions, vector, graph, storage, and networking.</h2>
+          <h2 class="section-title">Real workloads. Direct comparisons.</h2>
           <p class="section-sub">
-            Every workload below runs head-to-head against dedicated category engines with exact result parity and zero manual index tuning.
+            Every number below compares Actobase head-to-head against specialist databases on the exact same data and queries—with exact result parity and zero manual index tuning.
           </p>
         </div>
 
         <nav id="bench-nav" class="chapter-rail" aria-label="Benchmark chapters">
           <div class="chapter-rail-inner">
-            <a class="chapter-pill is-active" href="/benchmarks/analytics" data-ch="analytics">01 · Analytics</a>
-            <a class="chapter-pill" href="/benchmarks/clickbench" data-ch="clickbench">02 · ClickBench 43/43</a>
-            <a class="chapter-pill" href="/benchmarks/oltp" data-ch="oltp">03 · OLTP &amp; HTAP</a>
-            <a class="chapter-pill" href="/benchmarks/vector" data-ch="multimodel">04 · Vector &amp; Graph</a>
-            <a class="chapter-pill" href="/benchmarks/storage" data-ch="storage">05 · Storage &amp; DDL</a>
-            <a class="chapter-pill" href="/benchmarks/proofs" data-ch="proofs">06 · 403 Proofs</a>
-            <a class="chapter-pill" href="/benchmarks/network" data-ch="network">07 · 6-Protocol &amp; Cloud</a>
+            <a class="chapter-pill is-active" href="/benchmarks/analytics" data-ch="analytics">01 · Analytics Speed</a>
+            <a class="chapter-pill" href="/benchmarks/clickbench" data-ch="clickbench">02 · 43 Web Queries</a>
+            <a class="chapter-pill" href="/benchmarks/oltp" data-ch="oltp">03 · Transactions</a>
+            <a class="chapter-pill" href="/benchmarks/vector" data-ch="multimodel">04 · AI Search &amp; Graphs</a>
+            <a class="chapter-pill" href="/benchmarks/storage" data-ch="storage">05 · Storage &amp; Migrations</a>
+            <a class="chapter-pill" href="/benchmarks/proofs" data-ch="proofs">06 · Verified Safety (403)</a>
+            <a class="chapter-pill" href="/benchmarks/network" data-ch="network">07 · Networking &amp; Cloud</a>
           </div>
         </nav>
 
@@ -650,12 +650,12 @@
         <span class="brand-word">actobase<span class="brand-dot">.</span></span>
       </a>
       <div class="footer-links">
+        <a href="/docs">Docs</a>
         <a href="/calculator">Cloud Calculator</a>
         <a href="/calculator/bi">BI Calculator</a>
-        <a href="/architecture">Architecture</a>
         <a href="/benchmarks">Benchmarks</a>
         <a href="/pricing">Pricing</a>
-        <a href="/quickstart">Quickstart</a>
+        <a href="/docs/quickstart">Quickstart</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
         <a href="https://api.actobase.com/v1/pricing/comparisons" target="_blank" rel="noopener">Pricing API</a>
         <a href="/openapi.json" target="_blank" rel="noopener">OpenAPI</a>
@@ -665,8 +665,9 @@
     </div>
   </footer>
 
-  <script src="/pricing-calc.js?v=20261220-v160"></script>
-  <script src="/bi-calc.js?v=20261220-v160"></script>
-  <script src="/app.js?v=20261220-v160"></script>
+  <script src="/pricing-calc.js?v=20261220-v200"></script>
+  <script src="/bi-calc.js?v=20261220-v200"></script>
+  <script src="/docs.js?v=20261220-v200"></script>
+  <script src="/app.js?v=20261220-v200"></script>
 </body>
 </html>
