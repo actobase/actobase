@@ -25,6 +25,7 @@ import json
 import math
 import os
 import re
+import secrets
 import shutil
 import socket
 import sqlite3
@@ -1378,6 +1379,14 @@ def _build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--local", action="store_true", help="Initialize an instant offline local SQL sandbox.")
     p_init.add_argument("--plan", choices=("starter", "growth", "scale", "dedicated", "pro"), default="starter", help="Target plan tier metadata (`pro` legacy alias).")
 
+    p_new = sub.add_parser("new", parents=[common], help="Scaffold and boot a local Team Todo API + Web UI + SQLite CRUD + auth + /metrics in <200 ms.")
+    p_new.add_argument("name", nargs="?", default="team-todo", help="Service template or project directory name (default: team-todo).")
+    p_new.add_argument("--dir", dest="target_dir", default=None, help="Output directory path (default: ./<name>).")
+    p_new.add_argument("--port", type=int, default=8080, help="HTTP port to bind on 127.0.0.1 (0 for ephemeral; default: 8080).")
+    p_new.add_argument("--host", default="127.0.0.1", help="Host interface to bind (default: 127.0.0.1).")
+    p_new.add_argument("--token", default=None, help="Bearer token for mutations & /metrics (default: generated random token).")
+    p_new.add_argument("--no-serve", action="store_true", help="Scaffold files without starting the HTTP server.")
+
     p_sql = sub.add_parser("sql", aliases=["query"], parents=[common], help="Run SQL using saved 0600 credentials.")
     p_sql.add_argument("sql", nargs="?", default=None, help="SQL string, @file.sql, or '-' for stdin.")
     p_sql.add_argument("--sql-file", default=None, help="Path to SQL file.")
@@ -1462,6 +1471,366 @@ def _make_client(
     )
 
 
+def _scaffold_team_todo(target_dir: Path, service_name: str, token: str) -> Dict[str, Any]:
+    t0 = time.perf_counter()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    app_py = target_dir / "app.py"
+    env_ex = target_dir / ".env.example"
+    readme = target_dir / "README.md"
+
+    app_src = '''#!/usr/bin/env python3
+"""__SERVICE_NAME__ — Zero-dependency Tasks API, Web UI, SQLite WAL, Auth & Prometheus /metrics."""
+from __future__ import annotations
+
+import hmac
+import json
+import os
+import re
+import secrets
+import signal
+import sqlite3
+import sys
+import threading
+import time
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+APP_DIR = Path(__file__).resolve().parent
+DB_PATH = Path(os.environ.get("ACTOBASE_APP_DB", str(APP_DIR / "tasks.db")))
+APP_NAME = os.environ.get("ACTOBASE_APP_NAME", "__SERVICE_NAME__")
+API_TOKEN = os.environ.get("ACTOBASE_APP_TOKEN") or secrets.token_urlsafe(18)
+
+_LOCK = threading.Lock()
+_METRICS = {"requests_total": 0, "auth_failures": 0}
+_TASK_ID_RE = re.compile(r"^/api/tasks/(\\d+)$")
+
+INDEX_HTML = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__SERVICE_NAME__ · Tasks</title>
+<style>
+:root{--bg:#0b0b0f;--card:#14141b;--line:rgba(255,255,255,.12);--fg:#f5f5f2;--muted:#a2a2b0;--acc:#ff4d1c;--ok:#34d399}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,sans-serif;padding:28px 16px}
+.wrap{max-width:680px;margin:0 auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:22px;letter-spacing:-.02em}.pill{font:600 11px/1 ui-monospace,monospace;padding:5px 9px;border-radius:999px;border:1px solid var(--ok);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1 1 200px;background:#0e0e13;border:1px solid var(--line);color:var(--fg);padding:9px 11px;border-radius:6px;font:inherit}
+button{background:var(--acc);border:0;color:#fff;font-weight:600;padding:9px 14px;border-radius:6px;cursor:pointer}
+button.alt{background:transparent;border:1px solid var(--line);color:var(--fg)}ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}li:last-child{border-bottom:0}
+.done{text-decoration:line-through;color:var(--muted)}.meta{color:var(--muted);font:12px ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>__SERVICE_NAME__</h1><span class="pill">LIVE · SQLITE WAL</span></div>
+  <div class="card">
+    <form id="f"><input id="title" placeholder="Add a team task..." required maxlength="200"><input id="tok" type="password" placeholder="Bearer token (required to edit)"><button type="submit">Add</button></form>
+    <p class="meta" id="msg">Ready · GET /api/tasks · POST/PATCH/DELETE require Bearer token · GET /metrics</p>
+  </div>
+  <div class="card"><ul id="list"></ul></div>
+</div>
+<script>
+const list=document.getElementById("list"),msg=document.getElementById("msg"),tokEl=document.getElementById("tok");
+const hdr=()=>tokEl.value.trim()?{"Content-Type":"application/json","Authorization":"Bearer "+tokEl.value.trim()}:{"Content-Type":"application/json"};
+async function load(){
+  const r=await fetch("/api/tasks");const d=await r.json();list.textContent="";
+  for(const t of d.tasks||[]){
+    const li=document.createElement("li");
+    const span=document.createElement("span");span.textContent=t.title;if(t.done)span.className="done";
+    const acts=document.createElement("div");acts.style.display="flex";acts.style.gap="6px";
+    const b1=document.createElement("button");b1.className="alt";b1.type="button";b1.textContent=t.done?"Reopen":"Done";
+    b1.onclick=async()=>{const rr=await fetch("/api/tasks/"+t.id,{method:"PATCH",headers:hdr(),body:JSON.stringify({done:!t.done})});msg.textContent=rr.ok?"Updated #"+t.id:"Auth required (401)";if(rr.ok)load();};
+    const b2=document.createElement("button");b2.className="alt";b2.type="button";b2.textContent="Delete";
+    b2.onclick=async()=>{const rr=await fetch("/api/tasks/"+t.id,{method:"DELETE",headers:hdr()});msg.textContent=rr.ok?"Deleted #"+t.id:"Auth required (401)";if(rr.ok)load();};
+    acts.append(b1,b2);li.append(span,acts);list.append(li);
+  }
+}
+document.getElementById("f").onsubmit=async(e)=>{
+  e.preventDefault();const inp=document.getElementById("title");
+  const rr=await fetch("/api/tasks",{method:"POST",headers:hdr(),body:JSON.stringify({title:inp.value})});
+  msg.textContent=rr.ok?"Created task":("Error HTTP "+rr.status+" (pass Bearer token)");
+  if(rr.ok){inp.value="";load();}
+};
+load();
+</script>
+</body>
+</html>
+"""
+
+
+def _conn() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(str(DB_PATH), timeout=5.0, check_same_thread=False)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA journal_mode=WAL;")
+    con.execute("PRAGMA foreign_keys=ON;")
+    return con
+
+
+def _init_db() -> None:
+    with _LOCK:
+        con = _conn()
+        try:
+            con.execute(
+                """CREATE TABLE IF NOT EXISTS tasks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    done INTEGER NOT NULL DEFAULT 0,
+                    created_at REAL NOT NULL
+                )"""
+            )
+            cur = con.execute("SELECT COUNT(*) FROM tasks")
+            if cur.fetchone()[0] == 0:
+                now = time.time()
+                con.executemany(
+                    "INSERT INTO tasks (title, done, created_at) VALUES (?, ?, ?)",
+                    [
+                        ("Inspect GET /healthz and /metrics", 1, now),
+                        ("Create your first task via POST /api/tasks", 0, now),
+                    ],
+                )
+            con.commit()
+        finally:
+            con.close()
+
+
+def _authorized(headers) -> bool:
+    auth = headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        return False
+    supplied = auth[7:].strip()
+    return hmac.compare_digest(supplied, API_TOKEN)
+
+
+class AppHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args) -> None:
+        return
+
+    def _send_json(self, code: int, payload: dict) -> None:
+        raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _read_json(self) -> dict | None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return None
+        if length < 0 or length > 65536:
+            return None
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except Exception:
+            return None
+        return data if isinstance(data, dict) else None
+
+    def _count(self) -> None:
+        with _LOCK:
+            _METRICS["requests_total"] += 1
+
+    def do_GET(self) -> None:
+        self._count()
+        path = urlparse(self.path).path
+        if path == "/healthz":
+            return self._send_json(200, {"status": "ok", "service": APP_NAME})
+        if path == "/metrics":
+            if not _authorized(self.headers):
+                with _LOCK:
+                    _METRICS["auth_failures"] += 1
+                return self._send_json(401, {"error": "unauthorized"})
+            with _LOCK:
+                con = _conn()
+                try:
+                    total = con.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+                    done = con.execute("SELECT COUNT(*) FROM tasks WHERE done = 1").fetchone()[0]
+                finally:
+                    con.close()
+                reqs = _METRICS["requests_total"]
+                af = _METRICS["auth_failures"]
+            body = (
+                "# HELP tasks_total Total tasks stored in SQLite.\\n"
+                "# TYPE tasks_total gauge\\n"
+                f"tasks_total {total}\\n"
+                "# HELP tasks_done Completed tasks stored in SQLite.\\n"
+                "# TYPE tasks_done gauge\\n"
+                f"tasks_done {done}\\n"
+                "# HELP http_requests_total Total HTTP requests handled.\\n"
+                "# TYPE http_requests_total counter\\n"
+                f"http_requests_total {reqs}\\n"
+                "# HELP http_auth_failures_total Unauthorized requests rejected.\\n"
+                "# TYPE http_auth_failures_total counter\\n"
+                f"http_auth_failures_total {af}\\n"
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/api/tasks":
+            with _LOCK:
+                con = _conn()
+                try:
+                    rows = con.execute("SELECT id, title, done, created_at FROM tasks ORDER BY id DESC").fetchall()
+                finally:
+                    con.close()
+            tasks = [{"id": r["id"], "title": r["title"], "done": bool(r["done"]), "created_at": r["created_at"]} for r in rows]
+            return self._send_json(200, {"tasks": tasks})
+        if path == "/" or path == "/index.html":
+            raw = INDEX_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        self._send_json(404, {"error": "not_found"})
+
+    def do_POST(self) -> None:
+        self._count()
+        if urlparse(self.path).path != "/api/tasks":
+            return self._send_json(404, {"error": "not_found"})
+        if not _authorized(self.headers):
+            with _LOCK:
+                _METRICS["auth_failures"] += 1
+            return self._send_json(401, {"error": "unauthorized"})
+        data = self._read_json()
+        title = str((data or {}).get("title") or "").strip()
+        if not title or len(title) > 200:
+            return self._send_json(400, {"error": "invalid_title"})
+        now = time.time()
+        with _LOCK:
+            con = _conn()
+            try:
+                cur = con.execute("INSERT INTO tasks (title, done, created_at) VALUES (?, 0, ?)", (title, now))
+                tid = cur.lastrowid
+                con.commit()
+            finally:
+                con.close()
+        self._send_json(201, {"id": tid, "title": title, "done": False, "created_at": now})
+
+    def do_PATCH(self) -> None:
+        self._count()
+        m = _TASK_ID_RE.match(urlparse(self.path).path)
+        if not m:
+            return self._send_json(404, {"error": "not_found"})
+        if not _authorized(self.headers):
+            with _LOCK:
+                _METRICS["auth_failures"] += 1
+            return self._send_json(401, {"error": "unauthorized"})
+        tid = int(m.group(1))
+        data = self._read_json()
+        if data is None:
+            return self._send_json(400, {"error": "invalid_json"})
+        with _LOCK:
+            con = _conn()
+            try:
+                row = con.execute("SELECT id, title, done, created_at FROM tasks WHERE id = ?", (tid,)).fetchone()
+                if row is None:
+                    return self._send_json(404, {"error": "not_found"})
+                new_title = str(data.get("title", row["title"])).strip()
+                if not new_title or len(new_title) > 200:
+                    return self._send_json(400, {"error": "invalid_title"})
+                new_done = 1 if bool(data.get("done", row["done"])) else 0
+                con.execute("UPDATE tasks SET title = ?, done = ? WHERE id = ?", (new_title, new_done, tid))
+                con.commit()
+            finally:
+                con.close()
+        self._send_json(200, {"id": tid, "title": new_title, "done": bool(new_done)})
+
+    def do_DELETE(self) -> None:
+        self._count()
+        m = _TASK_ID_RE.match(urlparse(self.path).path)
+        if not m:
+            return self._send_json(404, {"error": "not_found"})
+        if not _authorized(self.headers):
+            with _LOCK:
+                _METRICS["auth_failures"] += 1
+            return self._send_json(401, {"error": "unauthorized"})
+        tid = int(m.group(1))
+        with _LOCK:
+            con = _conn()
+            try:
+                cur = con.execute("DELETE FROM tasks WHERE id = ?", (tid,))
+                deleted = cur.rowcount
+                con.commit()
+            finally:
+                con.close()
+        if not deleted:
+            return self._send_json(404, {"error": "not_found"})
+        self._send_json(200, {"deleted": True, "id": tid})
+
+
+def create_server(host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPServer:
+    _init_db()
+    return ThreadingHTTPServer((host, port), AppHandler)
+
+
+def main() -> int:
+    host = os.environ.get("ACTOBASE_APP_HOST", "127.0.0.1")
+    port = int(os.environ.get("ACTOBASE_APP_PORT", "8080"))
+    srv = create_server(host, port)
+    bind_host, bind_port = srv.server_address[:2]
+    print(f"{APP_NAME} listening on http://{bind_host}:{bind_port}", flush=True)
+    print(f"Bearer token: {API_TOKEN}", flush=True)
+    print("Endpoints: GET / · GET /healthz · GET /metrics (auth) · CRUD /api/tasks", flush=True)
+
+    def _stop(_sig, _frame):
+        threading.Thread(target=srv.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
+    try:
+        srv.serve_forever(poll_interval=0.1)
+    finally:
+        srv.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''.replace("__SERVICE_NAME__", service_name)
+
+    app_py.write_text(app_src, encoding="utf-8")
+    os.chmod(app_py, 0o755)
+    env_ex.write_text(f"ACTOBASE_APP_NAME={service_name}\nACTOBASE_APP_HOST=127.0.0.1\nACTOBASE_APP_PORT=8080\nACTOBASE_APP_TOKEN={token}\n", encoding="utf-8")
+    readme.write_text(
+        f"# {service_name}\n\n"
+        "Zero-dependency Team Todo API + Web UI + SQLite WAL + Bearer auth + Prometheus `/metrics`.\n\n"
+        "## Run\n```bash\n"
+        f"ACTOBASE_APP_TOKEN={token} python3 app.py\n"
+        "```\n\n"
+        "## Verify\n```bash\n"
+        "curl -s http://127.0.0.1:8080/healthz\n"
+        "curl -s http://127.0.0.1:8080/api/tasks\n"
+        f"curl -s -X POST -H 'Authorization: Bearer {token}' -H 'Content-Type: application/json' -d '{{\"title\":\"Ship v1\"}}' http://127.0.0.1:8080/api/tasks\n"
+        f"curl -s -H 'Authorization: Bearer {token}' http://127.0.0.1:8080/metrics\n"
+        "```\n",
+        encoding="utf-8",
+    )
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    return {
+        "status": "ok",
+        "service": service_name,
+        "app_dir": str(target_dir),
+        "files": ["app.py", ".env.example", "README.md"],
+        "scaffold_ms": round(elapsed_ms, 2),
+        "start_cmd": f"ACTOBASE_APP_TOKEN={token} python3 {app_py}",
+    }
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     want_json = "--json" in raw_argv
@@ -1473,6 +1842,37 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         cfg_dir = resolve_config_dir(getattr(args, "config_path", None))
         explicit_url = getattr(args, "api_url", None)
         explicit_key = getattr(args, "api_key", None)
+
+        if args.command == "new":
+            svc_name = str(args.name or "team-todo").strip()
+            if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$", svc_name):
+                raise ActoError(f"Invalid service name: {svc_name!r}", code="INVALID_NAME", hint="Use letters, digits, '-' or '_' (max 48 chars).")
+            if args.port < 0 or args.port > 65535:
+                raise ActoError(f"Invalid port: {args.port}", code="INVALID_PORT")
+            out_dir = Path(args.target_dir).expanduser().resolve() if args.target_dir else (Path.cwd() / svc_name).resolve()
+            app_tok = args.token or secrets.token_urlsafe(18)
+            info = _scaffold_team_todo(out_dir, svc_name, app_tok)
+            if args.no_serve:
+                if as_json:
+                    _print_json(info)
+                else:
+                    print(f"Created {svc_name} in {info['app_dir']} ({info['scaffold_ms']:.1f} ms)")
+                    print(f"Files: {', '.join(info['files'])}")
+                    print(f"Start: {info['start_cmd']}")
+                return 0
+            env = dict(os.environ)
+            env["ACTOBASE_APP_NAME"] = svc_name
+            env["ACTOBASE_APP_HOST"] = str(args.host)
+            env["ACTOBASE_APP_PORT"] = str(args.port)
+            env["ACTOBASE_APP_TOKEN"] = app_tok
+            os.environ.update(env)
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("actobase_scaffolded_app", str(out_dir / "app.py"))
+            if spec is None or spec.loader is None:
+                raise ActoError("Failed to load scaffolded app.py", code="LOAD_ERROR")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return int(mod.main())
 
         if args.command == "init":
             if args.local:

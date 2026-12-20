@@ -1,68 +1,49 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Actobase vs PostgreSQL — Benchmarks &amp; Pricing</title>
-<meta name="description" content="Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo." />
+<meta name="description" content="Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and tiers from $0 to $899+/mo." />
 <link rel="canonical" href="https://actobase.com/vs/postgres/" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="Actobase vs PostgreSQL — Benchmarks &amp; Pricing" />
-<meta property="og:description" content="Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo." />
+<meta property="og:description" content="Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and tiers from $0 to $899+/mo." />
 <meta property="og:url" content="https://actobase.com/vs/postgres/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Actobase vs PostgreSQL — Benchmarks &amp; Pricing" />
-<meta name="twitter:description" content="Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo." />
-<link rel="stylesheet" href="/styles.css?v=20261220-v230" />
+<meta name="twitter:description" content="Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and tiers from $0 to $899+/mo." />
+<link rel="stylesheet" href="/styles.css" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Actobase", "applicationCategory": "DatabaseApplication", "operatingSystem": "Linux, WebAssembly", "url": "https://actobase.com/vs/postgres/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When should I choose PostgreSQL instead of Actobase?", "acceptedAnswer": {"@type": "Answer", "text": "Decades of maturity, rich extension ecosystem (PostGIS, pgvector), and universal tooling."}}, {"@type": "Question", "name": "How fast is Actobase compared to analytical baselines?", "acceptedAnswer": {"@type": "Answer", "text": "In verified benchmarks, Actobase runs 100M-row grouped analytics 5.37x faster than DuckDB (4.45 s vs 23.90 s) and achieves 3.88x wall-time speedup on the 43-query web analytics suite."}}, {"@type": "Question", "name": "How much does Actobase cost?", "acceptedAnswer": {"@type": "Answer", "text": "Managed tiers are Free $0, Starter $19/mo, Growth $99/mo, Scale $349/mo, and Dedicated $899+/mo, with $0 per-viewer dashboards."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When should I choose PostgreSQL instead of Actobase?", "acceptedAnswer": {"@type": "Answer", "text": "Decades of installed operations familiarity and a vast third-party extension marketplace (e.g., PostGIS)."}}, {"@type": "Question", "name": "How does Actobase benchmark directly against PostgreSQL?", "acceptedAnswer": {"@type": "Answer", "text": "Actobase runs both transactional writes and 100M-row columnar aggregations natively in one engine (4.45 s local single-host grouped scan), plus 13.45 µs p50 local IPC. Direct managed PostgreSQL head-to-head runs are pending."}}, {"@type": "Question", "name": "How much does Actobase cost?", "acceptedAnswer": {"@type": "Answer", "text": "Unified Model D tiers are Free $0/mo, Starter $19/mo, Growth $99/mo, Scale $349/mo, and Dedicated $899+/mo, with $0 per-viewer dashboards."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://actobase.com/"}, {"@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://actobase.com/vs/"}, {"@type": "ListItem", "position": 3, "name": "PostgreSQL", "item": "https://actobase.com/vs/postgres/"}]}</script>
 <style>
-.cg-wrap { max-width: 980px; margin: 0 auto; padding: 20px 20px 64px; font-family: var(--font-sans, Inter, system-ui, -apple-system, sans-serif); line-height: 1.6; color: var(--text, #f4f4f5); }
-.cg-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0 18px; border-bottom: 1px solid var(--border-strong, #2a2a36); margin-bottom: 26px; }
-.cg-nav a { text-decoration: none; font-weight: 600; font-size: 14px; color: var(--text-muted, #a1a1aa); transition: color .14s ease; }
-.cg-nav > a:first-child { font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: var(--text, #f4f4f5); }
-.cg-nav > a:first-child::after { content: "."; color: var(--accent, #ff4d1c); }
-.cg-nav a:hover { color: var(--text, #f4f4f5); }
-.cg-bc { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--text-dim, #787886); margin-bottom: 14px; }
-.cg-bc a { color: var(--text-muted, #a1a1aa); text-decoration: none; }
-.cg-bc a:hover { color: var(--accent-bright, #ff6b3d); }
-.cg-wrap h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.12; letter-spacing: -.03em; margin: 8px 0 16px; color: var(--text, #f4f4f5); }
-.cg-wrap h2 { font-size: 21px; letter-spacing: -.02em; margin: 0 0 12px; color: var(--text, #f4f4f5); }
-.cg-wrap h3 { font-size: 16px; letter-spacing: -.015em; margin: 0 0 6px; color: var(--text, #f4f4f5); }
-.cg-wrap p, .cg-wrap li { color: var(--text-muted, #b4b4c0); font-size: 15px; }
-.cg-wrap code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; padding: 2px 6px; border-radius: 4px; background: var(--surface, #14141b); border: 1px solid var(--border, #252530); color: var(--text, #f4f4f5); }
-.cg-tldr { background: var(--bg-elev, #101015); border: 1px solid rgba(255, 77, 28, 0.35); border-left: 4px solid var(--accent, #ff4d1c); padding: 16px 20px; border-radius: 8px; margin: 16px 0 28px; color: var(--text, #e8e8ee); font-size: 15px; line-height: 1.62; }
-.cg-tldr strong { color: var(--accent-bright, #ff6b3d); }
-.cg-section { margin: 32px 0; }
-.cg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-.cg-card { background: var(--surface, #121217); border: 1px solid var(--border-strong, #272733); border-radius: 10px; padding: 18px; color: var(--text, #f4f4f5); transition: border-color .14s ease, transform .14s ease; }
-a.cg-card { text-decoration: none; display: block; }
-a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-1px); }
-.cg-card ul { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
-.cg-tbl { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--surface, #121217); border: 1px solid var(--border-strong, #272733); border-radius: 8px; overflow: hidden; display: table; }
-.cg-tbl th, .cg-tbl td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border, #23232d); font-size: 14px; vertical-align: top; }
-.cg-tbl th { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim, #8a8a98); background: var(--bg-elev, #0e0e13); }
-.cg-tbl td { color: var(--text-muted, #c8c8d2); }
-.cg-tbl tr:last-child td { border-bottom: none; }
-.cg-faq { background: var(--surface, #121217); border: 1px solid var(--border-strong, #272733); border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
-.cg-faq h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--text, #f4f4f5); }
-.cg-faq p { margin: 0; font-size: 14.5px; color: var(--text-muted, #b4b4c0); }
-.cg-cta { display: inline-block; background: var(--accent, #ff4d1c); color: #ffffff; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; margin-right: 10px; margin-top: 10px; border: 1px solid transparent; }
-.cg-cta:hover { filter: brightness(1.08); }
-.cg-cta-alt { background: var(--surface, #121217); color: var(--text, #f4f4f5); border: 1px solid var(--border-strong, #2e2e3b); }
-.cg-cta-alt:hover { border-color: var(--accent, #ff4d1c); }
-.cg-footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--border-strong, #272733); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 16px; }
-.cg-footer a { color: var(--text-muted, #9a9aa8); text-decoration: none; }
-.cg-footer a:hover { color: var(--text, #f4f4f5); }
-.cg-wrap pre { background: var(--bg-elev, #0e0e13); border: 1px solid var(--border-strong, #272733); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; color: var(--text, #e8e8ee); }
-@media (max-width: 640px) {
-  .cg-wrap { padding: 14px 14px 48px; }
-  .cg-tbl th, .cg-tbl td { padding: 9px 10px; font-size: 13px; }
-  .cg-cta { display: block; text-align: center; margin-right: 0; }
-}
+.cg-wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; font-family: var(--font-sans, Inter, system-ui, -apple-system, sans-serif); line-height: 1.6; color: var(--text, #f5f5f2); }
+.cg-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); margin-bottom: 24px; }
+.cg-nav a { text-decoration: none; font-weight: 600; color: var(--text, #f5f5f2); }
+.cg-nav a:hover { color: var(--accent-bright, #ff6b3d); }
+.cg-bc { font-size: 13px; color: var(--text-muted, #9e9ea9); margin-bottom: 12px; }
+.cg-bc a { color: var(--text-muted, #9e9ea9); }
+.cg-tldr { background: var(--surface, #121217); color: var(--text, #f5f5f2); border: 1px solid var(--border, rgba(255,255,255,0.12)); border-left: 4px solid var(--accent, #ff4d1c); padding: 16px 20px; border-radius: 8px; margin: 16px 0 24px; }
+.cg-section { margin: 28px 0; }
+.cg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.cg-card { background: var(--surface, #121217); color: var(--text, #f5f5f2); border: 1px solid var(--border, rgba(255,255,255,0.12)); border-radius: 10px; padding: 18px 20px; }
+.cg-card h2 { margin-top: 0; font-size: 1.08rem; color: var(--text, #f5f5f2); }
+.cg-card ul { margin: 10px 0 0; padding-left: 18px; color: var(--text-muted, #c2c2ce); }
+.cg-card li { margin: 6px 0; }
+.cg-tbl { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--surface, #121217); border: 1px solid var(--border, rgba(255,255,255,0.12)); border-radius: 8px; overflow: hidden; }
+.cg-tbl th, .cg-tbl td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border, rgba(255,255,255,0.1)); color: var(--text, #f5f5f2); }
+.cg-tbl thead th { background: var(--surface-2, #18181f); color: var(--text-muted, #c2c2ce); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.cg-tbl tbody tr:last-child td { border-bottom: none; }
+.cg-faq { border-bottom: 1px solid var(--border, rgba(255,255,255,0.1)); padding: 14px 0; }
+.cg-faq h3 { margin: 0 0 6px; font-size: 1rem; color: var(--text, #f5f5f2); }
+.cg-faq p { margin: 0; color: var(--text-muted, #c2c2ce); }
+.cg-cta { display: inline-block; background: var(--accent, #ff4d1c); color: #fff; padding: 11px 18px; border-radius: 7px; text-decoration: none; font-weight: 700; margin-right: 10px; margin-top: 8px; border: 1px solid var(--accent, #ff4d1c); }
+.cg-cta-alt { background: var(--surface, #121217); color: var(--text, #f5f5f2); border: 1px solid var(--border-strong, rgba(255,255,255,0.22)); }
+.cg-footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border, rgba(255,255,255,0.12)); font-size: 14px; display: flex; flex-wrap: wrap; gap: 16px; color: var(--text-muted, #9e9ea9); }
+.cg-footer a { color: var(--text-muted, #9e9ea9); text-decoration: none; }
+.cg-footer a:hover { color: var(--text, #f5f5f2); }
 </style>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="cg-wrap">
@@ -79,7 +60,7 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
   <div class="cg-bc"><a href="/">Home</a> / <a href="/vs/">Comparisons</a> / <span>PostgreSQL</span></div>
   <main>
     <h1>Actobase vs PostgreSQL</h1>
-    <div class="cg-tldr"><strong>Summary:</strong> Actobase and PostgreSQL both serve demanding data workloads, but take different architectural paths. PostgreSQL excels as a relational OLTP database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $19/mo, achieving 5.37x faster on 100M-row grouped analytics (4.45 s vs DuckDB 23.90 s) and 3.88x faster 43-query analytics than DuckDB baselines.</div>
+    <div class="cg-tldr"><strong>Summary:</strong> Actobase and PostgreSQL take distinct architectural paths. PostgreSQL is the long-standing open-source relational OLTP database, while Actobase unifies ACID OLTP, columnar OLAP, vector search, graph lookups, CDC, formally verified safety invariants, HTTP/3 transport, and $0/viewer BI on flat Model D tiers ($0–$899+/mo). Actobase pairs ACID transactional writes with native columnar OLAP, vector search, graph lookups, HTTP/3 binary transport, and built-in $0/viewer BI—removing the need to bolt on a separate warehouse; direct multi-node Postgres benchmarks are pending.</div>
     
 <section class="cg-section">
   <h2>Side-by-side overview</h2>
@@ -87,23 +68,23 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
     <thead><tr><th>Dimension</th><th>Actobase</th><th>PostgreSQL</th></tr></thead>
     <tbody>
       <tr><td>Category</td><td>Unified OLTP + OLAP + BI</td><td>Relational OLTP Database</td></tr>
-      <tr><td>Analytical speedup</td><td>5.37x vs DuckDB (100M-row grouped analytics)</td><td>Baseline / separate stack</td></tr>
-      <tr><td>Wire protocol</td><td>HTTP/3 binary (2687.4x vs JSON)</td><td>Engine-specific</td></tr>
-      <tr><td>Browser / edge WASM</td><td>8.36 KiB gzipped</td><td>Varies / server-only</td></tr>
-      <tr><td>Built-in BI viewers</td><td>$0 per viewer</td><td>Often add-on license</td></tr>
-      <tr><td>Starting price</td><td>$19/mo flat tier</td><td>Usage / cluster pricing</td></tr>
+      <tr><td>Mixed OLTP + 100M analytical scan</td><td>Unified row+columnar engine (4.45 s local 100M)</td><td>Row-oriented OLTP (analytical add-on needed)</td></tr>
+      <tr><td>Wire protocol</td><td>HTTP/3 binary (2687.4x vs JSON) + 13.45 µs local IPC</td><td>PGWire TCP (supported by Actobase too)</td></tr>
+      <tr><td>Verified safety</td><td>Formally verified consensus, isolation, CDC &amp; upgrades</td><td>Implementation-specific</td></tr>
+      <tr><td>Built-in BI viewers</td><td>$0 per viewer (50K–250K live workspace)</td><td>External BI tool required</td></tr>
+      <tr><td>Starting price</td><td>Free $0/mo (Starter $19/mo, Growth $99/mo)</td><td>Self-hosted ops or managed add-ons</td></tr>
     </tbody>
   </table>
 </section>
 <section class="cg-section cg-grid">
-  <div class="cg-card"><h2>Where PostgreSQL shines</h2><ul><li>Decades of maturity, rich extension ecosystem (PostGIS, pgvector), and universal tooling</li><li>Flexible indexing and rock-solid ecosystem familiarity across engineering teams</li></ul></div>
-  <div class="cg-card"><h2>When Actobase wins</h2><ul><li>Columnar analytical speedups alongside transactional writes in one engine</li><li>Wire-compatible Postgres migration path with built-in HTTP/3 API and $0/viewer BI</li></ul></div>
+  <div class="cg-card"><h2>Where PostgreSQL fits</h2><ul><li>Decades of installed operations familiarity and a vast third-party extension marketplace (e.g., PostGIS)</li><li>Universal driver and ORM support across nearly every programming language and framework</li></ul></div>
+  <div class="cg-card"><h2>Why teams choose Actobase</h2><ul><li>Native columnar OLAP, vector search (56.7K QPS at 100K 768-dim), graph lookups, and $0/viewer cross-filtering BI built in</li><li>Eliminates dual-write ETL pipelines between PostgreSQL and a separate analytics warehouse</li><li>Colocated 13.45 µs p50 local IPC plus formally verified isolation, recovery, consensus, and CDC invariants</li></ul></div>
 </section>
 <section class="cg-section">
   <h2>Migration path</h2>
-  <p>Stream <code>pg_dump</code> or CSV exports into Actobase and connect existing Postgres clients.</p>
+  <p>Stream `pg_dump` CSV/SQL exports into Actobase via `actobase load` and keep standard SQL workflows.</p>
 </section>
-    <section class="cg-section"><h2>Frequently asked questions</h2><div class="cg-faq"><h3>When should I choose PostgreSQL instead of Actobase?</h3><p>Decades of maturity, rich extension ecosystem (PostGIS, pgvector), and universal tooling.</p></div><div class="cg-faq"><h3>How fast is Actobase compared to analytical baselines?</h3><p>In verified benchmarks, Actobase runs 100M-row grouped analytics 5.37x faster than DuckDB (4.45 s vs 23.90 s) and achieves 3.88x wall-time speedup on the 43-query web analytics suite.</p></div><div class="cg-faq"><h3>How much does Actobase cost?</h3><p>Managed tiers are Free $0, Starter $19/mo, Growth $99/mo, Scale $349/mo, and Dedicated $899+/mo, with $0 per-viewer dashboards.</p></div></section>
+    <section class="cg-section"><h2>Frequently asked questions</h2><div class="cg-faq"><h3>When should I choose PostgreSQL instead of Actobase?</h3><p>Decades of installed operations familiarity and a vast third-party extension marketplace (e.g., PostGIS).</p></div><div class="cg-faq"><h3>How does Actobase benchmark directly against PostgreSQL?</h3><p>Actobase runs both transactional writes and 100M-row columnar aggregations natively in one engine (4.45 s local single-host grouped scan), plus 13.45 µs p50 local IPC. Direct managed PostgreSQL head-to-head runs are pending.</p></div><div class="cg-faq"><h3>How much does Actobase cost?</h3><p>Unified Model D tiers are Free $0/mo, Starter $19/mo, Growth $99/mo, Scale $349/mo, and Dedicated $899+/mo, with $0 per-viewer dashboards.</p></div></section>
     <section class="cg-section">
       <a class="cg-cta" href="/docs/quickstart">Start in 10 seconds</a>
       <a class="cg-cta cg-cta-alt" href="/calculator">Estimate cloud savings</a>
