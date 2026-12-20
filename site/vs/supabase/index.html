@@ -49,19 +49,29 @@
 .cg-footer a { color: var(--text-muted, #9e9ea9); text-decoration: none; }
 .cg-footer a:hover { color: var(--text, #f5f5f2); }
 </style>
+  <link rel="stylesheet" href="/chrome.css">
+  <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
 </head>
 <body>
-<div class="cg-wrap">
-  <nav class="cg-nav">
-    <a href="/">Actobase</a>
-    <div class="cg-nav-links">
-      <a href="/vs/">Compare</a>
-      <a href="/use-cases/">Use Cases</a>
-      <a href="/guides/">Guides</a>
+<header class="acto-topbar" data-acto-chrome="topbar">
+  <div class="acto-topbar-inner">
+    <a class="acto-brand" href="/" aria-label="Actobase"><svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon><rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect></svg><span class="brand-word">actobase<span class="brand-dot">.</span></span></a>
+    <nav class="acto-topnav" aria-label="Primary navigation">
+      <a href="/bi/">Live BI</a>
+      <a href="/showcase/">Showcase</a>
+      <a href="/for/">For Teams</a>
+      <a href="/vs/" aria-current="page">Compare</a>
       <a href="/docs">Docs</a>
-      <a href="/calculator">Calculator</a>
+      <a href="/pricing">Pricing</a>
+      <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="acto-topbar-actions">
+      <button id="theme-toggle" class="acto-btn acto-btn-ghost" type="button" aria-label="Toggle theme">Light</button>
+      <a class="acto-btn acto-btn-primary" href="/start/">Start Free</a>
     </div>
-  </nav>
+  </div>
+</header>
+  <div class="cg-wrap">
   <div class="cg-bc"><a href="/">Home</a> / <a href="/vs/">Comparisons</a> / <span>Supabase</span></div>
   <main>
     <h1>Actobase vs Supabase</h1>
@@ -96,15 +106,33 @@
       <a class="cg-cta cg-cta-alt" href="/benchmarks">Inspect benchmarks</a>
     </section>
   </main>
-  <footer class="cg-footer">
-    <a href="/">Home</a>
-    <a href="/vs/">Comparisons</a>
-    <a href="/use-cases/">Use Cases</a>
-    <a href="/guides/">Guides</a>
-    <a href="/pricing">Pricing</a>
-    <a href="/docs/security">Security</a>
-    <a href="/llms.txt">llms.txt</a>
-  </footer>
-</div>
+  </div>
+<footer class="acto-footer" data-acto-chrome="footer">
+  <div class="acto-footer-inner">
+    <div class="acto-footer-brand">
+      <a class="acto-brand" href="/" aria-label="Actobase"><svg class="brand-mark" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon><rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect></svg><span class="brand-word">actobase<span class="brand-dot">.</span></span></a>
+      <p class="acto-footer-note">One fast database, API &amp; $0/viewer BI platform.</p>
+    </div>
+    <nav class="acto-footer-links" aria-label="Footer navigation">
+      <a href="/start/">Start Free</a>
+      <a href="/bi/">Live BI</a>
+      <a href="/showcase/">Showcase</a>
+      <a href="/for/">For Teams</a>
+      <a href="/vs/">Compare</a>
+      <a href="/use-cases/">Use Cases</a>
+      <a href="/guides/">Guides</a>
+      <a href="/security/">Security</a>
+      <a href="/docs">Docs</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/calculator">Calculator</a>
+      <a href="/benchmarks">Benchmarks</a>
+      <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/llms.txt">llms.txt</a>
+    </nav>
+  </div>
+</footer>
+
+  <script src="/chrome.js" defer></script>
 </body>
 </html>

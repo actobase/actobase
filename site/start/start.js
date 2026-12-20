@@ -865,7 +865,7 @@
   }
 
   function initTheme() {
-    const btn = $("st-theme-toggle");
+    const btn = $("theme-toggle") || $("st-theme-toggle");
     let saved = null;
     try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
     if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;

@@ -13,27 +13,29 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
   <link rel="stylesheet" href="./bi-preview.css?v=20261220-v249">
+  <link rel="stylesheet" href="/chrome.css">
 </head>
 <body>
-  <div class="bi-shell">
-    <nav class="bi-nav" aria-label="Primary">
-      <a class="bi-brand" href="/">
-        <span class="bi-mark" aria-hidden="true"><span class="bi-mark-inner"></span></span>
-        <span>Actobase</span>
-      </a>
-      <div class="bi-nav-links">
-        <a href="/vs/">Compare</a>
-        <a href="/showcase/">Showcase</a>
-        <a href="/calculator/bi">BI Calculator</a>
-        <a href="/bi/" class="is-current" aria-current="page">Live BI</a>
-        <a href="/docs">Docs</a>
-        <a href="/quickstart">Quickstart</a>
-      </div>
-      <div class="bi-nav-actions">
-        <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="Toggle color theme">Light mode</button>
-      </div>
+  <header class="acto-topbar" data-acto-chrome="topbar">
+  <div class="acto-topbar-inner">
+    <a class="acto-brand" href="/" aria-label="Actobase"><svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon><rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect></svg><span class="brand-word">actobase<span class="brand-dot">.</span></span></a>
+    <nav class="acto-topnav" aria-label="Primary navigation">
+      <a href="/bi/" aria-current="page">Live BI</a>
+      <a href="/showcase/">Showcase</a>
+      <a href="/for/">For Teams</a>
+      <a href="/vs/">Compare</a>
+      <a href="/docs">Docs</a>
+      <a href="/pricing">Pricing</a>
+      <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
     </nav>
+    <div class="acto-topbar-actions">
+      <button id="theme-toggle" class="acto-btn acto-btn-ghost" type="button" aria-label="Toggle theme">Light</button>
+      <a class="acto-btn acto-btn-primary" href="/start/">Start Free</a>
+    </div>
+  </div>
+</header>
 
+    <div class="bi-shell">
     <header class="bi-header">
       <div class="bi-header-main">
         <div class="bi-eyebrow">Built-In BI Workspace &middot; Zero Login &middot; Typed-Array Engine</div>
@@ -188,7 +190,7 @@
       </div>
     </section>
 
-    <footer class="bi-footer">
+    <section class="bi-footer" aria-label="Next steps">
       <div>
         <h2 class="chart-title">Replace per-seat BI tools with flat built-in dashboards.</h2>
         <p>Built-in dashboards are included at $0/viewer across every Actobase Model D tier (Free $0 &middot; Starter $19 &middot; Growth $99 &middot; Scale $349 &middot; Dedicated $899+/mo).</p>
@@ -197,7 +199,7 @@
         <a class="btn btn-primary" href="/calculator/bi">Model Your BI Bill</a>
         <a class="btn" href="/showcase/">Explore 4 Full Workspaces</a>
       </div>
-    </footer>
+    </section>
   </div>
 
   <!-- Fixed Row Inspector Drawer (zero layout shift on open/close) -->
@@ -215,5 +217,30 @@
   <div class="bi-toast" id="bi-toast" role="status" aria-live="polite"></div>
   <script src="/obs.js?v=20261220-v245" data-release="v2.4.5" defer></script>
   <script src="./bi-preview.js?v=20261220-v249" defer></script>
+<footer class="acto-footer" data-acto-chrome="footer">
+  <div class="acto-footer-inner">
+    <div class="acto-footer-brand">
+      <a class="acto-brand" href="/" aria-label="Actobase"><svg class="brand-mark" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon><rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect></svg><span class="brand-word">actobase<span class="brand-dot">.</span></span></a>
+      <p class="acto-footer-note">One fast database, API &amp; $0/viewer BI platform.</p>
+    </div>
+    <nav class="acto-footer-links" aria-label="Footer navigation">
+      <a href="/start/">Start Free</a>
+      <a href="/bi/">Live BI</a>
+      <a href="/showcase/">Showcase</a>
+      <a href="/for/">For Teams</a>
+      <a href="/vs/">Compare</a>
+      <a href="/use-cases/">Use Cases</a>
+      <a href="/guides/">Guides</a>
+      <a href="/security/">Security</a>
+      <a href="/docs">Docs</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/calculator">Calculator</a>
+      <a href="/benchmarks">Benchmarks</a>
+      <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/llms.txt">llms.txt</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

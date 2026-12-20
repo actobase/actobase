@@ -9,28 +9,28 @@
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/start/start.css?v=20261220-v252">
+  <link rel="stylesheet" href="/chrome.css">
+  <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
 </head>
 <body>
-  <header class="st-topbar">
-    <div class="st-topbar-inner">
-      <a class="st-brand" href="/">
-        <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
-          <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
-          <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
-        </svg>
-        <span>actobase<span class="st-dot">.</span></span>
-      </a>
-      <nav class="st-nav" aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/bi/">Live BI</a>
-        <a href="/docs">Docs</a>
-        <a href="/pricing">Pricing</a>
-      </nav>
-      <div class="st-topbar-actions">
-        <button id="st-theme-toggle" class="st-btn st-btn-ghost st-btn-sm" type="button" aria-label="Toggle color theme">Light</button>
-      </div>
+  <header class="acto-topbar" data-acto-chrome="topbar">
+  <div class="acto-topbar-inner">
+    <a class="acto-brand" href="/" aria-label="Actobase"><svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon><rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect></svg><span class="brand-word">actobase<span class="brand-dot">.</span></span></a>
+    <nav class="acto-topnav" aria-label="Primary navigation">
+      <a href="/bi/">Live BI</a>
+      <a href="/showcase/">Showcase</a>
+      <a href="/for/">For Teams</a>
+      <a href="/vs/">Compare</a>
+      <a href="/docs">Docs</a>
+      <a href="/pricing">Pricing</a>
+      <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="acto-topbar-actions">
+      <button id="theme-toggle" class="acto-btn acto-btn-ghost" type="button" aria-label="Toggle theme">Light</button>
+      <a class="acto-btn acto-btn-primary" href="/start/">Start Free</a>
     </div>
-  </header>
+  </div>
+</header>
 
   <main class="st-wrap">
     <section class="st-hero">
@@ -174,15 +174,31 @@
     </section>
   </main>
 
-  <footer class="st-footer">
-    <span>Actobase Free Sandbox &middot; Hard-capped $0/mo &middot; Zero signup form &middot; Zero keys in URLs</span>
-    <div class="st-footer-links">
-      <a href="/">Home</a>
-      <a href="/bi/">Live BI</a>
-      <a href="/docs/security">Security</a>
-      <a href="/pricing">Pricing</a>
+  <footer class="acto-footer" data-acto-chrome="footer">
+  <div class="acto-footer-inner">
+    <div class="acto-footer-brand">
+      <a class="acto-brand" href="/" aria-label="Actobase"><svg class="brand-mark" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon><rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect></svg><span class="brand-word">actobase<span class="brand-dot">.</span></span></a>
+      <p class="acto-footer-note">One fast database, API &amp; $0/viewer BI platform.</p>
     </div>
-  </footer>
+    <nav class="acto-footer-links" aria-label="Footer navigation">
+      <a href="/start/">Start Free</a>
+      <a href="/bi/">Live BI</a>
+      <a href="/showcase/">Showcase</a>
+      <a href="/for/">For Teams</a>
+      <a href="/vs/">Compare</a>
+      <a href="/use-cases/">Use Cases</a>
+      <a href="/guides/">Guides</a>
+      <a href="/security/">Security</a>
+      <a href="/docs">Docs</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/calculator">Calculator</a>
+      <a href="/benchmarks">Benchmarks</a>
+      <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
+      <a href="/sitemap.xml">Sitemap</a>
+      <a href="/llms.txt">llms.txt</a>
+    </nav>
+  </div>
+</footer>
 
   <script src="/start/start.js?v=20261220-v252" defer></script>
 </body>

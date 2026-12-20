@@ -250,7 +250,7 @@
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("acto-theme", next); } catch (_) {}
     const btn = document.getElementById("theme-toggle");
-    if (btn) btn.textContent = next === "light" ? "Dark mode" : "Light mode";
+    if (btn) btn.textContent = next === "light" ? "Dark" : "Light";
   }
 
   function applyLayout(mode, notify) {

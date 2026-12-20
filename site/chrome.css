@@ -1,0 +1,303 @@
+/* Actobase Canonical Site Chrome — Single Source of Truth (Zero-CDN, Zero-CLS, Dark & Light) */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+:root {
+  --acto-c-bg: #08080a;
+  --acto-c-bg-glass: rgba(8, 8, 10, 0.86);
+  --acto-c-surface: #121218;
+  --acto-c-surface-hover: #1d1d27;
+  --acto-c-border: rgba(255, 255, 255, 0.11);
+  --acto-c-border-strong: rgba(255, 255, 255, 0.22);
+  --acto-c-text: #f5f5f2;
+  --acto-c-muted: #c2c2ce;
+  --acto-c-dim: #9c9caa;
+  --acto-c-accent: #ff4d1c;
+  --acto-c-accent-hover: #e03c10;
+  --acto-c-gold: #ffb800;
+  --acto-c-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --accent: var(--acto-c-accent);
+  --gold: var(--acto-c-gold);
+}
+
+html[data-theme="light"] {
+  --acto-c-bg: #f6f4ef;
+  --acto-c-bg-glass: rgba(246, 244, 239, 0.90);
+  --acto-c-surface: #ffffff;
+  --acto-c-surface-hover: #ece7dc;
+  --acto-c-border: rgba(12, 12, 16, 0.12);
+  --acto-c-border-strong: rgba(12, 12, 16, 0.26);
+  --acto-c-text: #141418;
+  --acto-c-muted: #2e2e36;
+  --acto-c-dim: #4b4b56;
+  --acto-c-accent: #c8330b;
+  --acto-c-accent-hover: #a82908;
+  --acto-c-gold: #b47800;
+}
+
+/* Shared Topbar */
+.acto-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  min-height: 64px;
+  background: var(--acto-c-bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--acto-c-border);
+  font-family: var(--acto-c-font);
+  contain: layout style;
+}
+
+.acto-topbar-inner {
+  box-sizing: border-box;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 20px;
+  min-height: 63px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.acto-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--acto-c-text);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  min-height: 44px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.acto-brand:hover {
+  text-decoration: none;
+  color: var(--acto-c-text);
+}
+
+.acto-brand .brand-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.acto-brand .brand-word {
+  display: inline-block;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.acto-brand .brand-dot {
+  color: var(--acto-c-accent);
+}
+
+.acto-topnav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.acto-topnav::-webkit-scrollbar {
+  display: none;
+}
+
+.acto-topnav a {
+  color: var(--acto-c-muted);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.acto-topnav a:hover {
+  color: var(--acto-c-text);
+  text-decoration: none;
+}
+
+.acto-topnav a[aria-current="page"] {
+  color: var(--acto-c-text);
+  border-bottom-color: var(--acto-c-accent);
+}
+
+.acto-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.acto-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-family: var(--acto-c-font);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.acto-btn:focus-visible {
+  outline: 2px solid var(--acto-c-accent);
+  outline-offset: 2px;
+}
+
+.acto-btn-ghost {
+  background: transparent;
+  border-color: var(--acto-c-border-strong);
+  color: var(--acto-c-muted);
+}
+
+.acto-btn-ghost:hover {
+  background: var(--acto-c-surface-hover);
+  color: var(--acto-c-text);
+  text-decoration: none;
+}
+
+.acto-btn-primary {
+  background: var(--acto-c-accent);
+  border-color: var(--acto-c-accent);
+  color: #ffffff;
+}
+
+.acto-btn-primary:hover {
+  background: var(--acto-c-accent-hover);
+  border-color: var(--acto-c-accent-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* Shared Footer */
+.acto-footer {
+  width: 100%;
+  margin-top: 40px;
+  border-top: 1px solid var(--acto-c-border);
+  background: var(--acto-c-bg);
+  font-family: var(--acto-c-font);
+  color: var(--acto-c-muted);
+  contain: layout style;
+}
+
+.acto-footer-inner {
+  box-sizing: border-box;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px 20px 36px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.acto-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.acto-footer-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--acto-c-dim);
+  line-height: 1.45;
+}
+
+.acto-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  max-width: 780px;
+  align-items: center;
+}
+
+.acto-footer-links a {
+  color: var(--acto-c-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.acto-footer-links a:hover {
+  color: var(--acto-c-text);
+  text-decoration: underline;
+}
+
+/* Mobile Responsive (390px zero-overflow, zero-CLS) */
+@media (max-width: 960px) {
+  .acto-topbar-inner {
+    flex-wrap: wrap;
+    padding: 6px 14px;
+    gap: 4px 10px;
+    min-height: 92px;
+  }
+  .acto-brand {
+    order: 1;
+    min-height: 40px;
+  }
+  .acto-topbar-actions {
+    order: 2;
+  }
+  .acto-topnav {
+    order: 3;
+    width: 100%;
+    flex: 1 0 100%;
+    gap: 14px;
+    min-height: 40px;
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 85%, transparent 100%);
+  }
+  .acto-topnav a {
+    min-height: 36px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 560px) {
+  .acto-topbar-inner {
+    padding: 6px 12px;
+    min-height: 88px;
+  }
+  .acto-brand {
+    font-size: 16.5px;
+  }
+  .acto-btn {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+  .acto-footer-inner {
+    padding: 22px 14px 28px;
+    gap: 16px;
+  }
+}

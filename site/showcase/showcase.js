@@ -1109,7 +1109,7 @@
   function initTheme() {
     const btn = document.getElementById("theme-toggle");
     function sync() {
-      btn.textContent = document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode";
+      btn.textContent = document.documentElement.dataset.theme === "light" ? "Dark" : "Light";
     }
     btn.addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
