@@ -4681,3 +4681,52 @@ html[data-theme="light"] .kpi-cell::before {
 .md-live-status.is-fallback {
   color: var(--text-dim);
 }
+
+/* Continuous Executable Verification Banner */
+.exec-verify-banner {
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--ok);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.exec-verify-copy {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+.exec-verify-eyebrow {
+  margin-bottom: 4px;
+  color: var(--ok);
+}
+.exec-verify-copy h3 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+  color: var(--text);
+}
+.exec-verify-copy p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.exec-verify-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+@media (max-width: 560px) {
+  .exec-verify-banner {
+    padding: 16px;
+  }
+  .exec-verify-actions {
+    width: 100%;
+  }
+}

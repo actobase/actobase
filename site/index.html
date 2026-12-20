@@ -16,7 +16,7 @@
   <meta name="twitter:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads, $19/mo Starter, and $0/viewer BI.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261220-v249">
+  <link rel="stylesheet" href="/styles.css?v=20261220-v250">
   <script>
   (function(){var r=document.documentElement;try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")r.dataset.theme=t;}catch(_){}var p=location.pathname.replace(/\/+$/,"")||"/";r.dataset.route=p==="/docs"||p.indexOf("/docs/")===0?"docs":p==="/calculator/bi"?"bi":p==="/calculator"?"calculator":p==="/pricing"?"pricing":p==="/benchmarks"||p.indexOf("/benchmarks/")===0?"benchmarks":p==="/architecture"?"architecture":p==="/quickstart"?"quickstart":"home";})();
   </script>
@@ -975,6 +975,20 @@
           </article>
         </div>
 
+        <div class="exec-verify-banner" aria-label="Continuous Executable Verification">
+          <div class="exec-verify-copy">
+            <div class="eyebrow exec-verify-eyebrow">Continuous Executable Verification</div>
+            <h3>Pre-flight validators catch invalid routing and billing math before deployment.</h3>
+            <p>
+              Before traffic shifts or an invoice settles, automated executable validators inspect real routing manifests (hostname uniqueness, path-traversal guards, redirect codes, body caps, and auth pairings) and billing records (usage overages, tier discounts, and SLA credit caps)&mdash;failing closed on malformed inputs. Network, TLS, and OS faults remain tested separately via deterministic fault injection.
+            </p>
+          </div>
+          <div class="exec-verify-actions">
+            <a class="btn btn-primary btn-sm" href="/docs/security">Verification Details &rarr;</a>
+            <a class="btn btn-outline btn-sm" href="/docs/migration">Zero-Downtime Migration</a>
+          </div>
+        </div>
+
         <div class="coloc-cta">
           <a class="btn btn-primary btn-sm" href="/docs/hosting">Read Hosting &amp; Edge Guide &rarr;</a>
           <a class="btn btn-outline btn-sm" href="/calculator">Compare Your Workload</a>
@@ -1147,7 +1161,7 @@ actobase sql "SELECT 42 AS answer"</pre>
 
   <script src="/model-d-calc.js?v=20261220-v249"></script>
   <script src="/sla-calc.js?v=20261220-v247"></script>
-  <script src="/docs.js?v=20261220-v249"></script>
-  <script src="/app.js?v=20261220-v249"></script>
+  <script src="/docs.js?v=20261220-v250"></script>
+  <script src="/app.js?v=20261220-v250"></script>
 </body>
 </html>

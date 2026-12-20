@@ -416,6 +416,51 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
       ],
     },
     {
+      path: "/docs/migration",
+      group: "Operations",
+      navLabel: "Proxy & App Migration",
+      title: "Zero-Downtime Reverse-Proxy & App Migration",
+      summary: "Move existing reverse-proxy routes and multi-tenant apps onto Actobase using fail-closed config audits, shadow parity checks, and atomic rollback.",
+      keywords: "migration nginx reverse proxy shadow parity cutover rollback zero downtime pre-flight validation sni websocket",
+      sections: [
+        {
+          heading: "4-Step Zero-Downtime Cutover",
+          body: `
+            <p>Migrate existing web apps and reverse-proxy configurations without blind rewrites or risky big-bang cutovers:</p>
+            <ol>
+              <li><strong>Audit &amp; compile read-only:</strong> convert existing virtual hosts, TLS certificates, locations, redirects, rewrites, WebSocket routes, body limits, and rate limits into a declarative v2 routing manifest. Any unsupported semantic directive is recorded explicitly in a fail-closed audit report—never silently dropped.</li>
+              <li><strong>Run pre-flight validation:</strong> execute automated manifest validators that reject duplicate hostnames (case-insensitive), duplicate JSON keys, unpaired certificates or auth files, path-traversal segments, invalid redirect codes, and out-of-range body limits before touching live traffic.</li>
+              <li><strong>Verify shadow parity:</strong> replay golden checks against a shadow listener comparing HTTP status codes, key response headers, body SHA-256 checksums, TLS SNI certificates, and WebSocket echo responses side by side with your existing proxy.</li>
+              <li><strong>Swap atomically with fast rollback:</strong> switch releases or listeners atomically only after all probes pass, keeping the previous release and config ready for instant rollback if any post-cutover health probe fails.</li>
+            </ol>`,
+        },
+        {
+          heading: "What Migrates Cleanly Today",
+          body: `
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead><tr><th>Capability</th><th>Handling</th><th>Pre-Flight Check</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Multi-domain TLS SNI</strong></td><td>Exact and wildcard certificates per host (HTTP/1.1, HTTP/2 &amp; HTTP/3)</td><td>Cert/key pair &amp; hostname collision check</td></tr>
+                  <tr><td><strong>Routing &amp; static files</strong></td><td>Longest-prefix &amp; exact routes, static roots/aliases, safe redirects/rewrites</td><td>Traversal guard &amp; redirect code allowlist</td></tr>
+                  <tr><td><strong>Streaming &amp; protection</strong></td><td>Bidirectional WebSockets, unbuffered SSE, body caps, basic auth, rate limits</td><td>Max body cap &amp; paired auth validation</td></tr>
+                  <tr><td><strong>Unsupported directives</strong></td><td>Flagged in audit ledger (never silently ignored)</td><td>Strict mode exits non-zero until resolved</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="doc-callout"><strong>Honest scope:</strong> Complex custom scripting, external subrequest auth flows, or dynamic per-request regex logic should be reviewed explicitly from the compatibility audit ledger before scheduling a live cutover. See <a href="/docs/hosting">App Hosting &amp; Edge</a> for runtime isolation details and <a href="/docs/security">Security &amp; Verification</a> for pre-flight validation scope.</p>`,
+          code: {
+            lang: "bash",
+            label: "Dry-Run Safe Migration Workflow",
+            text: `# 1. Compile existing config read-only & fail closed on unsupported directives
+# 2. Validate manifest pre-flight before reload
+# 3. Verify shadow parity (status, headers, body SHA-256, TLS SNI, WebSocket echo)
+# 4. Run cutover in --dry-run mode first, then apply with automatic rollback on failure`,
+          },
+        },
+      ],
+    },
+    {
       path: "/docs/security",
       group: "Trust & Verification",
       navLabel: "Security & Proofs",
@@ -437,6 +482,16 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
           body: `
             <p>Core protocol and algorithm models across <strong>37 verified modules</strong> are mathematically machine-checked with <strong>0 unproved assumptions</strong> and <strong>0 custom axioms</strong>—covering the original 11 core storage, recovery, MVCC/SSI, auth, RLS, schema evolution, certified layout, consensus, streaming, 2PC, and metering pillars (403 checks, 17/17 mutations rejected) plus 26 extended platform, security, SQL, routing, and governance modules (1,666 additional checks, 0 unproved).</p>
             <p class="doc-callout"><strong>Model scope:</strong> These proofs verify the mathematical protocol and algorithm models. Fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model and are tested separately with deterministic fault injection (<code>120/120</code> seeds, <code>600</code> crash recoveries, <code>0</code> failures).</p>`,
+        },
+        {
+          heading: "Continuous Executable Verification",
+          body: `
+            <p>In addition to machine-checked protocol models, Actobase ships automated <strong>executable pre-flight validators</strong> that run directly on real configuration and billing artifacts before changes take effect:</p>
+            <ul>
+              <li><strong>Routing manifest validation:</strong> parses real v2 routing manifests and fails closed on duplicate JSON keys, case-insensitive hostname collisions, missing certificate pairs, path-traversal segments, invalid redirect codes, and out-of-range body limits—protecting live edge reloads before traffic shifts.</li>
+              <li><strong>Billing &amp; SLA math validation:</strong> checks invoice payloads against exact 8-SKU overage rules, tier volume discounts, and the unified SLA credit schedule (<code>&ge;99.90% &rarr; 0%</code>, <code>99.50%&ndash;&lt;99.90% &rarr; 10%</code>, <code>99.00%&ndash;&lt;99.50% &rarr; 25%</code>, <code>&lt;99.00% &rarr; 50%</code> cap), verifying non-overflowing totals and exact credit conservation.</li>
+            </ul>
+            <p class="doc-callout"><strong>Honest scope:</strong> Pre-flight validators verify parsed manifest and invoice records before deployment. Runtime TLS handshakes, kernel socket routing, filesystem faults, and third-party network behavior remain outside the validator model and are covered by separate end-to-end tests and fault injection.</p>`,
         },
         {
           heading: "Reproduce Benchmarks Yourself",
