@@ -9,9 +9,11 @@
   "expose": ["mcp", "http3", "cli"],
   "rls_policy": "tenant_id == auth.tenant",
   "billing_plans": [
-    {"name": "free", "price": "$0/mo", "quota": "10k/mo", "rate": "20/s"},
-    {"name": "starter", "price": "$29/mo", "quota": "2M/mo", "rate": "250/s"},
-    {"name": "pro", "price": "$149/mo", "quota": "25M/mo", "rate": "2k/s", "x402": true}
+    {"name": "free", "price": "$0/mo", "quota": "500k/mo", "rate": "20/s"},
+    {"name": "starter", "price": "$19/mo", "quota": "15M/mo", "rate": "250/s"},
+    {"name": "growth", "price": "$99/mo", "quota": "100M/mo", "rate": "2k/s", "x402": true},
+    {"name": "scale", "price": "$349/mo", "quota": "400M/mo", "rate": "5k/s", "x402": true},
+    {"name": "dedicated", "price": "$899+/mo", "quota": "1B/mo", "rate": "custom", "x402": true}
   ],
   "entities": [
     {"name": "Accounts", "model": "oltp", "pk": "account_id"},

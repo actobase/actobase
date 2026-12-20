@@ -6,7 +6,7 @@ typed bindings generator, ACTOWIRE v1 binary framing, and HTTP/3 (ALPN "h3")
 cloud queries.
 
 Usage:
-  actobase signup [--instant | --email EMAIL] [--plan starter|pro|dedicated] [--save] [--json]
+  actobase signup [--instant | --email EMAIL] [--plan free|starter|growth|scale|dedicated] [--save] [--json]
   acto project <create|list|bootstrap|delete> [options] [--json]
   acto key rotate [--save] [--json]
   acto billing <upgrade|portal|query> [options] [--json]
@@ -1859,15 +1859,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p_upg.add_argument(
         "tier",
         nargs="?",
-        choices=("starter", "pro", "dedicated"),
+        choices=("starter", "growth", "scale", "dedicated", "pro"),
         default=None,
-        help="Target plan tier (starter, pro, dedicated).",
+        help="Target plan tier (starter, growth, scale, dedicated; `pro` legacy backend alias).",
     )
     p_upg.add_argument(
         "--plan",
-        choices=("starter", "pro", "dedicated"),
+        choices=("starter", "growth", "scale", "dedicated", "pro"),
         default=None,
-        help="Target plan tier (alias for positional tier).",
+        help="Target plan tier (alias for positional tier; `pro` legacy backend alias).",
     )
     p_upg.add_argument("--email", default=None, help="Optional billing email.")
     p_upg.add_argument("--x402-payment", default=None, help="Optional x402 X-PAYMENT proof header.")
@@ -1899,9 +1899,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_signup.add_argument(
         "--plan",
-        choices=("starter", "pro", "dedicated"),
-        default="starter",
-        help="Plan tier (default: starter).",
+        choices=("free", "starter", "growth", "scale", "dedicated", "pro"),
+        default="free",
+        help="Plan tier (default: free; `pro` legacy backend alias).",
     )
     p_signup.add_argument("--org-name", default=None, help="Optional organization name.")
     p_signup.add_argument("--project-name", default=None, help="Optional initial project name.")
@@ -1984,9 +1984,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_bill_upg.add_argument(
         "--plan",
-        choices=("starter", "pro", "dedicated"),
+        choices=("starter", "growth", "scale", "dedicated", "pro"),
         default="starter",
-        help="Target plan tier (default: starter).",
+        help="Target plan tier (default: starter; `pro` legacy backend alias).",
     )
     p_bill_upg.add_argument("--email", default=None, help="Billing email (auto-resolved from tenant if omitted).")
     p_bill_upg.add_argument("--org-name", default=None, help="Optional organization name.")
@@ -2035,9 +2035,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--local", action="store_true", help="Initialize an instant offline local SQL sandbox.")
     p_init.add_argument(
         "--plan",
-        choices=("starter", "pro", "dedicated"),
+        choices=("starter", "growth", "scale", "dedicated", "pro"),
         default="starter",
-        help="Target upgrade plan metadata for instant cloud signup (default: starter).",
+        help="Target upgrade plan metadata for instant cloud signup (default: starter; `pro` legacy backend alias).",
     )
     p_init.add_argument("--name", default="ActoStarter", help="Schema name when scaffolding <dir> (default: ActoStarter).")
     p_init.add_argument("--force", action="store_true", help="Overwrite existing scaffold files when scaffolding <dir>.")
@@ -2390,7 +2390,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 res = {
                     "status": "ok",
                     "plan_tier": plan,
-                    "tiers_usd_monthly": {"starter": 29, "pro": 149, "dedicated": 699},
+                    "tiers_usd_monthly": {"free": 0, "starter": 19, "growth": 99, "scale": 349, "dedicated": 899},
                     "stripe_hint": f"actobase init && actobase upgrade {plan}",
                     "x402": {
                         "protocol": "HTTP 402 (Base USDC exact scheme)",
@@ -2410,7 +2410,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 elif res.get("tx_hash"):
                     print(f"Settled via x402 ok={res.get('ok')} tx={res['tx_hash']}")
                 else:
-                    print(f"Plans: Starter $29/mo · Pro $149/mo · Dedicated $699/mo")
+                    print(f"Plans: Free $0 · Starter $19/mo · Growth $99/mo · Scale $349/mo · Dedicated $899+/mo")
                     print(f"Cloud Stripe upgrade: {res.get('stripe_hint')}")
                     print("Autonomous x402     : pass signed X-PAYMENT (Base USDC) on HTTP 402 metered endpoints")
             return 0

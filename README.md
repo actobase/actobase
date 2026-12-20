@@ -57,7 +57,7 @@ Registry packages are staged in `packages/` under MIT license; install directly 
   - **Real-time analytics** (`5.5 TB`, `2,500 QPS`): **`$2,355.65/mo`** vs ClickHouse Cloud + Aurora + app `$14,724.77`, Snowflake + Aurora + app `$26,990.12`.
   - **Where rivals are cheaper (published plainly):** At tiny hobby scale, Supabase (`$25.00`) and Railway (`$37.95`) beat our `$41.73` preset. Self-managed bare-metal DIY is cheaper on raw infra for 5.5 TB analytics (`$2,038.87` vs `$2,355.65`), Marketplace (`$1,721.31` vs `$1,760.64`), and Global Enterprise (`$86,660` vs `$91,209.68`).
 - **One engine instead of five boxes:** Analytics, strict-serializable transactions, vector search, graph lookups, live updating views (`5.97 µs`/event on `5M` joined rows), instant copy-on-write database branches (`5.3 ms` on `256 MiB`, `1.00×` idle space across 100 branches), and zero-import Edge WebAssembly (`29.3 KiB` raw / `12.36 KiB` gzipped; minimal runtime `8.36 KiB` gzipped vs `329.7 KiB` `sql.js` and `8.78 MiB` `duckdb-wasm`).
-- **Built-in AI-agent onboarding & dual billing:** `0.64 ms` instant signup, `POST /v1/metered/query` dual `HTTP 402` (`x402` Base USDC `1.77 ms` settle + Stripe Checkout), and live `/llms.txt` + OpenAPI 3.1 + MCP manifests. Commercial DB plans: Free `$0`, Starter `$29/mo`, Pro `$149/mo`, Dedicated `$699/mo`.
+- **Built-in AI-agent onboarding & dual billing:** `0.64 ms` instant signup, `POST /v1/metered/query` dual `HTTP 402` (`x402` Base USDC `1.77 ms` settle + Stripe Checkout), and live `/llms.txt` + OpenAPI 3.1 + MCP manifests. Commercial DB plans: Free `$0`, Starter `$19/mo`, Growth `$99/mo`, Scale `$349/mo`, Dedicated `$899+/mo` ($0/viewer).
 
 ---
 

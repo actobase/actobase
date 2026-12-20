@@ -8,7 +8,7 @@
 - [Actobase BI Cost Calculator](https://actobase.com/calculator/bi): Calculate annual savings from replacing per-seat BI viewer licenses with Actobase built-in live dashboards at $0 per viewer.
 - [Actobase Benchmarks](https://actobase.com/benchmarks): Inspect verified OLAP, OLTP, SQL parity, binary wire protocol, HTTP/3, and 8.36 KiB WASM benchmark results and methodologies.
 - [Actobase Architecture](https://actobase.com/architecture): See how Actobase combines columnar analytics, durable transactions, binary HTTP/3 transport, and mathematically verified invariants.
-- [Actobase Pricing](https://actobase.com/pricing): Transparent flat tiers starting at $19/mo (Free $0 / Starter $19 / Growth $99 / Scale $349 / Dedicated $899+) Starter, $149/mo Pro, and $699/mo Dedicated with $0 per-viewer built-in dashboards.
+- [Actobase Pricing](https://actobase.com/pricing): Transparent flat tiers: Free $0, Starter $19/mo, Growth $99/mo, Scale $349/mo, and Dedicated $899+/mo with $0 per-viewer built-in dashboards.
 - [Actobase Quickstart](https://actobase.com/quickstart): Install the native CLI, provision a database project, import CSV or Parquet data, and run your first SQL query in seconds.
 - [Actobase Live BI Preview](https://actobase.com/bi/): Try interactive $0/viewer BI dashboards with zero login across 3 open sample datasets (SaaS Revenue, E-Commerce, Cloud Telemetry), live cross-filtering, SQL explorer, and share links.
 - [Actobase Vertical Apps Showcase](https://actobase.com/showcase/): Explore 6 complete multi-entity apps built on Actobase (PropertyFlow, BillingFlow, CareGrid, PipelineOS, SupportDesk, StockCore) with role-based access and live BI.
@@ -17,22 +17,22 @@
 - [Actobase Security](https://actobase.com/docs/security): Review multi-tenant row-level security, hybrid post-quantum TLS 1.3, fault-injection testing, and model-scoped formal proofs.
 
 ## Comparisons
-- [Actobase vs ClickHouse](https://actobase.com/vs/clickhouse/): Compare Actobase vs ClickHouse (Columnar OLAP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs DuckDB](https://actobase.com/vs/duckdb/): Compare Actobase vs DuckDB (Embedded Analytical Engine): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Snowflake](https://actobase.com/vs/snowflake/): Compare Actobase vs Snowflake (Cloud Data Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs BigQuery](https://actobase.com/vs/bigquery/): Compare Actobase vs BigQuery (Serverless Cloud Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs PostgreSQL](https://actobase.com/vs/postgres/): Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Supabase](https://actobase.com/vs/supabase/): Compare Actobase vs Supabase (Backend-as-a-Service): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Neon](https://actobase.com/vs/neon/): Compare Actobase vs Neon (Serverless PostgreSQL Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs PlanetScale](https://actobase.com/vs/planetscale/): Compare Actobase vs PlanetScale (Managed Relational Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Turso](https://actobase.com/vs/turso/): Compare Actobase vs Turso (Edge SQLite Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs CockroachDB](https://actobase.com/vs/cockroachdb/): Compare Actobase vs CockroachDB (Distributed SQL Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Databricks](https://actobase.com/vs/databricks/): Compare Actobase vs Databricks (Lakehouse Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Vercel](https://actobase.com/vs/vercel/): Compare Actobase vs Vercel (Frontend and Edge Hosting Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs TimescaleDB](https://actobase.com/vs/timescaledb/): Compare Actobase vs TimescaleDB (Time-Series PostgreSQL Extension): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs SingleStore](https://actobase.com/vs/singlestore/): Compare Actobase vs SingleStore (Distributed HTAP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs MongoDB](https://actobase.com/vs/mongodb/): Compare Actobase vs MongoDB (Document Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Power BI & Tableau](https://actobase.com/vs/powerbi-tableau/): Compare Actobase vs Power BI & Tableau (Commercial BI Platforms): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs ClickHouse](https://actobase.com/vs/clickhouse/): Compare Actobase vs ClickHouse (Columnar OLAP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs DuckDB](https://actobase.com/vs/duckdb/): Compare Actobase vs DuckDB (Embedded Analytical Engine): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs Snowflake](https://actobase.com/vs/snowflake/): Compare Actobase vs Snowflake (Cloud Data Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs BigQuery](https://actobase.com/vs/bigquery/): Compare Actobase vs BigQuery (Serverless Cloud Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs PostgreSQL](https://actobase.com/vs/postgres/): Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs Supabase](https://actobase.com/vs/supabase/): Compare Actobase vs Supabase (Backend-as-a-Service): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs Neon](https://actobase.com/vs/neon/): Compare Actobase vs Neon (Serverless PostgreSQL Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs PlanetScale](https://actobase.com/vs/planetscale/): Compare Actobase vs PlanetScale (Managed Relational Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs Turso](https://actobase.com/vs/turso/): Compare Actobase vs Turso (Edge SQLite Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs CockroachDB](https://actobase.com/vs/cockroachdb/): Compare Actobase vs CockroachDB (Distributed SQL Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs Databricks](https://actobase.com/vs/databricks/): Compare Actobase vs Databricks (Lakehouse Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs Vercel](https://actobase.com/vs/vercel/): Compare Actobase vs Vercel (Frontend and Edge Hosting Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs TimescaleDB](https://actobase.com/vs/timescaledb/): Compare Actobase vs TimescaleDB (Time-Series PostgreSQL Extension): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs SingleStore](https://actobase.com/vs/singlestore/): Compare Actobase vs SingleStore (Distributed HTAP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs MongoDB](https://actobase.com/vs/mongodb/): Compare Actobase vs MongoDB (Document Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
+- [Actobase vs Power BI & Tableau](https://actobase.com/vs/powerbi-tableau/): Compare Actobase vs Power BI & Tableau (Commercial BI Platforms): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $19/mo.
 
 ## Use Cases
 - [Real-Time Analytics](https://actobase.com/use-cases/real-time-analytics/): Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture, and deployment notes.

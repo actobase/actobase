@@ -2320,9 +2320,11 @@
       "Stripe"
     ],
     "tiers_usd": {
-      "starter": 29,
-      "pro": 149,
-      "dedicated": 699
+      "free": 0,
+      "starter": 19,
+      "growth": 99,
+      "scale": 349,
+      "dedicated": 899
     }
   },
   "graph": {

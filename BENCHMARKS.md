@@ -275,4 +275,4 @@ One unified storage format dominates all tested columnar storage engines (`Arrow
 - **1-Call Cloud Onboarding & Dual HTTP 402 (`x402` + Stripe):**
   - `POST /v1/signup` (`actobase signup --instant`): **`0.64 ms` p50**, `586` wire bytes (`~147` tokens), provisions an unpaid Free Sandbox tenant with direct Stripe Checkout URL.
   - `POST /v1/projects/{id}/bootstrap` (`acto project bootstrap`): **`1.24 ms` p50**, `672` wire bytes (`~168` tokens).
-  - `POST /v1/metered/query` (`x402` Base USDC settlement): **`1.77 ms` p50** challenge + 1-roundtrip settlement; commercial plans `$29/mo` Starter, `$149/mo` Pro, `$699/mo` Dedicated.
+  - `POST /v1/metered/query` (`x402` Base USDC settlement): **`1.77 ms` p50** challenge + 1-roundtrip settlement; commercial plans Free `$0`, Starter `$19/mo`, Growth `$99/mo`, Scale `$349/mo`, Dedicated `$899+/mo`.

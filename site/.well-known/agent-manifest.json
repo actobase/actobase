@@ -64,9 +64,11 @@
         "checkout_endpoint": "POST /v1/billing/checkout",
         "portal_endpoint": "POST /v1/billing/portal",
         "tiers_usd_monthly": {
-          "starter": 29,
-          "pro": 149,
-          "dedicated": 699
+          "free": 0,
+          "starter": 19,
+          "growth": 99,
+          "scale": 349,
+          "dedicated": 899
         }
       }
     }
@@ -155,11 +157,14 @@
           "plan_tier": {
             "type": "string",
             "enum": [
+              "free",
               "starter",
-              "pro",
-              "dedicated"
+              "growth",
+              "scale",
+              "dedicated",
+              "pro"
             ],
-            "default": "starter"
+            "default": "free"
           },
           "save": {
             "type": "boolean",
@@ -216,8 +221,10 @@
             "enum": [
               "free",
               "starter",
-              "pro",
-              "dedicated"
+              "growth",
+              "scale",
+              "dedicated",
+              "pro"
             ]
           },
           "quota": {
@@ -653,7 +660,7 @@
     },
     {
       "name": "actobase_billing_upgrade",
-      "description": "Create a Stripe Checkout upgrade session for Starter ($29/mo), Pro ($149/mo), or Dedicated ($699/mo), or settle an HTTP 402 metered challenge in 1 roundtrip via a signed x402 Base USDC X-PAYMENT proof.",
+      "description": "Create a Stripe Checkout upgrade session for Starter ($19/mo), Growth ($99/mo), Scale ($349/mo), or Dedicated ($899+/mo), or settle an HTTP 402 metered challenge in 1 roundtrip via a signed x402 Base USDC X-PAYMENT proof.",
       "cli_command": "acto billing upgrade --plan <tier> --json",
       "http_endpoint": "POST /v1/billing/checkout",
       "http_402_protocols": [
@@ -668,8 +675,10 @@
             "type": "string",
             "enum": [
               "starter",
-              "pro",
-              "dedicated"
+              "growth",
+              "scale",
+              "dedicated",
+              "pro"
             ],
             "default": "starter"
           },
@@ -1648,7 +1657,7 @@
       "/v1/billing/checkout": {
         "post": {
           "operationId": "createBillingCheckout",
-          "summary": "Create a Stripe Checkout session for Starter ($19/mo), Growth ($99/mo), Scale ($349/mo), or Dedicated ($899+/mo) — Free ($0/mo) requires no checkout",
+          "summary": "Create a Stripe Checkout session for Starter ($19/mo), Growth ($99/mo), Scale ($349/mo), or Dedicated ($899+/mo) \u2014 accepts legacy backend alias `pro`; Free ($0/mo) requires no checkout",
           "requestBody": {
             "required": true,
             "content": {
@@ -1683,8 +1692,10 @@
                         "type": "string",
                         "enum": [
                           "starter",
-                          "pro",
-                          "dedicated"
+                          "growth",
+                          "scale",
+                          "dedicated",
+                          "pro"
                         ]
                       }
                     }
@@ -2160,11 +2171,14 @@
             "plan_tier": {
               "type": "string",
               "enum": [
+                "free",
                 "starter",
-                "pro",
-                "dedicated"
+                "growth",
+                "scale",
+                "dedicated",
+                "pro"
               ],
-              "default": "starter"
+              "default": "free"
             }
           }
         },
@@ -2220,8 +2234,10 @@
               "enum": [
                 "free",
                 "starter",
-                "pro",
-                "dedicated"
+                "growth",
+                "scale",
+                "dedicated",
+                "pro"
               ],
               "description": "Requested paid tier carried into Stripe Checkout metadata."
             },
@@ -2335,8 +2351,10 @@
               "type": "string",
               "enum": [
                 "starter",
-                "pro",
-                "dedicated"
+                "growth",
+                "scale",
+                "dedicated",
+                "pro"
               ],
               "default": "starter"
             },

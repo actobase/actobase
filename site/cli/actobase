@@ -10,7 +10,7 @@ Quickstart:
   actobase load data.csv --table items
   actobase status
   actobase doctor
-  actobase upgrade pro
+  actobase upgrade growth
   actobase logout
 """
 
@@ -1376,7 +1376,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_init = sub.add_parser("init", parents=[common], help="1-command instant cloud (or --local offline) database setup.")
     p_init.add_argument("--local", action="store_true", help="Initialize an instant offline local SQL sandbox.")
-    p_init.add_argument("--plan", choices=("starter", "pro", "dedicated"), default="starter", help="Target plan tier metadata.")
+    p_init.add_argument("--plan", choices=("starter", "growth", "scale", "dedicated", "pro"), default="starter", help="Target plan tier metadata (`pro` legacy alias).")
 
     p_sql = sub.add_parser("sql", aliases=["query"], parents=[common], help="Run SQL using saved 0600 credentials.")
     p_sql.add_argument("sql", nargs="?", default=None, help="SQL string, @file.sql, or '-' for stdin.")
@@ -1390,8 +1390,8 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("doctor", parents=[common], help="Check CLI version, curl HTTP/3, 0600 credentials, and endpoint reachability.")
 
     p_upg = sub.add_parser("upgrade", parents=[common], help="Get Stripe Checkout upgrade URL or settle via x402 proof.")
-    p_upg.add_argument("tier", nargs="?", choices=("starter", "pro", "dedicated"), default=None)
-    p_upg.add_argument("--plan", choices=("starter", "pro", "dedicated"), default=None)
+    p_upg.add_argument("tier", nargs="?", choices=("starter", "growth", "scale", "dedicated", "pro"), default=None)
+    p_upg.add_argument("--plan", choices=("starter", "growth", "scale", "dedicated", "pro"), default=None)
     p_upg.add_argument("--email", default=None)
     p_upg.add_argument("--x402-payment", default=None)
     p_upg.add_argument("--query", default=None)
@@ -1403,7 +1403,7 @@ def _build_parser() -> argparse.ArgumentParser:
     g = p_su.add_mutually_exclusive_group()
     g.add_argument("--instant", action="store_true")
     g.add_argument("--email", default=None)
-    p_su.add_argument("--plan", choices=("free", "starter", "growth", "scale", "dedicated"), default="free")
+    p_su.add_argument("--plan", choices=("free", "starter", "growth", "scale", "dedicated", "pro"), default="free")
     p_su.add_argument("--save", action="store_true", help="Save credentials (default: enabled).")
     p_su.add_argument("--no-save", action="store_true", help="Do not persist credentials to disk.")
 
@@ -1428,7 +1428,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_bill = sub.add_parser("billing", parents=[common], help="Manage Stripe & x402 billing.")
     bs = p_bill.add_subparsers(dest="billing_action", required=True)
     bu = bs.add_parser("upgrade", parents=[common])
-    bu.add_argument("--plan", choices=("starter", "pro", "dedicated"), default="starter")
+    bu.add_argument("--plan", choices=("starter", "growth", "scale", "dedicated", "pro"), default="starter", help="Target plan tier (`pro` legacy backend alias).")
     bu.add_argument("--email", default=None)
     bu.add_argument("--x402-payment", default=None)
     bu.add_argument("--query", default=None)
@@ -1879,7 +1879,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 res = {
                     "status": "ok",
                     "plan_tier": plan,
-                    "tiers_usd_monthly": {"starter": 29, "pro": 149, "dedicated": 699},
+                    "tiers_usd_monthly": {"free": 0, "starter": 19, "growth": 99, "scale": 349, "dedicated": 899},
                     "stripe_hint": f"actobase init && actobase upgrade {plan}",
                     "x402": {"protocol": "HTTP 402 (Base USDC exact scheme)", "header": "X-PAYMENT", "endpoint": f"{DEFAULT_API_URL}/v1/metered/query"},
                 }
@@ -1895,7 +1895,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 elif res.get("tx_hash"):
                     print(f"Settled via x402 ok={res.get('ok')} tx={res['tx_hash']}")
                 else:
-                    print("Plans: Starter $29/mo · Pro $149/mo · Dedicated $699/mo")
+                    print("Plans: Free $0 · Starter $19/mo · Growth $99/mo · Scale $349/mo · Dedicated $899+/mo")
                     print(f"Cloud Stripe upgrade: {res.get('stripe_hint')}")
                     print("Autonomous x402     : pass signed X-PAYMENT (Base USDC) on HTTP 402 metered endpoints")
             return 0

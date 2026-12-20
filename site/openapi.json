@@ -310,7 +310,7 @@
     "/v1/billing/checkout": {
       "post": {
         "operationId": "createBillingCheckout",
-        "summary": "Create a Stripe Checkout session for Starter ($19/mo), Growth ($99/mo), Scale ($349/mo), or Dedicated ($899+/mo) — Free ($0/mo) requires no checkout",
+        "summary": "Create a Stripe Checkout session for Starter ($19/mo), Growth ($99/mo), Scale ($349/mo), or Dedicated ($899+/mo) \u2014 accepts legacy backend alias `pro`; Free ($0/mo) requires no checkout",
         "requestBody": {
           "required": true,
           "content": {
@@ -345,8 +345,10 @@
                       "type": "string",
                       "enum": [
                         "starter",
-                        "pro",
-                        "dedicated"
+                        "growth",
+                        "scale",
+                        "dedicated",
+                        "pro"
                       ]
                     }
                   }
@@ -822,11 +824,14 @@
           "plan_tier": {
             "type": "string",
             "enum": [
+              "free",
               "starter",
-              "pro",
-              "dedicated"
+              "growth",
+              "scale",
+              "dedicated",
+              "pro"
             ],
-            "default": "starter"
+            "default": "free"
           }
         }
       },
@@ -882,8 +887,10 @@
             "enum": [
               "free",
               "starter",
-              "pro",
-              "dedicated"
+              "growth",
+              "scale",
+              "dedicated",
+              "pro"
             ],
             "description": "Requested paid tier carried into Stripe Checkout metadata."
           },
@@ -997,8 +1004,10 @@
             "type": "string",
             "enum": [
               "starter",
-              "pro",
-              "dedicated"
+              "growth",
+              "scale",
+              "dedicated",
+              "pro"
             ],
             "default": "starter"
           },
