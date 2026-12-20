@@ -160,6 +160,7 @@ code, pre, .mono {
 
 .topnav a {
   transition: color 0.15s ease;
+  white-space: nowrap;
 }
 
 .topnav a:hover {
@@ -298,8 +299,14 @@ code, pre, .mono {
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
+}
+
+.hero-cta .btn {
+  padding: 10px 13px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 /* Hero Console Card */
@@ -583,11 +590,8 @@ html[data-theme="light"] .cmd-s {
 html[data-route="docs"] #top { display: none; }
 html[data-route="docs"] #docs-view,
 html[data-route="docs"] #docs-view[hidden] { display: block; }
-html[data-route="bi"] #pricing-calculator-root { display: none; }
-html[data-route="bi"] #bi-calculator-root,
-html[data-route="bi"] #bi-calculator-root[hidden] { display: block; }
 .calc-mount {
-  min-height: 760px;
+  min-height: 820px;
   contain: layout style;
 }
 .cm-val, .kpi-big, .price-amt, .cap-metric, .ck-val, .hbar-val {
@@ -3152,6 +3156,527 @@ html[data-theme="light"] .cbar-track {
   flex-wrap: wrap;
 }
 
+/* 5-Tier Unified Model D Pricing Grid */
+.pricing-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.pricing-grid-5 .price-card {
+  padding: 20px 16px;
+  gap: 14px;
+}
+
+.pricing-grid-5 .price-amt {
+  font-size: 28px;
+}
+
+.pricing-grid-5 .price-name {
+  font-size: 15px;
+}
+
+.pricing-grid-5 .price-sub {
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.pricing-grid-5 .price-list {
+  font-size: 12px;
+  gap: 7px;
+}
+
+.pricing-grid-5 .price-top {
+  flex-wrap: wrap;
+}
+
+.md-calc-anchor {
+  margin: 8px 0 24px;
+  scroll-margin-top: 84px;
+}
+
+.md-calc-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.md-calc-intro h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.md-calc-intro p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  max-width: 680px;
+}
+
+/* Unified Model D Interactive Calculator */
+.md-calc-shell {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.md-calc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.md-tier-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.md-tier-pick select {
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.md-calc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.md-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+
+.md-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.md-field span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.md-field strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.md-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+.md-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.md-total-box {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--bg-elev)), var(--bg-elev) 65%);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+}
+
+.md-total-k {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-bright);
+  font-weight: 700;
+}
+
+.md-total-v {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin: 4px 0 6px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-total-v span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 3px;
+}
+
+.md-total-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.md-total-sub strong {
+  color: var(--ok);
+}
+
+.md-note {
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+}
+
+.md-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 440px;
+}
+
+.md-tbl th,
+.md-tbl td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.md-tbl th {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  background: var(--surface-2);
+}
+
+.md-tbl tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.md-why {
+  background: var(--ok-soft);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.md-tco-box {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.md-tco-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.md-tco-title-row h4 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+
+.md-tco-scope {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.md-tco-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.md-tco-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.md-tco-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.md-tco-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.md-tco-name small {
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 6px;
+  font-size: 11.5px;
+}
+
+.md-tco-val {
+  font-weight: 700;
+  font-size: 12.5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-tco-track {
+  height: 9px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.md-tco-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--eng-rival);
+}
+
+.md-tco-row.is-acto .md-tco-fill {
+  background: var(--accent);
+}
+
+.md-tco-row.is-acto .md-tco-val {
+  color: var(--accent-bright);
+}
+
+.md-tco-row.is-diy .md-tco-fill {
+  background: var(--gold);
+}
+
+.md-tco-disclaimer {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* 6 Live Vertical SaaS App Showcase Cards */
+.vapp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.vapp-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.vapp-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.vapp-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.vapp-logo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vapp-logo svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.vapp-head h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.vapp-head span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.vapp-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.vapp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-bright);
+}
+
+.vapp-cta-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* 6 Buyer Persona Cards (/for/*) & Comparisons Hub Strip */
+.persona-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.persona-hub-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.persona-hub-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.persona-hub-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.persona-hub-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.persona-hub-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.persona-hub-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-bright);
+}
+
+.vs-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+
+.vs-strip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
 /* Quickstart */
 .qs-box {
   background: var(--surface);
@@ -3226,6 +3751,9 @@ html[data-theme="light"] .cbar-track {
   .calc-presets-bar.bi-presets-bar {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .pricing-grid-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1120px) {
@@ -3233,14 +3761,20 @@ html[data-theme="light"] .cbar-track {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .pillar-grid,
-  .capabilities-grid {
+  .capabilities-grid,
+  .vapp-grid,
+  .persona-hub-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 1060px) {
-  .pricing-grid {
+  .pricing-grid,
+  .pricing-grid-5 {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .md-calc-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .bi-pricing-grid {
     grid-template-columns: 1fr;
@@ -3281,6 +3815,8 @@ html[data-theme="light"] .cbar-track {
   .spotlight-grid,
   .pillar-grid,
   .capabilities-grid,
+  .vapp-grid,
+  .persona-hub-grid,
   .docs-grid,
   .docs-pager {
     grid-template-columns: minmax(0, 1fr);
@@ -3345,12 +3881,37 @@ html[data-theme="light"] .cbar-track {
   }
   .kpi-strip,
   .pricing-grid,
+  .pricing-grid-5,
   .grid-4,
   .calc-kpi-row,
   .calc-presets-bar,
   .calc-presets-bar.bi-presets-bar,
   .calc-toggles {
     grid-template-columns: 1fr;
+  }
+  .md-calc-shell {
+    padding: 15px 12px;
+  }
+  .md-calc-top .seg .seg-btn {
+    padding: 6px 9px;
+    font-size: 11.5px;
+  }
+  .md-tco-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .md-tco-name small {
+    display: block;
+    margin-left: 0;
+  }
+  .md-tier-pick {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .calc-mount {
+    min-height: 1120px;
   }
   .calc-mode-btn {
     padding: 8px 13px;

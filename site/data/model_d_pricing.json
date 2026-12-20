@@ -1,0 +1,264 @@
+{
+  "schema_version": "model-d-v1",
+  "currency": "USD",
+  "billing_cadence": "monthly",
+  "viewer_seat_tax_usd": 0,
+  "why_zero_per_viewer_works": "Shared dashboards are cached across all viewers, so adding viewers does not multiply database queries. Plans scale predictably with dashboard count, refresh cadence, underlying data scanned, and exported decks \u2014 typically 75%-90% lower than per-seat BI stacks.",
+  "calculator_formula": "monthly_total = base_tier_fee + round(sum(max(0, usage_i - included_i) * overage_rate_i) * tier_multiplier, 2)",
+  "overage_rates_usd": {
+    "queries_per_1m": 0.55,
+    "scan_per_gb": 0.015,
+    "storage_hot_per_gb_month": 0.22,
+    "storage_warm_per_gb_month": 0.07,
+    "storage_archive_per_gb_month": 0.018,
+    "egress_per_gb": 0.05,
+    "pptx_export_per_deck": 0.05,
+    "gpu_compute_per_hour": 2.88
+  },
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free",
+      "tagline": "Side projects, prototypes, and instant BI previews",
+      "monthly_price_usd": 0,
+      "price_label": "$0/mo",
+      "viewer_seat_usd": 0,
+      "included": {
+        "queries_per_month": 500000,
+        "scan_gb_per_month": 3,
+        "storage_hot_gb": 1,
+        "storage_warm_gb": 1,
+        "storage_archive_gb": 1,
+        "egress_gb_per_month": 2,
+        "live_bi_dashboards": 2,
+        "pptx_exports_per_month": 0,
+        "app_services": 1,
+        "dashboard_refresh_min_seconds": 3600,
+        "max_concurrent_queries": 2,
+        "white_label_embedded_bi": false
+      },
+      "overage_discount_pct": 0,
+      "overage_rate_multiplier": 1.0,
+      "hard_cap": true,
+      "cached_panel_views_cap_per_month": 200000
+    },
+    {
+      "id": "starter",
+      "name": "Starter",
+      "tagline": "Production apps + database + BI beating Supabase Pro ($25) & Vercel Pro ($20)",
+      "monthly_price_usd": 19,
+      "price_label": "$19/mo",
+      "viewer_seat_usd": 0,
+      "included": {
+        "queries_per_month": 15000000,
+        "scan_gb_per_month": 150,
+        "storage_hot_gb": 20,
+        "storage_warm_gb": 20,
+        "storage_archive_gb": 30,
+        "egress_gb_per_month": 100,
+        "live_bi_dashboards": 10,
+        "pptx_exports_per_month": 15,
+        "app_services": 2,
+        "dashboard_refresh_min_seconds": 60,
+        "max_concurrent_queries": 12,
+        "white_label_embedded_bi": false
+      },
+      "overage_discount_pct": 0,
+      "overage_rate_multiplier": 1.0,
+      "hard_cap": false,
+      "cached_panel_views_cap_per_month": null
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "tagline": "Growing SaaS teams unifying OLTP, live analytics, and unlimited-viewer BI",
+      "monthly_price_usd": 99,
+      "price_label": "$99/mo",
+      "viewer_seat_usd": 0,
+      "included": {
+        "queries_per_month": 100000000,
+        "scan_gb_per_month": 1000,
+        "storage_hot_gb": 100,
+        "storage_warm_gb": 150,
+        "storage_archive_gb": 250,
+        "egress_gb_per_month": 500,
+        "live_bi_dashboards": 50,
+        "pptx_exports_per_month": 150,
+        "app_services": 8,
+        "dashboard_refresh_min_seconds": 15,
+        "max_concurrent_queries": 48,
+        "white_label_embedded_bi": false
+      },
+      "overage_discount_pct": 10,
+      "overage_rate_multiplier": 0.9,
+      "hard_cap": false,
+      "cached_panel_views_cap_per_month": null
+    },
+    {
+      "id": "scale",
+      "name": "Scale",
+      "tagline": "High-concurrency HTAP & white-label embedded multi-tenant BI ($0/viewer)",
+      "monthly_price_usd": 349,
+      "price_label": "$349/mo",
+      "viewer_seat_usd": 0,
+      "included": {
+        "queries_per_month": 400000000,
+        "scan_gb_per_month": 4000,
+        "storage_hot_gb": 400,
+        "storage_warm_gb": 800,
+        "storage_archive_gb": 1200,
+        "egress_gb_per_month": 2000,
+        "live_bi_dashboards": 250,
+        "pptx_exports_per_month": 500,
+        "app_services": 24,
+        "dashboard_refresh_min_seconds": 5,
+        "max_concurrent_queries": 128,
+        "white_label_embedded_bi": true
+      },
+      "overage_discount_pct": 15,
+      "overage_rate_multiplier": 0.85,
+      "hard_cap": false,
+      "cached_panel_views_cap_per_month": null
+    },
+    {
+      "id": "dedicated",
+      "name": "Dedicated / Enterprise",
+      "tagline": "Isolated dedicated capacity, SLA contracts, white-label embedded BI, optional GPU",
+      "monthly_price_usd": 899,
+      "price_label": "$899+/mo",
+      "viewer_seat_usd": 0,
+      "included": {
+        "queries_per_month": 1000000000,
+        "scan_gb_per_month": 12000,
+        "storage_hot_gb": 1000,
+        "storage_warm_gb": 2000,
+        "storage_archive_gb": 3000,
+        "egress_gb_per_month": 5000,
+        "live_bi_dashboards": 500,
+        "pptx_exports_per_month": 1000,
+        "app_services": 64,
+        "dashboard_refresh_min_seconds": 5,
+        "max_concurrent_queries": 256,
+        "white_label_embedded_bi": true
+      },
+      "overage_discount_pct": 15,
+      "overage_rate_multiplier": 0.85,
+      "hard_cap": false,
+      "cached_panel_views_cap_per_month": null
+    }
+  ],
+  "competitor_tco_comparisons": {
+    "supabase_vercel": {
+      "label": "Supabase + Vercel",
+      "vendors_replaced": 2,
+      "assumptions": "Supabase Pro ($25 base + compute/storage/egress) + Vercel Pro ($20/seat + bandwidth/function overage)",
+      "profiles": {
+        "starter_app": {
+          "actobase_tier": "starter",
+          "actobase_usd": 19,
+          "competitor_usd": 60.25
+        },
+        "growth_saas": {
+          "actobase_tier": "growth",
+          "actobase_usd": 99,
+          "competitor_usd": 225.0
+        },
+        "scale_htap": {
+          "actobase_tier": "scale",
+          "actobase_usd": 349,
+          "competitor_usd": 790.0
+        }
+      }
+    },
+    "neon_flyio": {
+      "label": "Neon + Fly.io",
+      "vendors_replaced": 2,
+      "assumptions": "Neon Scale ($69+ compute/storage) + Fly.io app VMs + bandwidth",
+      "profiles": {
+        "starter_app": {
+          "actobase_tier": "starter",
+          "actobase_usd": 19,
+          "competitor_usd": 55.3
+        },
+        "growth_saas": {
+          "actobase_tier": "growth",
+          "actobase_usd": 99,
+          "competitor_usd": 248.0
+        },
+        "scale_htap": {
+          "actobase_tier": "scale",
+          "actobase_usd": 349,
+          "competitor_usd": 845.0
+        }
+      }
+    },
+    "aws_rds_clickhouse_powerbi": {
+      "label": "AWS RDS + ClickHouse + Power BI",
+      "vendors_replaced": 3,
+      "assumptions": "RDS Multi-AZ + ClickHouse Cloud + Power BI Pro/Premium viewer seats (100 viewers @ $14/mo)",
+      "profiles": {
+        "growth_saas": {
+          "actobase_tier": "growth",
+          "actobase_usd": 99,
+          "competitor_usd": 2140.0
+        },
+        "scale_htap": {
+          "actobase_tier": "scale",
+          "actobase_usd": 349,
+          "competitor_usd": 4680.0
+        },
+        "dedicated_ent": {
+          "actobase_tier": "dedicated",
+          "actobase_usd": 899,
+          "competitor_usd": 8950.0
+        }
+      }
+    },
+    "snowflake_tableau": {
+      "label": "Snowflake + Tableau",
+      "vendors_replaced": 2,
+      "assumptions": "Snowflake X-Small/Small warehouse credits + Tableau Creator/Explorer/Viewer seats (100-500 viewers)",
+      "profiles": {
+        "growth_saas": {
+          "actobase_tier": "growth",
+          "actobase_usd": 99,
+          "competitor_usd": 2650.0
+        },
+        "scale_htap": {
+          "actobase_tier": "scale",
+          "actobase_usd": 349,
+          "competitor_usd": 6920.0
+        },
+        "dedicated_ent": {
+          "actobase_tier": "dedicated",
+          "actobase_usd": 899,
+          "competitor_usd": 14800.0
+        }
+      }
+    },
+    "bare_metal_diy": {
+      "label": "Bare-Metal DIY (Self-Managed)",
+      "vendors_replaced": 1,
+      "assumptions": "Self-managed dedicated server + object backups (excludes engineering ops labor; disclosed honestly)",
+      "profiles": {
+        "starter_app": {
+          "actobase_tier": "starter",
+          "actobase_usd": 19,
+          "competitor_usd": 14.0
+        },
+        "growth_saas": {
+          "actobase_tier": "growth",
+          "actobase_usd": 99,
+          "competitor_usd": 69.0
+        },
+        "scale_htap": {
+          "actobase_tier": "scale",
+          "actobase_usd": 349,
+          "competitor_usd": 198.0
+        }
+      },
+      "disclosure": "DIY raw compute can be cheaper on cash spend if you already maintain Linux, PostgreSQL, backups, TLS, and dashboards yourself."
+    }
+  },
+  "pricing_provenance": "Illustrative 2026 published list rates (non-contractual estimates)."
+}

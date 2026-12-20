@@ -220,7 +220,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
           chapter: "proofs",
           tag: "Verified Core & Edge",
           big: `${vf.formal_proofs}<span> Checks</span>`,
-          desc: `${vf.formal_pillars_count} verified protocol models · 29.3 KiB zero-import Edge WebAssembly`,
+          desc: `${vf.formal_pillars_count} verified protocol models · 9.4 KiB gzipped Edge WebAssembly`,
         },
       ];
       kpi.innerHTML = cells
@@ -241,95 +241,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       });
     }
 
-    const pricing = document.getElementById("pricing-grid");
-    if (pricing) {
-      const tiers = [
-        {
-          name: "Free Sandbox",
-          badge: "Instant",
-          price: "$0",
-          unit: "/ forever",
-          sub: `Instant cloud database & API key in ${fmtNum(ob.instant_signup_ms, 2)} ms (${fmtInt(ob.instant_signup_bytes)} B).`,
-          features: [
-            "Drop-in SQL, AI vector search & graph queries",
-            "Zero-dependency Python, TS, Rust, Go & C SDKs",
-            "Built-in BI Preview (3 live charts + SVG export)",
-            "8.36 KiB gzipped micro WebAssembly runtime",
-          ],
-          cta: "Start Free",
-          featured: false,
-          qsTarget: "install",
-        },
-        {
-          name: "Starter",
-          badge: "Production",
-          price: `$${fmtInt(ob.tiers_usd.starter)}`,
-          unit: "/ mo",
-          sub: "Always-on encrypted cloud database for growing products.",
-          features: [
-            "Fast HTTP/3 + zero-copy binary wire (2,687× faster than JSON)",
-            "Per-customer row isolation (10/10 attack tests blocked)",
-            "Live data change streams (84 µs p50)",
-            "Schema changes with zero downtime",
-          ],
-          cta: "Start Starter Plan",
-          featured: false,
-          qsTarget: "install",
-        },
-        {
-          name: "Pro",
-          badge: "Most Popular",
-          price: `$${fmtInt(ob.tiers_usd.pro)}`,
-          unit: "/ mo",
-          sub: "Self-tuning platform for high-traffic apps and AI workloads.",
-          features: [
-            "Automatic indexing, layout & storage tiering",
-            "Bank-grade serializable transactions + live analytics",
-            "Built-in vector search & graph queries",
-            "Drop-in Postgres wire v3.0 (libpq, Bun SQL)",
-          ],
-          cta: "Scale with Pro",
-          featured: true,
-          qsTarget: "install",
-        },
-        {
-          name: "Dedicated",
-          badge: "GPU & Enterprise",
-          price: `$${fmtInt(ob.tiers_usd.dedicated)}`,
-          unit: "/ mo",
-          sub: "Single-tenant isolated compute with GPU acceleration.",
-          features: [
-            "GPU exact vector search (47.4K QPS, 100% recall)",
-            "0.69 ms aggregations over 100M rows",
-            `${vf.formal_proofs}-theorem formal verification audit pack`,
-            "Custom retention, SLAs & VPC peering",
-          ],
-          cta: "Provision Dedicated",
-          featured: false,
-          qsTarget: "agent",
-        },
-      ];
-
-      pricing.innerHTML = tiers
-        .map(
-          (t) => `
-          <article class="price-card ${t.featured ? "is-featured" : ""}">
-            <div>
-              <div class="price-top">
-                <span class="price-name">${esc(t.name)}</span>
-                <span class="pill ${t.featured ? "pill-hot" : ""}">${esc(t.badge)}</span>
-              </div>
-              <div class="price-amt">${esc(t.price)} <span>${esc(t.unit)}</span></div>
-              <p class="price-sub">${esc(t.sub)}</p>
-              <ul class="price-list">
-                ${t.features.map((f) => `<li>${esc(f)}</li>`).join("")}
-              </ul>
-            </div>
-            <button type="button" class="btn ${t.featured ? "btn-primary" : "btn-outline"} btn-sm btn-block" data-jump-qs="${esc(t.qsTarget)}">${esc(t.cta)}</button>
-          </article>`
-        )
-        .join("");
-    }
+    // Model D 5-tier pricing cards ($0 / $19 / $99 / $349 / $899+) are pre-rendered in index.html
+    // and paired with the unified interactive calculator (model-d-calc.js) for exact Zero-CLS.
   }
 
   /* ---------- SHARED COLLISION-PROOF VISUAL HELPERS ---------- */
@@ -1896,10 +1809,10 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     "/docs/console-and-bi": { docsPath: "/docs/console-and-bi", title: "Console & Built-In BI — Actobase Docs" },
     "/docs/migrate": { docsPath: "/docs/migrate", title: "Migrate & Branch — Actobase Docs" },
     "/docs/security": { docsPath: "/docs/security", title: "Security & Verification — Actobase Docs" },
-    "/calculator": { elId: "calculator", offset: 72, calcMode: "cloud", title: "Cloud Cost & Latency Calculator — Actobase" },
-    "/calculator/bi": { elId: "calculator", offset: 72, calcMode: "bi", title: "Built-In BI vs Power BI & Tableau Calculator — Actobase" },
+    "/calculator": { elId: "calculator", offset: 84, title: "Unified Pricing & TCO Calculator — Actobase" },
+    "/calculator/bi": { elId: "calculator", offset: 84, title: "Built-In $0/Viewer BI & TCO Calculator — Actobase" },
     "/architecture": { elId: "architecture", offset: 72, title: "How It Works — Actobase" },
-    "/capabilities": { elId: "capabilities", offset: 72, title: "Platform Capabilities — Actobase" },
+    "/capabilities": { elId: "capabilities", offset: 72, title: "What You Get — Actobase" },
     "/benchmarks": { elId: "benchmarks", offset: 72, chapter: "analytics", title: "Verified Benchmarks — Actobase" },
     "/benchmarks/analytics": { elId: "ch-analytics", offset: 126, chapter: "analytics", title: "Analytics Speed — Actobase" },
     "/benchmarks/clickbench": { elId: "ch-clickbench", offset: 126, chapter: "clickbench", title: "43 Real-World Web Queries — Actobase" },
@@ -1909,7 +1822,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Storage & Zero-Downtime Migrations — Actobase" },
     "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "Verified Safety (403 Checks) — Actobase" },
     "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "Networking & Cloud — Actobase" },
-    "/pricing": { elId: "pricing", offset: 72, title: "Pricing & Built-In BI — Actobase" },
+    "/pricing": { elId: "pricing", offset: 72, title: "Pricing & Interactive Calculator — Actobase" },
     "/quickstart": { elId: "quickstart", offset: 72, title: "Quickstart — Actobase" },
   };
 
@@ -2194,22 +2107,10 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     initQuickstart();
     initRouter();
 
-    const calcRoot = document.getElementById("pricing-calculator-root");
-    const biRoot = document.getElementById("bi-calculator-root");
-    if (initialRoute === "/calculator/bi") {
-      setCalculatorMode("bi");
-    } else {
-      setCalculatorMode("cloud");
-    }
-
+    const modelDRoot = document.getElementById("model-d-calc-root");
     const calcPromise =
-      calcRoot && typeof window !== "undefined" && window.ActobasePricingCalc
-        ? Promise.resolve(window.ActobasePricingCalc.mountCalculator(calcRoot)).catch(() => null)
-        : Promise.resolve(null);
-
-    const biPromise =
-      biRoot && typeof window !== "undefined" && window.ActobaseBiCalc
-        ? Promise.resolve(window.ActobaseBiCalc.mountBiCalculator(biRoot)).catch(() => null)
+      modelDRoot && typeof window !== "undefined" && window.ActobaseModelDCalc
+        ? Promise.resolve(window.ActobaseModelDCalc.mount(modelDRoot)).catch(() => null)
         : Promise.resolve(null);
 
     if (ROUTE_MAP[initialRoute] && ROUTE_MAP[initialRoute].docsPath) {
@@ -2218,7 +2119,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     const benchPromise = (async () => {
       try {
-        const resp = await fetch("/bench_data.json?v=20261220-v212", { cache: "no-cache" });
+        const resp = await fetch("/bench_data.json?v=20261220-v230", { cache: "no-cache" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         state.data = await resp.json();
         renderHeroAndStatic(state.data);
@@ -2232,8 +2133,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       }
     })();
 
-    // Wait for BOTH calculators AND all 7 benchmark chapters to finish layout before landing on initial route
-    await Promise.all([calcPromise, biPromise, benchPromise]);
+    // Wait for unified Model D calculator AND all 7 benchmark chapters to finish layout before landing on initial route
+    await Promise.all([calcPromise, benchPromise]);
 
     const currentRoute = normalizeRoutePath(window.location.pathname);
     if (currentRoute !== "/" && ROUTE_MAP[currentRoute]) {

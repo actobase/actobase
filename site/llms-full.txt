@@ -319,7 +319,13 @@ Export collections to NDJSON and run Actobase schema inference to normalize tabl
 
 # Actobase Live BI Preview
 
-Try Actobase's built-in $0/viewer BI dashboards interactively at [https://actobase.com/bi/](https://actobase.com/bi/) with zero login and zero external CDN requests. Explore three open sample datasets (SaaS Revenue & Retention, Global E-Commerce & Fulfillment with Retail Margin, and Cloud API & Infrastructure Telemetry) with live cross-filtering, a read-only SQL Explorer, URL share links, standalone SVG export, and CSV export.
+Try Actobase's built-in $0/viewer BI dashboards interactively at https://actobase.com/bi/ with zero login and zero external CDN requests.
+
+---
+
+# Actobase Vertical Apps Showcase
+
+Explore 6 complete 4-entity relational apps running on Actobase at https://actobase.com/showcase/: PropertyFlow, BillingFlow, CareGrid, PipelineOS, SupportDesk, and StockCore.
 
 ---
 
@@ -500,9 +506,138 @@ This guide explains how to zero-DDL schema inference using the Actobase CLI v2.1
 
 ---
 
+# Actobase for Startup Founders (28% demand share)
+
+Ship full-stack SaaS in hours instead of wiring five separate vendors. Start free and scale cleanly on Starter $19/mo or Growth $99/mo.
+
+## Recommended tier
+Starter $19/mo → Growth $99/mo — Replaces separate app hosting, Postgres, analytics warehouse, search, and per-seat BI tools with one predictable bill.
+
+## Why teams switch
+- Stitching five managed SaaS bills (frontend, database, warehouse, cache, BI) slows shipping and multiplies failure points.
+- Per-seat BI viewer taxes punish growth right when customers start sharing dashboards internally.
+- Cold starts and cross-region network hops turn simple dashboard loads into 100+ ms waterfalls.
+
+## 10-second project launch
+```
+curl -fsSL https://actobase.com/install.sh | sh
+actobase signup --instant
+actobase query "SELECT COUNT(*) FROM events;"
+```
+
+---
+
+# Actobase for Data & BI Teams (22% demand share)
+
+Eliminate Power BI and Tableau viewer seat taxes and stale extract refreshes. Query live tables directly with $0/viewer dashboards and clean exports.
+
+## Recommended tier
+Growth $99/mo — Includes 50 live dashboards, 15s refresh cadence, $0/viewer cached reads, and 150 monthly presentation exports.
+
+## Why teams switch
+- Per-viewer BI licenses turn company-wide analytics and customer portals into runaway annual contracts.
+- Nightly extract refreshes leave executives debating yesterday's numbers instead of acting on live data.
+- Maintaining brittle ETL glue between OLTP databases and separate OLAP warehouses wastes analyst hours.
+
+## Live grouped revenue query
+```
+SELECT region, plan_tier, SUM(mrr_cents) / 100.0 AS mrr_usd
+FROM mrr_ledger
+WHERE tenant_id = 'acme'
+GROUP BY region, plan_tier
+ORDER BY mrr_usd DESC;
+```
+
+---
+
+# Actobase for Backend Engineers (20% demand share)
+
+Drop-in Postgres wire compatibility, 3.4 ms same-node app loads, zero-downtime schema evolution, and self-tuning columnar analytics in one binary.
+
+## Recommended tier
+Starter $19/mo → Growth $99/mo — Connect existing Postgres drivers, Python/TypeScript/Rust/Go SDKs, or HTTP/3 binary clients with zero warehouse glue.
+
+## Why teams switch
+- Network round-trips across separate app and database clouds quietly dominate p95 API latency.
+- Manual index babysitting and risky schema migrations slow down every weekly release.
+- JSON REST serialization burns CPU when returning analytical result sets to services.
+
+## Connect via Postgres wire or SDK
+```
+psql "postgresql://api.actobase.com:5432/app?sslmode=require"
+npm install @actobase/sdk
+pip install actobase
+```
+
+---
+
+# Actobase for AI Agents (15% demand share)
+
+Give autonomous agents sub-second CLI/API database provisioning, zero-DDL schema inference, native vector + SQL search, and metered HTTP 402 billing.
+
+## Recommended tier
+Free $0/mo → Starter $19/mo — Agent-friendly JSON CLI output, typed OpenAPI 3.1 contracts, strict per-tenant isolation, and predictable metered overage.
+
+## Why teams switch
+- Human-only signup flows and slow cluster warmups block autonomous agent workflows.
+- Hand-authoring DDL and tuning indexes before ingesting messy JSON/CSV slows tool-use loops.
+- Combining relational filters with vector similarity across two databases risks stale cross-tenant leaks.
+
+## Agent-ready JSON provisioning & ingest
+```
+actobase signup --instant --json
+actobase import events.csv --table events --auto-schema
+actobase query "SELECT id, title FROM events LIMIT 10;" --json
+```
+
+---
+
+# Actobase for Enterprise Architects (10% demand share)
+
+Machine-checked tenant isolation and recovery invariants, hybrid post-quantum TLS 1.3 transport, strict multi-tenant RLS, and predictable Scale $349/mo or Dedicated $899+/mo SLAs.
+
+## Recommended tier
+Scale $349/mo → Dedicated $899+/mo — Includes 250+ live white-label dashboards, 5s refresh, multi-tenant RLS, dedicated isolation, and 15% overage discount.
+
+## Why teams switch
+- Multi-vendor architectures expand compliance audit scope across five distinct security boundaries.
+- Manual security reviews alone struggle to catch subtle cross-tenant or crash-recovery regressions.
+- Future-proofing sensitive data in transit requires post-quantum hybrid key exchange today.
+
+## Verify hybrid post-quantum TLS 1.3
+```
+openssl s_client -connect api.actobase.com:443 -tls1_3 \
+  -groups X25519MLKEM768:X25519 </dev/null | grep -i group
+# Expected: Server Temp Key: X25519MLKEM768
+```
+
+---
+
+# Actobase for Edge Developers (5% demand share)
+
+Ship a 9.4 KiB gzipped zero-import WebAssembly SQL engine directly in browsers and edge workers with offline OPFS persistence and seamless cloud sync.
+
+## Recommended tier
+Free $0/mo → Starter $19/mo — Bundle locally in under 10 KiB gzipped, persist offline across reloads, and sync delta changes cleanly to Actobase Cloud.
+
+## Why teams switch
+- Shipping multi-megabyte database Wasm bundles destroys Time-to-Interactive on mobile networks.
+- Browser tabs that edit data offline need deterministic conflict-free merging when connectivity returns.
+- External CDN dependencies break air-gapped apps and strict Content-Security-Policy headers.
+
+## Run local SQL inside JS/TS or edge workers
+```
+import { ActobaseEdge } from '@actobase/sdk';
+const db = await ActobaseEdge.open({ persist: 'opfs' });
+const rows = db.query('SELECT region, SUM(qty) FROM orders GROUP BY 1');
+await db.sync('https://api.actobase.com/v1/sync');
+```
+
+---
+
 # GitHub — actobase/actobase
 
-Official Actobase package listing for GitHub — actobase/actobase version 2.1.2. Install via `git clone https://github.com/actobase/actobase.git` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for GitHub — actobase/actobase version 2.3.0. Install via `git clone https://github.com/actobase/actobase.git` to connect applications to Actobase over HTTP/3 binary transport.
 
 `git clone https://github.com/actobase/actobase.git`
 
@@ -510,7 +645,7 @@ Official Actobase package listing for GitHub — actobase/actobase version 2.1.2
 
 # npm — @actobase/sdk
 
-Official Actobase package listing for npm — @actobase/sdk version 2.1.2. Install via `npm install @actobase/sdk` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for npm — @actobase/sdk version 2.3.0. Install via `npm install @actobase/sdk` to connect applications to Actobase over HTTP/3 binary transport.
 
 `npm install @actobase/sdk`
 
@@ -518,7 +653,7 @@ Official Actobase package listing for npm — @actobase/sdk version 2.1.2. Insta
 
 # PyPI — actobase
 
-Official Actobase package listing for PyPI — actobase version 2.1.2. Install via `pip install actobase` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for PyPI — actobase version 2.3.0. Install via `pip install actobase` to connect applications to Actobase over HTTP/3 binary transport.
 
 `pip install actobase`
 
@@ -526,7 +661,7 @@ Official Actobase package listing for PyPI — actobase version 2.1.2. Install v
 
 # crates.io — actobase
 
-Official Actobase package listing for crates.io — actobase version 2.1.2. Install via `cargo add actobase` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for crates.io — actobase version 2.3.0. Install via `cargo add actobase` to connect applications to Actobase over HTTP/3 binary transport.
 
 `cargo add actobase`
 
@@ -534,7 +669,7 @@ Official Actobase package listing for crates.io — actobase version 2.1.2. Inst
 
 # pkg.go.dev — actobase-go
 
-Official Actobase package listing for pkg.go.dev — actobase-go version 2.1.2. Install via `go get github.com/actobase/actobase/packages/actobase-go` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for pkg.go.dev — actobase-go version 2.3.0. Install via `go get github.com/actobase/actobase/packages/actobase-go` to connect applications to Actobase over HTTP/3 binary transport.
 
 `go get github.com/actobase/actobase/packages/actobase-go`
 
@@ -542,8 +677,8 @@ Official Actobase package listing for pkg.go.dev — actobase-go version 2.1.2. 
 
 # GHCR — ghcr.io/actobase/actobase
 
-Official Actobase package listing for GHCR — ghcr.io/actobase/actobase version 2.1.2. Install via `docker pull ghcr.io/actobase/actobase:2.1.2` to connect applications to Actobase over HTTP/3 binary transport.
+Official Actobase package listing for GHCR — ghcr.io/actobase/actobase version 2.3.0. Install via `docker pull ghcr.io/actobase/actobase:2.3.0` to connect applications to Actobase over HTTP/3 binary transport.
 
-`docker pull ghcr.io/actobase/actobase:2.1.2`
+`docker pull ghcr.io/actobase/actobase:2.3.0`
 
 ---

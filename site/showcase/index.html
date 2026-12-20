@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Actobase Capabilities Showcase — 6 Vertical SaaS Apps on 1 Platform</title>
+  <meta name="description" content="Explore 6 live vertical SaaS apps running on Actobase: PropertyFlow, BillingFlow, CareGrid, PipelineOS, SupportDesk, and StockCore. Compare same-node latency, RBAC, and monthly cost vs a 5-vendor stack.">
+  <link rel="canonical" href="https://actobase.com/showcase/">
+  <meta property="og:title" content="Actobase Capabilities Showcase — 6 Vertical SaaS Apps">
+  <meta property="og:description" content="Interactive relational apps, role-based access control, and built-in $0/viewer BI running on a single Actobase platform.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://actobase.com/showcase/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
+  <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
+  <link rel="stylesheet" href="./showcase.css">
+</head>
+<body>
+  <div class="sc-shell">
+    <nav class="sc-nav" aria-label="Primary">
+      <a class="sc-brand" href="/">
+        <span class="sc-mark" aria-hidden="true"><span class="sc-mark-inner"></span></span>
+        <span>Actobase</span>
+      </a>
+      <div class="sc-nav-links">
+        <a href="/vs/">Compare</a>
+        <a href="/bi/">Live BI</a>
+        <a href="/showcase/" class="is-current" aria-current="page">Showcase</a>
+        <a href="/calculator">Pricing</a>
+        <a href="/docs">Docs</a>
+      </div>
+      <div class="sc-nav-actions">
+        <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="Toggle color theme">Light mode</button>
+      </div>
+    </nav>
+
+    <header class="sc-header">
+      <div class="sc-header-main">
+        <div class="sc-eyebrow">Vertical Capabilities Showcase · 6 Live Blueprints</div>
+        <h1>Six production SaaS apps. One database platform.</h1>
+        <p class="sc-lead">
+          Switch verticals to inspect 4-entity relational schemas, interactive cross-filtered BI charts, Owner/Manager/Viewer permissions, and copy-paste SQL &amp; CLI quickstarts — zero external vendors required.
+        </p>
+      </div>
+      <div class="sc-header-badges">
+        <span class="pill pill-ok">1 Platform</span>
+        <span class="pill pill-hot">3.4 ms Loads</span>
+        <span class="pill">$0 / viewer</span>
+      </div>
+    </header>
+
+    <section class="sc-switcher" role="tablist" aria-label="Vertical SaaS apps" id="vertical-tabs">
+      <button class="v-tab is-active" type="button" role="tab" aria-selected="true" data-app="propertyflow">
+        <span class="v-tab-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 28 28" role="img" aria-label="PropertyFlow logo"><rect width="28" height="28" rx="6" fill="#f59e0b" fill-opacity="0.18"/><path d="M5 13.5L14 6l9 7.5v8.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8.5z" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round"/><rect x="11" y="15" width="6" height="8" rx="1" fill="#f59e0b"/></svg>
+        </span>
+        <span class="v-tab-text"><strong>PropertyFlow</strong><small>Real Estate PM</small></span>
+      </button>
+      <button class="v-tab" type="button" role="tab" aria-selected="false" data-app="billingflow">
+        <span class="v-tab-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 28 28" role="img" aria-label="BillingFlow logo"><rect width="28" height="28" rx="6" fill="#ff5b2e" fill-opacity="0.18"/><rect x="6" y="7" width="16" height="14" rx="2.5" fill="none" stroke="#ff5b2e" stroke-width="2.2"/><line x1="6" y1="12" x2="22" y2="12" stroke="#ff5b2e" stroke-width="2.2"/><rect x="9.5" y="15.5" width="5.5" height="2.4" rx="1" fill="#ff5b2e"/></svg>
+        </span>
+        <span class="v-tab-text"><strong>BillingFlow</strong><small>SaaS Billing</small></span>
+      </button>
+      <button class="v-tab" type="button" role="tab" aria-selected="false" data-app="caregrid">
+        <span class="v-tab-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 28 28" role="img" aria-label="CareGrid logo"><rect width="28" height="28" rx="6" fill="#14b8a6" fill-opacity="0.18"/><rect x="11.5" y="6" width="5" height="16" rx="1.5" fill="#14b8a6"/><rect x="6" y="11.5" width="16" height="5" rx="1.5" fill="#14b8a6"/></svg>
+        </span>
+        <span class="v-tab-text"><strong>CareGrid</strong><small>Clinic Scheduling</small></span>
+      </button>
+      <button class="v-tab" type="button" role="tab" aria-selected="false" data-app="pipelineos">
+        <span class="v-tab-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 28 28" role="img" aria-label="PipelineOS logo"><rect width="28" height="28" rx="6" fill="#38bdf8" fill-opacity="0.18"/><polyline points="6,20 11,14 16,16.5 22,8" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="8" r="2.2" fill="#38bdf8"/></svg>
+        </span>
+        <span class="v-tab-text"><strong>PipelineOS</strong><small>Revenue CRM</small></span>
+      </button>
+      <button class="v-tab" type="button" role="tab" aria-selected="false" data-app="supportdesk">
+        <span class="v-tab-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 28 28" role="img" aria-label="SupportDesk logo"><rect width="28" height="28" rx="6" fill="#c084fc" fill-opacity="0.18"/><path d="M7 8.5h14a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H12l-5 3.5V10A1.5 1.5 0 0 1 8.5 8.5z" fill="none" stroke="#c084fc" stroke-width="2.1" stroke-linejoin="round"/><circle cx="11.5" cy="13.8" r="1.3" fill="#c084fc"/><circle cx="16.5" cy="13.8" r="1.3" fill="#c084fc"/></svg>
+        </span>
+        <span class="v-tab-text"><strong>SupportDesk</strong><small>SLA Helpdesk</small></span>
+      </button>
+      <button class="v-tab" type="button" role="tab" aria-selected="false" data-app="stockcore">
+        <span class="v-tab-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 28 28" role="img" aria-label="StockCore logo"><rect width="28" height="28" rx="6" fill="#34d399" fill-opacity="0.18"/><polygon points="14,5.5 22.5,10.2 22.5,18.2 14,22.8 5.5,18.2 5.5,10.2" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linejoin="round"/><polyline points="5.5,10.2 14,14.8 22.5,10.2" fill="none" stroke="#34d399" stroke-width="1.8"/><line x1="14" y1="14.8" x2="14" y2="22.8" stroke="#34d399" stroke-width="1.8"/></svg>
+        </span>
+        <span class="v-tab-text"><strong>StockCore</strong><small>Inventory &amp; WMS</small></span>
+      </button>
+    </section>
+
+    <section class="sc-app-hero" id="app-hero" aria-live="polite">
+      <div class="sc-app-id">
+        <div class="sc-app-logo-lg" id="app-logo-lg">
+          <svg width="36" height="36" viewBox="0 0 28 28" role="img" aria-label="Active app logo"><rect width="28" height="28" rx="6" fill="#f59e0b" fill-opacity="0.18"/><path d="M5 13.5L14 6l9 7.5v8.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8.5z" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round"/><rect x="11" y="15" width="6" height="8" rx="1" fill="#f59e0b"/></svg>
+        </div>
+        <div class="sc-app-meta">
+          <div class="sc-app-title-row">
+            <h2 id="app-name">PropertyFlow</h2>
+            <span class="pill pill-app" id="app-tagline">Real Estate Property Management</span>
+          </div>
+          <p id="app-summary">Track properties, units, active leases, rent rolls, and maintenance tickets in one relational workspace with row-level tenant isolation.</p>
+        </div>
+      </div>
+
+      <div class="sc-role-box" aria-label="Role access switcher">
+        <span class="sc-role-label">Preview role:</span>
+        <div class="sc-role-btns" role="group" aria-label="Role selector">
+          <button class="role-btn is-active" type="button" data-role="Owner">Owner</button>
+          <button class="role-btn" type="button" data-role="Manager">Manager</button>
+          <button class="role-btn" type="button" data-role="Viewer">Viewer</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-schema-strip" id="schema-strip" aria-label="4-entity relational schema">
+      <div class="schema-node"><strong>Property</strong><small>3 rows · PK id</small></div>
+      <div class="schema-arrow" aria-hidden="true">→</div>
+      <div class="schema-node"><strong>Unit</strong><small>12 rows · FK property_id</small></div>
+      <div class="schema-arrow" aria-hidden="true">→</div>
+      <div class="schema-node"><strong>Lease</strong><small>10 rows · FK unit_id</small></div>
+      <div class="schema-arrow" aria-hidden="true">→</div>
+      <div class="schema-node"><strong>MaintenanceTicket</strong><small>19 rows · FK unit_id</small></div>
+    </section>
+
+    <div class="sc-filter-bar" aria-live="polite">
+      <span class="filter-label">Cross-filter:</span>
+      <span id="filter-chips"><span class="filter-empty">None — click any bar or status chip to filter KPIs, charts &amp; records</span></span>
+      <button id="btn-clear-filter" class="btn btn-sm" type="button">Reset</button>
+      <span class="pill sc-row-pill" id="row-pill">12 / 12 records</span>
+    </div>
+
+    <section class="sc-kpi-row" id="kpi-row" aria-label="Vertical KPIs">
+      <div class="kpi-card"><div class="kpi-label">Monthly Rent Roll</div><div class="kpi-value">$31.4K</div><div class="kpi-sub">Active portfolio total</div></div>
+      <div class="kpi-card"><div class="kpi-label">Open Maintenance</div><div class="kpi-value">19</div><div class="kpi-sub">Across filtered units</div></div>
+      <div class="kpi-card"><div class="kpi-label">Filtered Units</div><div class="kpi-value">12</div><div class="kpi-sub">4-entity relational join</div></div>
+      <div class="kpi-card"><div class="kpi-label">Role Mode</div><div class="kpi-value">Owner</div><div class="kpi-sub">Full access · unmasked</div></div>
+    </section>
+
+    <section class="sc-chart-grid" aria-label="Interactive vertical charts">
+      <article class="chart-card">
+        <div class="chart-head">
+          <h3 class="chart-title" id="chart1-title">Monthly Rent ($) by Property</h3>
+          <span class="sc-chart-hint">Click bar to cross-filter</span>
+        </div>
+        <div class="chart-mount">
+          <svg id="chart1-svg" width="560" height="220" viewBox="0 0 560 220" role="img" aria-label="Breakdown by group"></svg>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <h3 class="chart-title" id="chart2-title">Records by Status</h3>
+          <span class="sc-chart-hint">Click bar to cross-filter</span>
+        </div>
+        <div class="chart-mount">
+          <svg id="chart2-svg" width="560" height="220" viewBox="0 0 560 220" role="img" aria-label="Breakdown by status"></svg>
+        </div>
+      </article>
+    </section>
+
+    <section class="sc-lower-grid">
+      <article class="sc-table-panel" aria-label="Live relational records">
+        <div class="chart-head">
+          <h3 class="chart-title" id="table-title">PropertyFlow Records (Synthetic Sample)</h3>
+          <span class="sc-chart-hint" id="table-hint">Role masking live</span>
+        </div>
+        <div class="sc-table-wrap">
+          <table class="sc-table" id="records-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </article>
+
+      <aside class="sc-rbac-panel" aria-label="RBAC permissions matrix">
+        <div class="chart-head">
+          <h3 class="chart-title">Role-Based Access Control</h3>
+          <span class="pill" id="rbac-role-pill">Owner</span>
+        </div>
+        <p class="rbac-desc" id="rbac-summary">Full lease lifecycle, pricing edits, record removal, and unmasked resident contact details.</p>
+        <ul class="rbac-list" id="rbac-list">
+          <li><span>Create records</span><span class="badge badge-ok">Allowed</span></li>
+          <li><span>Edit &amp; update rows</span><span class="badge badge-ok">Allowed</span></li>
+          <li><span>Delete records</span><span class="badge badge-ok">Allowed</span></li>
+          <li><span>Export CSV / reports</span><span class="badge badge-ok">Allowed</span></li>
+          <li><span>Sensitive contact column</span><span class="badge badge-ok">Visible</span></li>
+        </ul>
+        <div class="rbac-note">
+          Every role enforces row-level tenant isolation at the database layer — read-only BI viewers cost <strong>$0/viewer</strong>.
+        </div>
+      </aside>
+    </section>
+
+    <section class="sc-quickstart" aria-label="SQL and CLI quickstart">
+      <article class="code-card">
+        <div class="code-head">
+          <h3 class="chart-title">4-Entity SQL Rollup</h3>
+          <button class="btn btn-sm" type="button" id="btn-copy-sql">Copy SQL</button>
+        </div>
+        <pre class="code-pre" id="sql-code">SELECT p.name AS property, COUNT(u.id) AS units, SUM(l.rent_usd) AS rent_roll, COUNT(t.id) AS open_tickets
+FROM properties p
+JOIN units u ON u.property_id = p.id
+LEFT JOIN leases l ON l.unit_id = u.id AND l.status = 'Occupied'
+LEFT JOIN maintenance_tickets t ON t.unit_id = u.id AND t.open = true
+GROUP BY p.name
+ORDER BY rent_roll DESC;</pre>
+      </article>
+      <article class="code-card">
+        <div class="code-head">
+          <h3 class="chart-title">CLI &amp; AI-Agent Quickstart</h3>
+          <button class="btn btn-sm" type="button" id="btn-copy-cli">Copy CLI</button>
+        </div>
+        <pre class="code-pre" id="cli-code">curl -fsSL https://actobase.com/install.sh | sh
+actobase query --sql-file propertyflow.sql
+curl -s "https://api.actobase.com/healthz"</pre>
+      </article>
+    </section>
+
+    <section class="sc-comparison" aria-label="Stack comparison">
+      <div class="chart-head">
+        <h3 class="chart-title">Single-Platform Actobase vs Typical 5-Vendor SaaS Stack</h3>
+        <span class="pill">Modeled apples-to-apples</span>
+      </div>
+      <p class="comp-sub">
+        Compare deploying one relational app with built-in BI on Actobase versus stitching together Next.js + Supabase + Snowflake + Power BI + separate hosting.
+      </p>
+      <div class="sc-table-wrap">
+        <table class="sc-table sc-comp-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th class="col-acto">Actobase (Unified)</th>
+              <th>Next.js + Supabase + Snowflake + Power BI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vendors &amp; Bills</td>
+              <td class="col-acto"><strong>1 platform</strong> (DB + API + BI + Auth)</td>
+              <td>5 separate vendors &amp; billing consoles</td>
+            </tr>
+            <tr>
+              <td>10-Query Page Load</td>
+              <td class="col-acto"><strong>3.4 ms</strong> same-node loopback</td>
+              <td>45–110 ms cross-network round trips</td>
+            </tr>
+            <tr>
+              <td>Data Freshness (BI)</td>
+              <td class="col-acto"><strong>Live</strong> (zero ETL sync jobs)</td>
+              <td>15 min – 24 hr warehouse lag</td>
+            </tr>
+            <tr>
+              <td>Viewer Seats</td>
+              <td class="col-acto"><strong>$0 / viewer</strong> built-in dashboards</td>
+              <td>Per-seat BI licensing per teammate</td>
+            </tr>
+            <tr>
+              <td>Monthly Infra Cost</td>
+              <td class="col-acto"><strong>$19–$99 / mo</strong> (Starter / Growth)</td>
+              <td>$450–$1,200+ / mo combined stack</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="sc-footer">
+      <div>
+        <h2 class="chart-title">Ready to try live SQL dashboards with zero login?</h2>
+        <p>Explore the interactive BI preview on 3 open datasets or model your exact monthly bill in 30 seconds.</p>
+      </div>
+      <div class="sc-footer-actions">
+        <a class="btn btn-primary" href="/bi/">Open Live BI Preview</a>
+        <a class="btn" href="/calculator">Model Your Cost</a>
+        <a class="btn" href="/quickstart">Install in 10 Seconds</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="sc-toast" id="sc-toast" role="status" aria-live="polite"></div>
+  <script src="./showcase.js" defer></script>
+</body>
+</html>

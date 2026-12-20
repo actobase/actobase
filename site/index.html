@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Actobase — One Fast Database &amp; App Platform</title>
-  <meta name="description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads and $0/viewer BI.">
+  <meta name="description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads, $19/mo Starter, and $0/viewer BI.">
   <link rel="canonical" href="https://actobase.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Actobase">
   <meta property="og:title" content="Actobase — One Fast Database &amp; App Platform">
-  <meta property="og:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads and $0/viewer BI.">
+  <meta property="og:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads, $19/mo Starter, and $0/viewer BI.">
   <meta property="og:url" content="https://actobase.com/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Actobase — One Fast Database &amp; App Platform">
-  <meta name="twitter:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads and $0/viewer BI.">
+  <meta name="twitter:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads, $19/mo Starter, and $0/viewer BI.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261220-v212">
+  <link rel="stylesheet" href="/styles.css?v=20261220-v230">
   <script>
   (function(){var r=document.documentElement;try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")r.dataset.theme=t;}catch(_){}var p=location.pathname.replace(/\/+$/,"")||"/";r.dataset.route=p==="/docs"||p.indexOf("/docs/")===0?"docs":p==="/calculator/bi"?"bi":p==="/calculator"?"calculator":p==="/pricing"?"pricing":p==="/benchmarks"||p.indexOf("/benchmarks/")===0?"benchmarks":p==="/architecture"?"architecture":p==="/quickstart"?"quickstart":"home";})();
   </script>
@@ -34,7 +34,7 @@
         "@type": "WebSite",
         "name": "Actobase",
         "url": "https://actobase.com/",
-        "description": "One fast database and app platform with built-in $0/viewer BI."
+        "description": "One fast database and app platform with built-in $0/viewer BI starting at $19/mo."
       },
       {
         "@type": "SoftwareApplication",
@@ -65,8 +65,9 @@
       </a>
 
       <nav class="topnav" aria-label="Navigation">
+        <a href="/showcase/">Showcase</a>
+        <a href="/for/">For Teams</a>
         <a href="/docs">Docs</a>
-        <a href="/calculator">Calculators</a>
         <a href="/benchmarks">Benchmarks</a>
         <a href="/pricing">Pricing</a>
         <a href="https://github.com/actobase/actobase" target="_blank" rel="noopener">GitHub</a>
@@ -100,12 +101,13 @@
             <p class="hero-lead">
               Replace Postgres, a separate analytics warehouse, vector &amp; graph databases, your app host, and Power BI
               with one self-tuning platform. Run your app right beside your data for 3.4&nbsp;ms 10-query page loads,
-              cut cloud and BI bills by 70%–95%, and keep queries fast with zero manual indexes or migration downtime.
+              ship live $0/viewer dashboards with zero ETL, and start free with predictable plans from $19/mo.
             </p>
 
             <div class="hero-cta">
               <a class="btn btn-primary" href="/docs/quickstart">Start Free in 10 Seconds</a>
-              <a class="btn btn-outline" href="/calculator">Estimate Your Savings</a>
+              <a class="btn btn-outline" href="/bi/">Try Live BI Preview</a>
+              <a class="btn btn-outline" href="/showcase/">See Live Apps</a>
               <a class="btn btn-ghost" href="/docs">Read the Docs &rarr;</a>
             </div>
           </div>
@@ -166,37 +168,245 @@
           <div class="kpi-cell" data-kpi-idx="3">
             <div class="kpi-tag">Verified Core &amp; Edge</div>
             <div class="kpi-big">403<span> Checks</span></div>
-            <div class="kpi-desc">11 verified protocol models · 29.3 KiB zero-import Edge WebAssembly</div>
+            <div class="kpi-desc">11 verified protocol models · 9.4 KiB gzipped Edge WebAssembly</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE MULTI-PLATFORM CLOUD & BUILT-IN BI TCO CALCULATOR -->
-    <section id="calculator" class="section">
+    <!-- SECTION 1: WHAT YOU GET OUT OF THE BOX -->
+    <section id="capabilities" class="section">
       <div class="container">
         <div class="section-head section-head-center">
-          <div class="eyebrow">Interactive Cloud &amp; BI TCO Calculator</div>
-          <h2 id="calc-section-title" class="section-title">Model your exact stack—and cut 10-query DB latency by 30&times;.</h2>
-          <p id="calc-section-sub" class="section-sub">
-            Compare Actobase Integrated Same-Node Cloud against Vercel, Supabase, Neon, Pinecone, Fly.io, Render, Railway,
-            Bare AWS, Bare-Metal DIY, ClickHouse, and Snowflake—or switch to compare Built-In BI vs Power BI, Tableau &amp; Looker.
+          <div class="eyebrow">What You Get Out of the Box</div>
+          <h2 class="section-title">Six tools you normally wire together—included in one engine.</h2>
+          <p class="section-sub">
+            Ship transactional apps, analytical dashboards, AI search, and edge sync on one self-tuning platform without ETL glue or extra vendor bills.
           </p>
         </div>
 
-        <nav class="calc-mode-switch" aria-label="Calculator mode">
-          <div class="calc-mode-rail">
-            <a class="calc-mode-btn is-active" href="/calculator" data-calc-mode="cloud">Cloud App + DB Stack</a>
-            <a class="calc-mode-btn" href="/calculator/bi" data-calc-mode="bi">Built-In BI vs Power BI &amp; Tableau</a>
-          </div>
-        </nav>
+        <div class="capabilities-grid">
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="pill pill-gold">Wire v3.0</span>
+              <span class="cap-metric">3.88×–5.37×</span>
+            </div>
+            <h3 class="cap-title">Drop-in Postgres + Self-Tuning OLAP</h3>
+            <p class="cap-desc">
+              Connect standard Postgres drivers (libpq, Bun SQL, psql) with TLS 1.3 and SCRAM-SHA-256—while running 100M-row grouped analytics automatically with zero manual indexes.
+            </p>
+          </article>
 
-        <div id="pricing-calculator-root" class="calc-mount"></div>
-        <div id="bi-calculator-root" class="calc-mount" hidden></div>
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="pill pill-ok">Same-Node</span>
+              <span class="cap-metric">3.4 ms load</span>
+            </div>
+            <h3 class="cap-title">Same-Node App Hosting</h3>
+            <p class="cap-desc">
+              Deploy your API and frontend right beside your data with $0 internal transfer—cutting 10-query page loads to 3.4&nbsp;ms instead of 15–110&nbsp;ms across separate cloud hosts.
+            </p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="pill pill-ok">Included</span>
+              <span class="cap-metric">$0 / viewer</span>
+            </div>
+            <h3 class="cap-title">Built-In Live BI</h3>
+            <p class="cap-desc">
+              Zero-copy live SQL dashboards, multi-tenant RLS embedded analytics, SVG/CSV exports, and editable PowerPoint decks directly on live tables—no per-viewer seat tax.
+            </p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="pill pill-hot">Multi-Model</span>
+              <span class="cap-metric">56.7K QPS</span>
+            </div>
+            <h3 class="cap-title">Native Vector &amp; Graph</h3>
+            <p class="cap-desc">
+              Combine SQL filters, 768-dim semantic search (56.7K CPU warm · 47.4K GPU exact), and graph traversals (3,736× faster than Kuzu) in one ACID engine.
+            </p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="pill pill-gold">Online DDL</span>
+              <span class="cap-metric">2 µs cutover</span>
+            </div>
+            <h3 class="cap-title">Zero-Downtime Migrations &amp; RLS</h3>
+            <p class="cap-desc">
+              Evolve schemas live without table locks, create O(1) copy-on-write branches with PITR, and enforce strict per-tenant row-level isolation (0 cross-tenant leaks).
+            </p>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-top">
+              <span class="pill pill-hot">Edge &amp; Agents</span>
+              <span class="cap-metric">9.4 KiB gz</span>
+            </div>
+            <h3 class="cap-title">Edge Wasm 9.4 KiB &amp; Agent HTTP 402</h3>
+            <p class="cap-desc">
+              Run zero-import SQL in browsers and workers with offline OPFS persistence and delta sync, plus sub-second agent provisioning and dual HTTP&nbsp;402 metering (x402 USDC + Stripe).
+            </p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- UNIFIED ARCHITECTURE & TARGET-AUDIENCE PERSONAS -->
+    <!-- SECTION 2: BUILT ON ACTOBASE — 6 LIVE VERTICAL APPS -->
+    <section id="verticals" class="section">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Built on Actobase</div>
+          <h2 class="section-title">Six live vertical SaaS apps running on one platform.</h2>
+          <p class="section-sub">
+            Switch between Owner, Manager, and Viewer roles with live cross-filtering, relational schemas, and row-level isolation—zero login required.
+          </p>
+        </div>
+
+        <div class="vapp-grid">
+          <a class="vapp-card" href="/showcase/?app=propertyflow">
+            <div>
+              <div class="vapp-head">
+                <span class="vapp-logo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="PropertyFlow logo"><rect width="28" height="28" rx="6" fill="#f59e0b" fill-opacity="0.18"></rect><path d="M5 13.5L14 6l9 7.5v8.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8.5z" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round"></path><rect x="11" y="15" width="6" height="8" rx="1" fill="#f59e0b"></rect></svg>
+                </span>
+                <div>
+                  <h3>PropertyFlow</h3>
+                  <span>Real Estate PM</span>
+                </div>
+              </div>
+              <p>Track properties, units, active leases, rent rolls, and maintenance tickets in one relational workspace with row-level tenant isolation.</p>
+            </div>
+            <div class="vapp-foot"><span>Launch live app</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="vapp-card" href="/showcase/?app=billingflow">
+            <div>
+              <div class="vapp-head">
+                <span class="vapp-logo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="BillingFlow logo"><rect width="28" height="28" rx="6" fill="#ff5b2e" fill-opacity="0.18"></rect><rect x="6" y="7" width="16" height="14" rx="2.5" fill="none" stroke="#ff5b2e" stroke-width="2.2"></rect><line x1="6" y1="12" x2="22" y2="12" stroke="#ff5b2e" stroke-width="2.2"></line><rect x="9.5" y="15.5" width="5.5" height="2.4" rx="1" fill="#ff5b2e"></rect></svg>
+                </span>
+                <div>
+                  <h3>BillingFlow</h3>
+                  <span>SaaS Billing</span>
+                </div>
+              </div>
+              <p>Manage customer organizations, recurring subscriptions, itemized invoices, and payment retries with live MRR and dunning analytics.</p>
+            </div>
+            <div class="vapp-foot"><span>Launch live app</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="vapp-card" href="/showcase/?app=caregrid">
+            <div>
+              <div class="vapp-head">
+                <span class="vapp-logo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="CareGrid logo"><rect width="28" height="28" rx="6" fill="#14b8a6" fill-opacity="0.18"></rect><rect x="11.5" y="6" width="5" height="16" rx="1.5" fill="#14b8a6"></rect><rect x="6" y="11.5" width="16" height="5" rx="1.5" fill="#14b8a6"></rect></svg>
+                </span>
+                <div>
+                  <h3>CareGrid</h3>
+                  <span>Clinic Scheduling</span>
+                </div>
+              </div>
+              <p>Coordinate departments, patient intake, clinical encounters, and prescriptions with strict tenant boundaries and role-based masking.</p>
+            </div>
+            <div class="vapp-foot"><span>Launch live app</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="vapp-card" href="/showcase/?app=pipelineos">
+            <div>
+              <div class="vapp-head">
+                <span class="vapp-logo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="PipelineOS logo"><rect width="28" height="28" rx="6" fill="#38bdf8" fill-opacity="0.18"></rect><polyline points="6,20 11,14 16,16.5 22,8" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></polyline><circle cx="22" cy="8" r="2.2" fill="#38bdf8"></circle></svg>
+                </span>
+                <div>
+                  <h3>PipelineOS</h3>
+                  <span>Revenue CRM</span>
+                </div>
+              </div>
+              <p>Unify accounts, buyer contacts, active deals, and call activity logs with instant stage rollups and forecast dashboards.</p>
+            </div>
+            <div class="vapp-foot"><span>Launch live app</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="vapp-card" href="/showcase/?app=supportdesk">
+            <div>
+              <div class="vapp-head">
+                <span class="vapp-logo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="SupportDesk logo"><rect width="28" height="28" rx="6" fill="#c084fc" fill-opacity="0.18"></rect><path d="M7 8.5h14a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H12l-5 3.5V10A1.5 1.5 0 0 1 8.5 8.5z" fill="none" stroke="#c084fc" stroke-width="2.1" stroke-linejoin="round"></path><circle cx="11.5" cy="13.8" r="1.3" fill="#c084fc"></circle><circle cx="16.5" cy="13.8" r="1.3" fill="#c084fc"></circle></svg>
+                </span>
+                <div>
+                  <h3>SupportDesk</h3>
+                  <span>SLA Helpdesk</span>
+                </div>
+              </div>
+              <p>Manage customer accounts, inbound tickets, escalations, and SLA breach timers with instant queue analytics and live filtering.</p>
+            </div>
+            <div class="vapp-foot"><span>Launch live app</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="vapp-card" href="/showcase/?app=stockcore">
+            <div>
+              <div class="vapp-head">
+                <span class="vapp-logo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="StockCore logo"><rect width="28" height="28" rx="6" fill="#34d399" fill-opacity="0.18"></rect><polygon points="14,5.5 22.5,10.2 22.5,18.2 14,22.8 5.5,18.2 5.5,10.2" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linejoin="round"></polygon><polyline points="5.5,10.2 14,14.8 22.5,10.2" fill="none" stroke="#34d399" stroke-width="1.8"></polyline><line x1="14" y1="14.8" x2="14" y2="22.8" stroke="#34d399" stroke-width="1.8"></line></svg>
+                </span>
+                <div>
+                  <h3>StockCore</h3>
+                  <span>Inventory &amp; WMS</span>
+                </div>
+              </div>
+              <p>Track warehouses, SKUs, bin quantities, and active pick waves in real time without syncing CSV exports to a separate dashboard tool.</p>
+            </div>
+            <div class="vapp-foot"><span>Launch live app</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+        </div>
+
+        <div class="vapp-cta-bar">
+          <a class="btn btn-primary btn-sm" href="/showcase/">Open Full App Showcase &rarr;</a>
+          <a class="btn btn-outline btn-sm" href="/bi/">Try Live BI Preview &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: VERIFIED BENCHMARKS -->
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Verified Benchmarks</div>
+          <h2 class="section-title">Real workloads. Direct comparisons.</h2>
+          <p class="section-sub">
+            Every number below compares Actobase head-to-head against specialist databases on the exact same data and queries—with exact result parity and zero manual index tuning.
+          </p>
+        </div>
+
+        <nav id="bench-nav" class="chapter-rail" aria-label="Benchmark chapters">
+          <div class="chapter-rail-inner">
+            <a class="chapter-pill is-active" href="/benchmarks/analytics" data-ch="analytics">01 · Analytics Speed</a>
+            <a class="chapter-pill" href="/benchmarks/clickbench" data-ch="clickbench">02 · 43 Web Queries</a>
+            <a class="chapter-pill" href="/benchmarks/oltp" data-ch="oltp">03 · Transactions</a>
+            <a class="chapter-pill" href="/benchmarks/vector" data-ch="multimodel">04 · AI Search &amp; Graphs</a>
+            <a class="chapter-pill" href="/benchmarks/storage" data-ch="storage">05 · Storage &amp; Migrations</a>
+            <a class="chapter-pill" href="/benchmarks/proofs" data-ch="proofs">06 · Verified Safety (403)</a>
+            <a class="chapter-pill" href="/benchmarks/network" data-ch="network">07 · Networking &amp; Cloud</a>
+          </div>
+        </nav>
+
+        <div id="bench-chapters" class="bench-chapters">
+          <article class="bench-chapter" id="ch-analytics" data-chapter="analytics"></article>
+          <article class="bench-chapter" id="ch-clickbench" data-chapter="clickbench"></article>
+          <article class="bench-chapter" id="ch-oltp" data-chapter="oltp"></article>
+          <article class="bench-chapter" id="ch-multimodel" data-chapter="multimodel"></article>
+          <article class="bench-chapter" id="ch-storage" data-chapter="storage"></article>
+          <article class="bench-chapter" id="ch-proofs" data-chapter="proofs"></article>
+          <article class="bench-chapter" id="ch-network" data-chapter="network"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: UNIFIED ARCHITECTURE -->
     <section id="architecture" class="section">
       <div class="container">
         <div class="section-head section-head-center">
@@ -241,7 +451,7 @@
               <rect x="20" y="80" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <circle cx="40" cy="103" r="4" fill="var(--gold)"></circle>
               <text x="54" y="100" fill="var(--text)" font-size="12.5" font-weight="700" font-family="var(--font-sans)">Strict-Serializable OLTP</text>
-              <text x="54" y="115" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">7/7 Hermitage · HTAP Snapshots</text>
+              <text x="54" y="115" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">7/7 Hermitage · Live Snapshots</text>
 
               <rect x="20" y="138" width="258" height="46" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
               <circle cx="40" cy="161" r="4" fill="var(--eng-chdb)"></circle>
@@ -295,7 +505,7 @@
             </g>
           </svg>
 
-          <!-- Vertical Portrait Topology (< 900px — purpose-built top-to-bottom flow, ZERO horizontal scroll) -->
+          <!-- Vertical Portrait Topology (< 900px) -->
           <svg class="arch-svg arch-svg-vertical" viewBox="0 0 360 668" width="360" height="668" role="img" aria-label="Vertical unified Actobase architecture diagram">
             <defs>
               <linearGradient id="actoCoreGradV" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -304,7 +514,6 @@
               </linearGradient>
             </defs>
 
-            <!-- Layer 1: Workloads -->
             <text x="180" y="18" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">01 · UNIFIED WORKLOADS</text>
 
             <rect x="12" y="28" width="162" height="62" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
@@ -315,7 +524,7 @@
             <rect x="186" y="28" width="162" height="62" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
             <circle cx="200" cy="46" r="3.5" fill="var(--gold)"></circle>
             <text x="210" y="50" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">Serializable OLTP</text>
-            <text x="198" y="70" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">7/7 Hermitage · HTAP</text>
+            <text x="198" y="70" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">7/7 Hermitage · Live</text>
 
             <rect x="12" y="100" width="162" height="62" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
             <circle cx="26" cy="118" r="3.5" fill="var(--eng-chdb)"></circle>
@@ -327,13 +536,11 @@
             <text x="210" y="122" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--font-sans)">AI Agents &amp; MCP</text>
             <text x="198" y="142" fill="var(--text-muted)" font-size="9.5" font-family="var(--font-mono)">0.64 ms 1-Call Signup</text>
 
-            <!-- Downward Connectors 1 -> 2 -->
             <line x1="93" y1="162" x2="93" y2="196" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 3"></line>
             <polygon points="88,194 93,203 98,194" fill="var(--accent)"></polygon>
             <line x1="267" y1="162" x2="267" y2="196" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="3 3"></line>
             <polygon points="262,194 267,203 272,194" fill="var(--gold)"></polygon>
 
-            <!-- Layer 2: Actobase Adaptive Core -->
             <rect x="12" y="206" width="336" height="224" rx="12" fill="url(#actoCoreGradV)" stroke="var(--accent)" stroke-width="1.5"></rect>
             <text x="180" y="232" text-anchor="middle" fill="var(--accent-bright)" font-size="10.5" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">ACTOBASE ADAPTIVE CORE</text>
             <text x="180" y="254" text-anchor="middle" fill="var(--text)" font-size="15.5" font-weight="800" font-family="var(--font-sans)">Self-Optimizing Storage &amp; Execution</text>
@@ -354,13 +561,11 @@
             <text x="260" y="374" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">Verified Core</text>
             <text x="260" y="394" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-family="var(--font-mono)">403 Formal Proofs</text>
 
-            <!-- Downward Connectors 2 -> 3 -->
             <line x1="93" y1="430" x2="93" y2="464" stroke="var(--accent)" stroke-width="1.6"></line>
             <polygon points="88,462 93,471 98,462" fill="var(--accent)"></polygon>
             <line x1="267" y1="430" x2="267" y2="464" stroke="var(--gold)" stroke-width="1.6"></line>
             <polygon points="262,462 267,471 272,462" fill="var(--gold)"></polygon>
 
-            <!-- Layer 3: Edge, Storage & Settlement -->
             <text x="180" y="492" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-weight="700" letter-spacing="1.2" font-family="var(--font-mono)">03 · EDGE, TIERED STORAGE &amp; STREAMS</text>
 
             <rect x="12" y="504" width="162" height="68" rx="8" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
@@ -381,68 +586,32 @@
           </svg>
         </div>
 
-        <!-- 3 Target-Audience Persona Cards -->
         <div class="grid-3 persona-grid">
           <article class="persona-card">
             <div>
-              <div class="persona-micro" aria-hidden="true">
-                <svg viewBox="0 0 320 76" width="320" height="76" class="micro-svg">
-                  <rect x="6" y="8" width="66" height="16" rx="3" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
-                  <text x="39" y="19" text-anchor="middle" fill="var(--text-dim)" font-size="8.5" font-family="var(--font-mono)">OLTP</text>
-                  <rect x="6" y="30" width="66" height="16" rx="3" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
-                  <text x="39" y="41" text-anchor="middle" fill="var(--text-dim)" font-size="8.5" font-family="var(--font-mono)">OLAP</text>
-                  <rect x="6" y="52" width="66" height="16" rx="3" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
-                  <text x="39" y="63" text-anchor="middle" fill="var(--text-dim)" font-size="8.5" font-family="var(--font-mono)">GRAPH/VEC</text>
-                  <path d="M 76 16 L 142 38 M 76 38 L 142 38 M 76 60 L 142 38" stroke="var(--accent)" stroke-width="1.4" opacity="0.85"></path>
-                  <rect x="148" y="14" width="164" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"></rect>
-                  <text x="230" y="34" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-sans)">1 Unified Actobase</text>
-                  <text x="230" y="50" text-anchor="middle" fill="var(--accent-bright)" font-size="9.5" font-family="var(--font-mono)">2 &mu;s DDL · 10/10 RLS</text>
-                </svg>
-              </div>
-              <div class="bento-num">01 // FOR ENGINEERING LEADERS</div>
-              <h3>Consolidate 5 databases. End migration outages.</h3>
-              <p>
-                Run mission-critical transactions, multi-tenant dashboards, and schema changes on one formally
-                verified platform with zero locks, zero ETL lag, and unbypassable tenant isolation.
-              </p>
+              <div class="bento-num">01 // CONSOLIDATE</div>
+              <h3>Replace five services with one database.</h3>
+              <p>Run transactional writes, live analytics, vector search, app hosting, and built-in BI inside one verified platform with zero ETL pipelines.</p>
               <ul class="persona-list">
-                <li><strong>3.4 ms</strong> 10-query same-node page load &amp; <strong>$0/seat</strong> cloud TCO</li>
-                <li><strong>2 &mu;s</strong> zero-downtime DDL &amp; <strong>512</strong> live tenants/node key rotation</li>
-                <li><strong>403</strong> machine-checked proofs &amp; <strong>10/10</strong> RLS isolation (0 leaks)</li>
+                <li><strong>3.4 ms</strong> 10-query same-node page load</li>
+                <li><strong>2 &mu;s</strong> online schema cutover &amp; <strong>0</strong> leaked tenant rows</li>
+                <li><strong>403</strong> formally verified safety checks</li>
               </ul>
             </div>
             <div class="persona-foot">
-              <a class="btn btn-outline btn-sm" href="/calculator">Compare Full-Stack TCO &rarr;</a>
+              <a class="btn btn-outline btn-sm" href="/calculator">Estimate Monthly Bill &rarr;</a>
             </div>
           </article>
 
           <article class="persona-card">
             <div>
-              <div class="persona-micro" aria-hidden="true">
-                <svg viewBox="0 0 320 76" width="320" height="76" class="micro-svg">
-                  <rect x="6" y="12" width="84" height="52" rx="6" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
-                  <text x="48" y="32" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="var(--font-mono)">ROW</text>
-                  <text x="48" y="48" text-anchor="middle" fill="var(--gold)" font-size="9" font-family="var(--font-mono)">HOT/COLD</text>
-                  <path d="M 96 38 L 128 38" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="3 3"></path>
-                  <polygon points="128,34 136,38 128,42" fill="var(--gold)"></polygon>
-                  <rect x="142" y="12" width="170" height="52" rx="6" fill="var(--bg-elev)" stroke="var(--accent)"></rect>
-                  <rect x="156" y="42" width="16" height="14" rx="2" fill="var(--eng-rival)"></rect>
-                  <rect x="178" y="32" width="16" height="24" rx="2" fill="var(--gold)"></rect>
-                  <rect x="200" y="20" width="16" height="36" rx="2" fill="var(--accent)"></rect>
-                  <text x="266" y="33" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800" font-family="var(--font-mono)">28.96&times;</text>
-                  <text x="266" y="49" text-anchor="middle" fill="var(--text-muted)" font-size="8.5" font-family="var(--font-mono)">AUTO-OPT</text>
-                </svg>
-              </div>
-              <div class="bento-num">02 // FOR DATA &amp; ML TEAMS</div>
-              <h3>Zero manual indexes. GPU-speed graph &amp; vector.</h3>
-              <p>
-                Storage layout, clustering keys, and per-column tiers adapt automatically to live query priorities—pairing
-                100% native ClickBench SQL with exact vector recall and native graph traversals.
-              </p>
+              <div class="bento-num">02 // AUTO-OPTIMIZE</div>
+              <h3>Zero manual indexes. Hot-to-archive tiering.</h3>
+              <p>Layouts, clustering keys, and compression tiers adapt continuously to live queries while preserving exact analytical parity.</p>
               <ul class="persona-list">
-                <li><strong>43/43</strong> full native ClickBench (<strong>3.88&times;</strong> vs DuckDB, <strong>41/43</strong> wins)</li>
-                <li><strong>38.7K–56.7K QPS</strong> CPU Vector (<strong>1.94&times;–4.30&times;</strong> vs FAISS &amp; USearch) + <strong>47.4K</strong> GPU Exact</li>
-                <li><strong>46.0 GB/s</strong> hot tier &rarr; <strong>9.42&times;</strong> archive tier in one unified format</li>
+                <li><strong>43/43</strong> native ClickBench (<strong>3.88&times;</strong> vs DuckDB)</li>
+                <li><strong>56.7K QPS</strong> warm CPU vector search + <strong>47.4K</strong> GPU exact</li>
+                <li><strong>46.0 GB/s</strong> hot tier &rarr; <strong>9.42&times;</strong> archive tier</li>
               </ul>
             </div>
             <div class="persona-foot">
@@ -452,32 +621,13 @@
 
           <article class="persona-card">
             <div>
-              <div class="persona-micro" aria-hidden="true">
-                <svg viewBox="0 0 320 76" width="320" height="76" class="micro-svg">
-                  <rect x="6" y="16" width="88" height="44" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
-                  <text x="50" y="35" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700" font-family="var(--font-mono)">AI AGENT</text>
-                  <text x="50" y="49" text-anchor="middle" fill="var(--text-dim)" font-size="8.5" font-family="var(--font-mono)">MCP / SDK</text>
-                  <path d="M 98 30 L 186 30" stroke="var(--accent)" stroke-width="1.6"></path>
-                  <polygon points="186,26 194,30 186,34" fill="var(--accent)"></polygon>
-                  <text x="145" y="23" text-anchor="middle" fill="var(--accent-bright)" font-size="8.5" font-family="var(--font-mono)">0.64 ms · 147 tok</text>
-                  <path d="M 194 48 L 106 48" stroke="var(--gold)" stroke-width="1.6"></path>
-                  <polygon points="106,44 98,48 106,52" fill="var(--gold)"></polygon>
-                  <text x="145" y="61" text-anchor="middle" fill="var(--gold)" font-size="8.5" font-family="var(--font-mono)">HTTP 402 · x402</text>
-                  <rect x="198" y="16" width="114" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"></rect>
-                  <text x="255" y="35" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700" font-family="var(--font-mono)">CLOUD API</text>
-                  <text x="255" y="49" text-anchor="middle" fill="var(--accent-bright)" font-size="8.5" font-family="var(--font-mono)">1.27 ms Hybrid</text>
-                </svg>
-              </div>
-              <div class="bento-num">03 // FOR AUTONOMOUS AI AGENTS</div>
-              <h3>1-call provisioning. Native MCP &amp; HTTP 402.</h3>
-              <p>
-                Spin up isolated tenant databases, run hybrid transactional + vector + graph memory in a single
-                roundtrip, and settle metered workloads programmatically via x402 USDC or Stripe.
-              </p>
+              <div class="bento-num">03 // AGENT-NATIVE</div>
+              <h3>1-call provisioning. OpenAPI &amp; HTTP 402.</h3>
+              <p>Provision isolated tenant databases programmatically, ingest CSV or JSON with zero DDL, and meter burst calls via x402 USDC or Stripe.</p>
               <ul class="persona-list">
-                <li><strong>290K</strong> HTTP/3 · <strong>1.57M</strong> WebSockets · <strong>2.01M</strong> Binary QPS in one server</li>
-                <li><strong>0.64 ms</strong> instant signup (<strong>586 B</strong> · ~147 tokens) &amp; <strong>1.27 ms</strong> hybrid call</li>
-                <li><strong>1.77 ms</strong> x402 Base USDC settlement &amp; full OpenAPI/MCP manifest</li>
+                <li><strong>0.64 ms</strong> instant signup (<strong>586 B</strong> · ~147 tokens)</li>
+                <li><strong>290K</strong> HTTP/3 · <strong>1.57M</strong> WS · <strong>2.01M</strong> Binary Wire QPS</li>
+                <li><strong>1.77 ms</strong> x402 Base USDC settlement</li>
               </ul>
             </div>
             <div class="persona-foot">
@@ -488,268 +638,119 @@
       </div>
     </section>
 
-    <!-- PLATFORM CAPABILITIES -->
-    <section id="capabilities" class="section">
-      <div class="container">
-        <div class="section-head section-head-center">
-          <div class="eyebrow">Platform Capabilities</div>
-          <h2 class="section-title">Everything modern apps and data teams need—built into one engine.</h2>
-          <p class="section-sub">
-            From zero-copy BI dashboards and PostgreSQL wire drivers to edge WebAssembly, streaming views, instant branches, and zero-DDL imports.
-          </p>
-        </div>
-
-        <div class="capabilities-grid">
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="pill pill-ok">Live</span>
-              <span class="cap-metric">$0/viewer</span>
-            </div>
-            <h3 class="cap-title">Management Console &amp; Built-In BI</h3>
-            <p class="cap-desc">
-              Zero-copy live SQL dashboards, certified zero-overlap charts, multi-tenant RLS embedded BI, and 1:1 editable PowerPoint export with zero ETL pipeline.
-            </p>
-          </article>
-
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="pill pill-gold">Wire v3.0</span>
-              <span class="cap-metric">libpq &amp; Bun SQL</span>
-            </div>
-            <h3 class="cap-title">PostgreSQL Wire Compatibility</h3>
-            <p class="cap-desc">
-              Connect standard clients over TLS 1.3 and SCRAM-SHA-256 with Simple and Extended Queries, Binary OIDs, parameterized safety, and streaming COPY.
-            </p>
-          </article>
-
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="pill pill-hot">Zero-Import</span>
-              <span class="cap-metric">29.3 KiB raw</span>
-            </div>
-            <h3 class="cap-title">Edge WebAssembly Runtime</h3>
-            <p class="cap-desc">
-              29,998&nbsp;B raw (12.36&nbsp;KiB gzip) standalone WebAssembly binary with zero imports, 44 exports, and zero standard-library or WASI dependencies.
-            </p>
-          </article>
-
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="pill pill-ok">DBSP</span>
-              <span class="cap-metric">5.97 &mu;s p50</span>
-            </div>
-            <h3 class="cap-title">Real-Time Incremental Views</h3>
-            <p class="cap-desc">
-              Maintain joined aggregates, min/max, and top-K views incrementally at 142K events/s on 5M joined rows with exact DuckDB 2.0.1 parity across inserts, updates, and deletes.
-            </p>
-          </article>
-
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="pill pill-gold">Zero-Copy</span>
-              <span class="cap-metric">5.3 ms p50</span>
-            </div>
-            <h3 class="cap-title">Copy-on-Write Branching &amp; PITR</h3>
-            <p class="cap-desc">
-              Create durable branches in O(1) with 1.00&times; idle space across 100 branches on a 256&nbsp;MiB (917K-key) store, plus point-in-time recovery at any sequence position.
-            </p>
-          </article>
-
-          <article class="cap-card">
-            <div class="cap-top">
-              <span class="pill pill-hot">Zero-DDL</span>
-              <span class="cap-metric">&lt;200 ms</span>
-            </div>
-            <h3 class="cap-title">Auto-Schema Data Workflows</h3>
-            <p class="cap-desc">
-              Drop CSV, NDJSON, or SQLite files via <code>import</code>, <code>query</code>, <code>evolve</code>, and <code>insights</code>—automatic relational and FK inference, online evolution, and starter charts.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- BENCHMARK SHOWCASE: FULL-SCROLL 7 EDITORIAL CHAPTERS + STICKY CENTERED CHAPTER RAIL -->
-    <section id="benchmarks" class="section">
-      <div class="container">
-        <div class="section-head section-head-center">
-          <div class="eyebrow">Verified Benchmarks</div>
-          <h2 class="section-title">Real workloads. Direct comparisons.</h2>
-          <p class="section-sub">
-            Every number below compares Actobase head-to-head against specialist databases on the exact same data and queries—with exact result parity and zero manual index tuning.
-          </p>
-        </div>
-
-        <nav id="bench-nav" class="chapter-rail" aria-label="Benchmark chapters">
-          <div class="chapter-rail-inner">
-            <a class="chapter-pill is-active" href="/benchmarks/analytics" data-ch="analytics">01 · Analytics Speed</a>
-            <a class="chapter-pill" href="/benchmarks/clickbench" data-ch="clickbench">02 · 43 Web Queries</a>
-            <a class="chapter-pill" href="/benchmarks/oltp" data-ch="oltp">03 · Transactions</a>
-            <a class="chapter-pill" href="/benchmarks/vector" data-ch="multimodel">04 · AI Search &amp; Graphs</a>
-            <a class="chapter-pill" href="/benchmarks/storage" data-ch="storage">05 · Storage &amp; Migrations</a>
-            <a class="chapter-pill" href="/benchmarks/proofs" data-ch="proofs">06 · Verified Safety (403)</a>
-            <a class="chapter-pill" href="/benchmarks/network" data-ch="network">07 · Networking &amp; Cloud</a>
-          </div>
-        </nav>
-
-        <div id="bench-chapters" class="bench-chapters">
-          <article class="bench-chapter" id="ch-analytics" data-chapter="analytics"></article>
-          <article class="bench-chapter" id="ch-clickbench" data-chapter="clickbench"></article>
-          <article class="bench-chapter" id="ch-oltp" data-chapter="oltp"></article>
-          <article class="bench-chapter" id="ch-multimodel" data-chapter="multimodel"></article>
-          <article class="bench-chapter" id="ch-storage" data-chapter="storage"></article>
-          <article class="bench-chapter" id="ch-proofs" data-chapter="proofs"></article>
-          <article class="bench-chapter" id="ch-network" data-chapter="network"></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- PRICING & INSTANT START -->
+    <!-- SECTION 5: ONE UNIFIED PRICING & INTERACTIVE CALCULATOR (MODEL D) -->
     <section id="pricing" class="section">
       <div class="container">
         <div class="section-head section-head-center">
-          <div class="eyebrow">Pricing &amp; Instant Start</div>
-          <h2 class="section-title">Start free in 0.64 ms. Scale to dedicated GPU.</h2>
+          <div class="eyebrow">Unified Pricing &amp; Calculator</div>
+          <h2 class="section-title">One predictable bill. $0/viewer BI included in every tier.</h2>
           <p class="section-sub">
-            Zero-friction sandbox for instant testing, predictable monthly plans for teams, and per-query HTTP&nbsp;402 metering for agents.
+            App hosting, database, analytics, and unlimited-viewer live BI on a single invoice—no separate BI seat taxes and no surprise add-ons.
           </p>
         </div>
 
-        <div id="pricing-grid" class="pricing-grid">
-          <article class="price-card ">
+        <div id="pricing-grid" class="pricing-grid-5">
+          <article class="price-card">
             <div>
               <div class="price-top">
-                <span class="price-name">Free Sandbox</span>
-                <span class="pill ">Instant</span>
+                <span class="price-name">Free</span>
+                <span class="pill pill-ok">Hard Cap</span>
               </div>
-              <div class="price-amt">$0 <span>/ forever</span></div>
-              <p class="price-sub">Instant cloud database &amp; API key in 0.64 ms (586 B).</p>
+              <div class="price-amt">$0 <span>/ mo</span></div>
+              <p class="price-sub">Side projects, prototypes, and instant BI previews with zero surprise bills.</p>
               <ul class="price-list">
-                <li>Drop-in SQL, AI vector search &amp; graph queries</li>
-                <li>Zero-dependency Python, TS, Rust, Go &amp; C SDKs</li>
-                <li>Built-in BI Preview (3 live charts + SVG export)</li>
-                <li>8.36 KiB gzipped micro WebAssembly runtime</li>
+                <li>500K queries · 3 GB scan/mo</li>
+                <li>1/1/1 GB hot/warm/archive · 2 GB egress</li>
+                <li>2 live dashboards · $0/viewer (200K views cap)</li>
+                <li>1 app service · hourly refresh</li>
               </ul>
             </div>
             <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="install">Start Free</button>
           </article>
-          <article class="price-card ">
+
+          <article class="price-card">
             <div>
               <div class="price-top">
                 <span class="price-name">Starter</span>
-                <span class="pill ">Production</span>
+                <span class="pill">Production</span>
               </div>
-              <div class="price-amt">$29 <span>/ mo</span></div>
-              <p class="price-sub">Always-on encrypted cloud database for growing products.</p>
+              <div class="price-amt">$19 <span>/ mo</span></div>
+              <p class="price-sub">App + database + $0/viewer BI for shipping production products.</p>
               <ul class="price-list">
-                <li>Fast HTTP/3 + zero-copy binary wire (2,687× faster than JSON)</li>
-                <li>Per-customer row isolation (10/10 attack tests blocked)</li>
-                <li>Live data change streams (84 µs p50)</li>
-                <li>Schema changes with zero downtime</li>
+                <li>15M queries · 150 GB scan/mo</li>
+                <li>20/20/30 GB storage · 100 GB egress</li>
+                <li>10 live dashboards · 15 PPTX exports</li>
+                <li>2 app services · 60s refresh · $0/viewer</li>
               </ul>
             </div>
-            <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="install">Start Starter Plan</button>
+            <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="install">Start Starter</button>
           </article>
+
           <article class="price-card is-featured">
             <div>
               <div class="price-top">
-                <span class="price-name">Pro</span>
+                <span class="price-name">Growth</span>
                 <span class="pill pill-hot">Most Popular</span>
               </div>
-              <div class="price-amt">$149 <span>/ mo</span></div>
-              <p class="price-sub">Self-tuning platform for high-traffic apps and AI workloads.</p>
+              <div class="price-amt">$99 <span>/ mo</span></div>
+              <p class="price-sub">Growing SaaS teams unifying OLTP, live analytics, and unlimited-viewer BI.</p>
               <ul class="price-list">
-                <li>Automatic indexing, layout &amp; storage tiering</li>
-                <li>Bank-grade serializable transactions + live analytics</li>
-                <li>Built-in vector search &amp; graph queries</li>
-                <li>Drop-in Postgres wire v3.0 (libpq, Bun SQL)</li>
+                <li>100M queries · 1 TB scan/mo</li>
+                <li>100/150/250 GB storage · 500 GB egress</li>
+                <li>50 live dashboards · 150 PPTX exports</li>
+                <li>8 app services · 15s refresh · 10% off overage</li>
               </ul>
             </div>
-            <button type="button" class="btn btn-primary btn-sm btn-block" data-jump-qs="install">Scale with Pro</button>
+            <button type="button" class="btn btn-primary btn-sm btn-block" data-jump-qs="install">Scale with Growth</button>
           </article>
-          <article class="price-card ">
+
+          <article class="price-card">
+            <div>
+              <div class="price-top">
+                <span class="price-name">Scale</span>
+                <span class="pill pill-gold">White-Label BI</span>
+              </div>
+              <div class="price-amt">$349 <span>/ mo</span></div>
+              <p class="price-sub">High-concurrency apps and multi-tenant white-label embedded BI.</p>
+              <ul class="price-list">
+                <li>400M queries · 4 TB scan/mo</li>
+                <li>400/800/1200 GB storage · 2 TB egress</li>
+                <li>250 white-label dashboards · 500 PPTX</li>
+                <li>24 app services · 5s refresh · 15% off overage</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="install">Choose Scale</button>
+          </article>
+
+          <article class="price-card">
             <div>
               <div class="price-top">
                 <span class="price-name">Dedicated</span>
-                <span class="pill ">GPU &amp; Enterprise</span>
+                <span class="pill">Enterprise</span>
               </div>
-              <div class="price-amt">$699 <span>/ mo</span></div>
-              <p class="price-sub">Single-tenant isolated compute with GPU acceleration.</p>
+              <div class="price-amt">$899+ <span>/ mo</span></div>
+              <p class="price-sub">Isolated dedicated capacity, SLAs, white-label BI, and optional GPU.</p>
               <ul class="price-list">
-                <li>GPU exact vector search (47.4K QPS, 100% recall)</li>
-                <li>0.69 ms aggregations over 100M rows</li>
-                <li>403-theorem formal verification audit pack</li>
-                <li>Custom retention, SLAs &amp; VPC peering</li>
+                <li>1B queries · 12 TB scan/mo</li>
+                <li>1/2/3 TB storage · 5 TB egress</li>
+                <li>500 white-label dashboards · 1,000 PPTX</li>
+                <li>64 app services · 5s refresh · 15% off overage</li>
               </ul>
             </div>
             <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="agent">Provision Dedicated</button>
           </article>
         </div>
 
-        <!-- BUILT-IN BI & MANAGEMENT CONSOLE TIER STRIP -->
-        <div class="bi-pricing-wrap">
-          <div class="bi-pricing-head">
+        <div id="calculator" class="md-calc-anchor">
+          <div class="md-calc-intro">
             <div>
-              <div class="eyebrow" style="margin-bottom:4px">Built-In BI &amp; Management Console</div>
-              <h3>Zero-copy live SQL dashboards &amp; 1:1 PowerPoint export—at $0/viewer.</h3>
+              <div class="eyebrow" style="margin-bottom:4px">Interactive Pricing &amp; TCO Calculator</div>
+              <h3>Base Tier + Itemized Usage Overage = Exact Monthly Total</h3>
+              <p>Slide usage parameters to inspect exact monthly billing, why BI viewers remain $0, and labeled competitor TCO comparisons—including an honest bare-metal DIY note.</p>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-              <a class="btn btn-primary btn-sm" href="/bi/">Live BI Preview</a>
-              <a class="btn btn-outline btn-sm" href="/calculator/bi">Compare vs Power BI &amp; Tableau &rarr;</a>
-            </div>
+            <a class="btn btn-outline btn-sm" href="/bi/">Open Live BI Preview &rarr;</a>
           </div>
-          <div class="bi-pricing-grid">
-            <article class="bi-tier-card">
-              <div>
-                <div class="price-top">
-                  <span class="price-name">BI Preview</span>
-                  <span class="pill pill-ok">Included Free</span>
-                </div>
-                <div class="price-amt">$0 <span>/ forever</span></div>
-                <p class="price-sub">Built into every Actobase database instance with zero setup.</p>
-                <ul class="price-list">
-                  <li>Instant management console &amp; live SQL Studio</li>
-                  <li>Up to 3 certified zero-overlap live SQL charts</li>
-                  <li>SVG export &amp; unlimited preview viewers</li>
-                </ul>
-              </div>
-              <a class="btn btn-outline btn-sm btn-block" href="/quickstart">Included in Sandbox</a>
-            </article>
-
-            <article class="bi-tier-card is-featured">
-              <div>
-                <div class="price-top">
-                  <span class="price-name">BI Pro</span>
-                  <span class="pill pill-hot">$0 / Viewer</span>
-                </div>
-                <div class="price-amt">$49 <span>/ mo base</span></div>
-                <p class="price-sub">Replace per-seat BI tools &amp; separate ETL pipelines across your org.</p>
-                <ul class="price-list">
-                  <li>Up to 15 editors, 100 viewers ($0/viewer) &amp; 100 dashboards</li>
-                  <li>15K monthly exports incl. ($15/10K overage) &amp; 1M–5M point streaming charts</li>
-                  <li>1:1 editable PowerPoint (PPTX) deck export &amp; scheduled snapshots</li>
-                </ul>
-              </div>
-              <a class="btn btn-primary btn-sm btn-block" href="/calculator/bi">Model BI Pro Savings</a>
-            </article>
-
-            <article class="bi-tier-card">
-              <div>
-                <div class="price-top">
-                  <span class="price-name">BI Enterprise &amp; Embedded</span>
-                  <span class="pill pill-gold">White-Label</span>
-                </div>
-                <div class="price-amt">$249 <span>/ mo base</span></div>
-                <p class="price-sub">Customer-facing multi-tenant embedded SaaS BI at $0/viewer (25K exports &amp; 700K live renders incl.).</p>
-                <ul class="price-list">
-                  <li>Unlimited viewers &amp; multi-tenant RLS embedded SaaS BI ($0/viewer)</li>
-                  <li>25K monthly exports &amp; 700K live renders incl. ($15/10K &amp; $0.35/1K overage)</li>
-                  <li>White-label themes, 3D/4D spatial analytics &amp; sub-5&nbsp;ms live streaming dashboards</li>
-                </ul>
-              </div>
-              <a class="btn btn-outline btn-sm btn-block" href="/calculator/bi">Model Embedded SaaS BI</a>
-            </article>
-          </div>
+          <div id="model-d-calc-root" class="calc-mount"></div>
         </div>
 
         <div class="meter-banner">
@@ -769,7 +770,106 @@
       </div>
     </section>
 
-    <!-- QUICKSTART -->
+    <!-- SECTION 6: BUILT FOR YOUR TEAM (/for/*) & COMPARISONS (/vs/*) -->
+    <section id="for-teams" class="section">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Built For Your Team</div>
+          <h2 class="section-title">Choose the playbook built for your role.</h2>
+          <p class="section-sub">
+            Tailored guides, runnable snippets, honest tradeoffs, and recommended plans for every team adopting Actobase.
+          </p>
+        </div>
+
+        <div class="persona-hub-grid">
+          <a class="persona-hub-card" href="/for/startup-founders/">
+            <div>
+              <div class="persona-hub-meta">
+                <span class="pill pill-hot">Starter $19 &rarr; Growth $99</span>
+              </div>
+              <h3>Startup Founders</h3>
+              <p>Ship full-stack SaaS in hours instead of wiring five separate vendors—with 3.4&nbsp;ms same-node loads and $0/viewer dashboards.</p>
+            </div>
+            <div class="persona-hub-foot"><span>Read founder guide</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="persona-hub-card" href="/for/data-and-bi-teams/">
+            <div>
+              <div class="persona-hub-meta">
+                <span class="pill pill-ok">Growth $99/mo</span>
+              </div>
+              <h3>Data &amp; BI Teams</h3>
+              <p>Eliminate Power BI and Tableau viewer seat taxes and nightly extract refreshes. Query live tables directly with $0/viewer BI.</p>
+            </div>
+            <div class="persona-hub-foot"><span>Read BI guide</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="persona-hub-card" href="/for/backend-engineers/">
+            <div>
+              <div class="persona-hub-meta">
+                <span class="pill pill-gold">Starter $19 &rarr; Growth $99</span>
+              </div>
+              <h3>Backend Engineers</h3>
+              <p>Drop-in Postgres wire v3.0 compatibility, zero-downtime schema evolution, and 2,687× faster binary wire decoding in one engine.</p>
+            </div>
+            <div class="persona-hub-foot"><span>Read backend guide</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="persona-hub-card" href="/for/ai-agents/">
+            <div>
+              <div class="persona-hub-meta">
+                <span class="pill pill-hot">Free $0 &rarr; Starter $19</span>
+              </div>
+              <h3>AI Agents</h3>
+              <p>Sub-second CLI/API provisioning, zero-DDL schema inference, native vector + SQL search, and metered HTTP&nbsp;402 billing.</p>
+            </div>
+            <div class="persona-hub-foot"><span>Read agent guide</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="persona-hub-card" href="/for/enterprise-architects/">
+            <div>
+              <div class="persona-hub-meta">
+                <span class="pill pill-gold">Scale $349 &rarr; Dedicated $899+</span>
+              </div>
+              <h3>Enterprise Architects</h3>
+              <p>Machine-checked isolation invariants, hybrid post-quantum TLS&nbsp;1.3 (X25519MLKEM768), strict RLS, and white-label embedded BI.</p>
+            </div>
+            <div class="persona-hub-foot"><span>Read enterprise guide</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+
+          <a class="persona-hub-card" href="/for/edge-developers/">
+            <div>
+              <div class="persona-hub-meta">
+                <span class="pill pill-ok">Free $0 &rarr; Starter $19</span>
+              </div>
+              <h3>Edge Developers</h3>
+              <p>Ship a 9.4&nbsp;KiB gzipped zero-import WebAssembly SQL engine in browsers and edge workers with offline OPFS persistence and sync.</p>
+            </div>
+            <div class="persona-hub-foot"><span>Read edge guide</span><span aria-hidden="true">&rarr;</span></div>
+          </a>
+        </div>
+
+        <div class="vs-strip">
+          <div>
+            <strong>Head-to-head comparisons &amp; migration guides</strong>
+            <span style="display:block;font-size:13px;color:var(--text-muted)">Honest benchmarks, workload fit, and step-by-step migration paths.</span>
+          </div>
+          <div class="vs-strip-links">
+            <a class="btn btn-outline btn-sm" href="/vs/">All /vs/</a>
+            <a class="btn btn-ghost btn-sm" href="/vs/supabase/">Supabase</a>
+            <a class="btn btn-ghost btn-sm" href="/vs/vercel/">Vercel</a>
+            <a class="btn btn-ghost btn-sm" href="/vs/powerbi-tableau/">Power BI</a>
+            <a class="btn btn-ghost btn-sm" href="/vs/snowflake/">Snowflake</a>
+            <a class="btn btn-ghost btn-sm" href="/vs/clickhouse/">ClickHouse</a>
+            <a class="btn btn-ghost btn-sm" href="/vs/postgres/">Postgres</a>
+            <a class="btn btn-ghost btn-sm" href="/use-cases/">Use Cases</a>
+            <a class="btn btn-ghost btn-sm" href="/guides/">Guides</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: QUICKSTART -->
     <section id="quickstart" class="section">
       <div class="container">
         <div class="section-head section-head-center">
@@ -809,13 +909,14 @@ actobase sql "SELECT 42 AS answer"</pre>
         <span class="brand-word">actobase<span class="brand-dot">.</span></span>
       </a>
       <div class="footer-links">
+        <a href="/showcase/">Showcase</a>
+        <a href="/for/">For Teams</a>
+        <a href="/bi/">Live BI Preview</a>
         <a href="/docs">Docs</a>
         <a href="/vs/">Comparisons</a>
         <a href="/use-cases/">Use Cases</a>
         <a href="/guides/">Guides</a>
-        <a href="/calculator">Cloud Calculator</a>
-        <a href="/calculator/bi">BI Calculator</a>
-        <a href="/bi/">Live BI Preview</a>
+        <a href="/calculator">Calculator</a>
         <a href="/benchmarks">Benchmarks</a>
         <a href="/pricing">Pricing</a>
         <a href="/docs/quickstart">Quickstart</a>
@@ -827,9 +928,8 @@ actobase sql "SELECT 42 AS answer"</pre>
     </div>
   </footer>
 
-  <script src="/pricing-calc.js?v=20261220-v212"></script>
-  <script src="/bi-calc.js?v=20261220-v220"></script>
-  <script src="/docs.js?v=20261220-v220"></script>
-  <script src="/app.js?v=20261220-v212"></script>
+  <script src="/model-d-calc.js?v=20261220-v230"></script>
+  <script src="/docs.js?v=20261220-v230"></script>
+  <script src="/app.js?v=20261220-v230"></script>
 </body>
 </html>

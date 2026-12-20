@@ -1350,9 +1350,9 @@
       }
     ],
     "paths": {
-      "/ping": {
+      "/healthz": {
         "get": {
-          "operationId": "ping",
+          "operationId": "healthz",
           "summary": "Healthcheck and ALPN protocol probe",
           "responses": {
             "200": {
