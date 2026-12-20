@@ -179,7 +179,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         },
         {
           label: "Verified Safety",
-          val: `1,931 checks`,
+          val: `2,069 checks`,
           sub: `Mathematically checked transactions, recovery & isolation (${vf.unproved_assumptions} unproved)`,
           cls: "",
         },
@@ -219,8 +219,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         {
           chapter: "proofs",
           tag: "Verified Core & Edge",
-          big: `1,931<span> Checks</span>`,
-          desc: `35 verified protocol models · 9.4 KiB gzipped Edge WebAssembly`,
+          big: `2,069<span> Checks</span>`,
+          desc: `37 verified protocol models · 9.4 KiB gzipped Edge WebAssembly`,
         },
       ];
       kpi.innerHTML = cells
@@ -1520,7 +1520,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     });
   }
 
-  /* ---------- CHAPTER 06: 403 FORMAL PROOFS & SQL CONFORMANCE ---------- */
+  /* ---------- CHAPTER 06: 2,069 VERIFIED CHECKS & SQL CONFORMANCE ---------- */
 
   function renderFormalPillarsSvg(vf) {
     const pillars = vf.formal_pillars;
@@ -1821,7 +1821,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     "/benchmarks/vector": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "AI Search & Graphs — Actobase" },
     "/benchmarks/multimodel": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "AI Search & Graphs — Actobase" },
     "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Storage & Zero-Downtime Migrations — Actobase" },
-    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "Verified Safety (1,931 Checks) — Actobase" },
+    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "Verified Safety (2,069 Checks) — Actobase" },
     "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "Networking & Cloud — Actobase" },
     "/pricing": { elId: "pricing", offset: 72, title: "Pricing & Interactive Calculator — Actobase" },
     "/quickstart": { elId: "quickstart", offset: 72, title: "Quickstart — Actobase" },

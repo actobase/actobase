@@ -57,7 +57,7 @@
               <a class="doc-card" href="/docs/security">
                 <div class="doc-card-k">Verified Core</div>
                 <h4>Security &amp; Verification</h4>
-                <p>TLS 1.3, SCRAM-SHA-256, per-customer isolation, 403 machine-checked protocol proofs, and reproducible benchmarks.</p>
+                <p>TLS 1.3, SCRAM-SHA-256, per-customer isolation, 2,069 machine-checked protocol checks, and reproducible benchmarks.</p>
               </a>
             </div>`,
         },
@@ -75,7 +75,7 @@
                   <tr><td><strong>AI &amp; semantic search</strong></td><td>Search 100K 768-dim vectors at 99.7% recall inside your main database.</td><td><code>38.7K–56.7K QPS</code> CPU · <code>47.4K QPS</code> GPU exact</td></tr>
                   <tr><td><strong>Built-in BI</strong></td><td>Live dashboards &amp; editable PowerPoint decks straight from live SQL.</td><td><code>$0/viewer</code> · <code>$0 ETL</code> · <code>$0</code> separate warehouse</td></tr>
                   <tr><td><strong>Edge WebAssembly</strong></td><td>Embed a standalone zero-import query engine in browsers or edge workers.</td><td><code>29.3 KiB</code> raw (<code>12.36 KiB</code> gzip), <code>0</code> imports</td></tr>
-                  <tr><td><strong>Safety verification</strong></td><td>Mathematical checks over core storage, recovery, transactions, and isolation models.</td><td><code>403 / 403</code> proofs across <code>11</code> modules (<code>0</code> unproved)</td></tr>
+                  <tr><td><strong>Safety verification</strong></td><td>Mathematical checks over core storage, recovery, transactions, and isolation models.</td><td><code>2,069 / 2,069</code> checks across <code>37</code> modules (<code>0</code> unproved)</td></tr>
                 </tbody>
               </table>
             </div>`,
@@ -420,8 +420,8 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
       group: "Trust & Verification",
       navLabel: "Security & Proofs",
       title: "Security, Isolation & Reproducible Benchmarks",
-      summary: "Per-customer row isolation, TLS 1.3 + SCRAM-SHA-256, 1,931 machine-checked protocol checks, and black-box reproduction scripts.",
-      keywords: "security rls isolation tls scram key rotation formal proofs verification 1931 benchmarks repro sha256",
+      summary: "Per-customer row isolation, TLS 1.3 + SCRAM-SHA-256, 2,069 machine-checked protocol checks, and black-box reproduction scripts.",
+      keywords: "security rls isolation tls scram key rotation formal proofs verification 2069 benchmarks repro sha256",
       sections: [
         {
           heading: "Multi-Tenant Isolation & Auth",
@@ -433,9 +433,9 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
             </ul>`,
         },
         {
-          heading: "1,931 Machine-Checked Protocol Checks",
+          heading: "2,069 Machine-Checked Protocol Checks",
           body: `
-            <p>Core protocol and algorithm models across <strong>35 verified modules</strong> are mathematically machine-checked with <strong>0 unproved assumptions</strong> and <strong>0 custom axioms</strong>—covering the original 11 core storage, recovery, MVCC/SSI, auth, RLS, schema evolution, certified layout, consensus, streaming, 2PC, and metering pillars (403 checks, 17/17 mutations rejected) plus 24 extended platform, security, SQL, and governance modules (1,528 additional checks, 0 unproved).</p>
+            <p>Core protocol and algorithm models across <strong>37 verified modules</strong> are mathematically machine-checked with <strong>0 unproved assumptions</strong> and <strong>0 custom axioms</strong>—covering the original 11 core storage, recovery, MVCC/SSI, auth, RLS, schema evolution, certified layout, consensus, streaming, 2PC, and metering pillars (403 checks, 17/17 mutations rejected) plus 26 extended platform, security, SQL, routing, and governance modules (1,666 additional checks, 0 unproved).</p>
             <p class="doc-callout"><strong>Model scope:</strong> These proofs verify the mathematical protocol and algorithm models. Fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model and are tested separately with deterministic fault injection (<code>120/120</code> seeds, <code>600</code> crash recoveries, <code>0</code> failures).</p>`,
         },
         {

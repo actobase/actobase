@@ -887,14 +887,25 @@ html[data-theme="light"] .bi-grid[data-layout="3d"] .chart-card {
   white-space: nowrap;
 }
 .nl-chip:hover { border-color: var(--accent-bright); color: var(--text); }
+.nl-unified-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  min-height: 32px;
+  contain: layout style;
+}
 .nl-active-chips {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  min-height: 28px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
+  min-height: 24px;
+  flex: 1 1 auto;
+  min-width: 0;
   contain: layout style;
 }
 .nl-chips-label {
@@ -991,6 +1002,20 @@ html[data-theme="light"] .bi-grid[data-layout="3d"] .chart-card {
 @media (max-width: 560px) {
   .nl-form { flex: 1 1 100%; flex-wrap: wrap; }
   .nl-input { min-width: 0; flex: 1 1 calc(100% - 88px); }
-  .nl-examples { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .nl-examples {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  }
   .nl-examples::-webkit-scrollbar { display: none; }
+  .nl-unified-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .sql-bar-code {
+    padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  }
 }

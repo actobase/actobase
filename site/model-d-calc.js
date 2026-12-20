@@ -255,7 +255,12 @@
     let totalKickerEl = null;
     let totalNumEl = null;
     let totalSubEl = null;
+    let liveStatusEl = null;
     let capWarnEl = null;
+    let liveTimer = null;
+    let liveSeq = 0;
+    let liveAbort = null;
+    const LIVE_SIMULATE_URL = "https://api.actobase.com/v1/pricing/overage/simulate";
     let itemsTbodyEl = null;
     let tcoScopeEl = null;
     let tcoBarsEl = null;
@@ -301,6 +306,7 @@
                 <div class="md-total-k" id="md-total-kicker"></div>
                 <div class="md-total-v mono"><span id="md-total-num">${esc(fmtUsd(displayedTotal))}</span><span class="md-total-unit">/mo</span></div>
                 <div class="md-total-sub mono" id="md-total-sub"></div>
+                <div class="md-live-status mono" id="md-live-status" aria-live="polite">Local estimate &middot; instant &lt;1 ms</div>
               </div>
               <div id="md-cap-warning"></div>
               <div class="md-table-wrap">
@@ -332,6 +338,7 @@
       totalKickerEl = rootEl.querySelector("#md-total-kicker");
       totalNumEl = rootEl.querySelector("#md-total-num");
       totalSubEl = rootEl.querySelector("#md-total-sub");
+      liveStatusEl = rootEl.querySelector("#md-live-status");
       capWarnEl = rootEl.querySelector("#md-cap-warning");
       itemsTbodyEl = rootEl.querySelector("#md-items-tbody");
       tcoScopeEl = rootEl.querySelector("#md-tco-scope");
@@ -488,6 +495,63 @@
           })
           .join("");
       }
+
+      scheduleLiveVerify(bill, tier);
+    }
+
+    function scheduleLiveVerify(bill, tier) {
+      if (!liveStatusEl || typeof fetch !== "function") return;
+      if (liveTimer) clearTimeout(liveTimer);
+      if (liveAbort) { try { liveAbort.abort(); } catch (_) {} liveAbort = null; }
+      const reqId = ++liveSeq;
+      const payload = {
+        tier_id: tier.id,
+        queries_m: Number(state.queriesM),
+        olap_scan_gb: Number(state.scanGb),
+        storage_hot_gb: Number(state.hotGb),
+        storage_warm_gb: Number(state.warmGb),
+        storage_archive_gb: Number(state.archiveGb),
+        egress_gb: Number(state.egressGb),
+        pptx_decks: Number(state.pptx),
+        gpu_hrs: Number(state.gpuHrs),
+      };
+      liveStatusEl.className = "md-live-status mono";
+      liveStatusEl.textContent = "Local estimate · checking live pricing API...";
+      liveTimer = setTimeout(() => {
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        liveAbort = ctrl;
+        const killTimer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
+        fetch(LIVE_SIMULATE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined,
+        })
+          .then((r) => (r && r.ok ? r.json() : Promise.reject(new Error("http_" + (r ? r.status : 0)))))
+          .then((data) => {
+            if (reqId !== liveSeq || !liveStatusEl) return;
+            const apiTotal = Number(data && data.total_usd);
+            const hashShort = data && typeof data.invoice_sha256 === "string" ? data.invoice_sha256.slice(0, 8) : "";
+            if (!Number.isFinite(apiTotal)) throw new Error("bad_payload");
+            const diff = Math.abs(apiTotal - bill.total);
+            if (diff < 0.005) {
+              liveStatusEl.className = "md-live-status mono is-live";
+              liveStatusEl.textContent = `Live API verified · ${fmtUsd(apiTotal)}/mo${hashShort ? " (sha256:" + hashShort + ")" : ""}`;
+            } else {
+              liveStatusEl.className = "md-live-status mono is-fallback";
+              liveStatusEl.textContent = `Live API: ${fmtUsd(apiTotal)}/mo · Local: ${fmtUsd(bill.total)}/mo`;
+            }
+          })
+          .catch(() => {
+            if (reqId !== liveSeq || !liveStatusEl) return;
+            liveStatusEl.className = "md-live-status mono is-fallback";
+            liveStatusEl.textContent = "Local estimate · instant <1 ms (offline fallback)";
+          })
+          .finally(() => {
+            if (killTimer) clearTimeout(killTimer);
+            if (liveAbort === ctrl) liveAbort = null;
+          });
+      }, 180);
     }
 
     mountShell();

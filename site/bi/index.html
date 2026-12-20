@@ -12,7 +12,7 @@
   <meta property="og:url" content="https://actobase.com/bi/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
-  <link rel="stylesheet" href="./bi-preview.css?v=20261220-v248">
+  <link rel="stylesheet" href="./bi-preview.css?v=20261220-v249">
 </head>
 <body>
   <div class="bi-shell">
@@ -84,15 +84,12 @@
         <span class="pill nl-time-pill" id="nl-time-pill">IR: 0.00 ms</span>
       </form>
       <div class="nl-examples" id="nl-examples" aria-label="Example queries"></div>
-      <div class="nl-active-chips" id="nl-active-chips" aria-label="Active removable filter chips" aria-live="polite">
-        <span class="nl-chips-empty">No active filters &mdash; click a chart, legend, or type above to add removable chips</span>
+      <div class="nl-unified-row" aria-live="polite">
+        <div class="nl-active-chips" id="nl-active-chips" aria-label="Active removable filter chips">
+          <span class="nl-chips-empty">No active filters &mdash; click a chart, legend, or type above to add removable chips</span>
+        </div>
+        <span class="bi-latency" id="query-latency">Filtered 100,000 rows &rarr; 100,000 matches across 0 windows in 0.0 ms</span>
       </div>
-    </div>
-
-    <div class="bi-filter-bar" id="filter-bar" aria-live="polite">
-      <span class="filter-label">Filters:</span>
-      <span id="filter-chips"><span class="filter-empty">None &mdash; click bars, periods, or heatmap cells across multiple windows</span></span>
-      <span class="bi-latency" id="query-latency">Filtered 100,000 rows &rarr; 100,000 matches across 0 windows in 0.0 ms</span>
     </div>
 
     <div class="bi-sql-bar" aria-label="Compiled parameterized SQL WHERE clause">
@@ -217,6 +214,6 @@
 
   <div class="bi-toast" id="bi-toast" role="status" aria-live="polite"></div>
   <script src="/obs.js?v=20261220-v245" data-release="v2.4.5" defer></script>
-  <script src="./bi-preview.js?v=20261220-v248" defer></script>
+  <script src="./bi-preview.js?v=20261220-v249" defer></script>
 </body>
 </html>

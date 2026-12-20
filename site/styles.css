@@ -4666,3 +4666,18 @@ html[data-theme="light"] .kpi-cell::before {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Reserved zero-CLS live overage API verification status */
+.md-live-status {
+  margin-top: 8px;
+  min-height: 18px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.md-live-status.is-live {
+  color: var(--ok);
+}
+.md-live-status.is-fallback {
+  color: var(--text-dim);
+}

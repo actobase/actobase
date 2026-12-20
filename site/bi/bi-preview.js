@@ -1117,41 +1117,6 @@
   }
 
   function renderFilterChips() {
-    const meta = DATASETS[state.dsId];
-    const chips = document.getElementById("filter-chips");
-    clear(chips);
-    let totalChips = 0;
-    for (const dim of ["period", "region", "segment", "cohort", "status"]) {
-      const sorted = Array.from(state.filters[dim]).sort((a, b) => a - b);
-      for (const idx of sorted) {
-        totalChips++;
-        const btn = el("button", { class: "filter-chip", type: "button", "aria-label": `Remove ${dim} filter ${meta.dims[dim][idx]}` }, `${dim}: ${meta.dims[dim][idx]} ×`);
-        btn.addEventListener("click", () => toggleFilter(dim, idx));
-        chips.appendChild(btn);
-      }
-    }
-    if (state.minM1 !== null) {
-      totalChips++;
-      const b = el("button", { class: "filter-chip", type: "button" }, `${meta.m1Label} > ${fmtMetric(state.minM1, meta.m1Format)} ×`);
-      b.addEventListener("click", () => { state.minM1 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); });
-      chips.appendChild(b);
-    }
-    if (state.maxM1 !== null) {
-      totalChips++;
-      const b = el("button", { class: "filter-chip", type: "button" }, `${meta.m1Label} < ${fmtMetric(state.maxM1, meta.m1Format)} ×`);
-      b.addEventListener("click", () => { state.maxM1 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); });
-      chips.appendChild(b);
-    }
-    if (state.minM2 !== null) {
-      totalChips++;
-      const b = el("button", { class: "filter-chip", type: "button" }, `${meta.m2Label} > ${state.minM2} ×`);
-      b.addEventListener("click", () => { state.minM2 = null; state.page = 0; syncNlInputFromState(true); syncUrl(); renderAll(); });
-      chips.appendChild(b);
-    }
-    if (!totalChips) {
-      chips.appendChild(el("span", { class: "filter-empty" }, "None — click bars, legends, or use the NL bar above"));
-    }
-
     const winMap = {
       period: state.filters.period.size > 0,
       region: state.filters.region.size > 0,
