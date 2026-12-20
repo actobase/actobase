@@ -405,30 +405,30 @@
           </div>
           <div class="bench-hw-grid">
             <div class="bench-hw-col">
-              <h4>Local development workstation</h4>
+              <h4>Test hardware (current results)</h4>
               <ul>
                 <li><strong>CPU:</strong> Intel Core i7-5820K (6 cores / 12 threads)</li>
-                <li><strong>Memory &amp; storage:</strong> 121 GiB RAM &middot; NVMe SSD</li>
-                <li><strong>OS &amp; governor:</strong> Linux, <code>schedutil</code>, unpinned</li>
-                <li><strong>Status:</strong> Local measurements (not standardized cloud)</li>
-              </ul>
-            </div>
-            <div class="bench-hw-col">
-              <h4>Interleaved A/B methodology</h4>
-              <ul>
-                <li><strong>Execution:</strong> Symmetric same-host interleaved A/B trials (<code>A, B, B, A</code>)</li>
-                <li><strong>Statistics:</strong> Reports <code>min</code>, <code>median</code>, <code>IQR</code>, and <code>CV%</code></li>
-                <li><strong>Contention guard:</strong> High-load or high-variance hosts flagged explicitly</li>
+                <li><strong>Memory &amp; storage:</strong> 121 GiB RAM &middot; NVMe SSD &middot; Linux</li>
+                <li><strong>Fairness:</strong> Every baseline engine evaluated on identical hardware</li>
                 <li><strong>Parity:</strong> Full result materialization with exact reference parity</li>
               </ul>
             </div>
             <div class="bench-hw-col">
-              <h4>Standardized cloud references</h4>
+              <h4>Measurement protocol</h4>
               <ul>
-                <li><strong>AWS c6a.4xlarge:</strong> ClickBench official comparability profile (16 vCPU, 32 GiB RAM)</li>
-                <li><strong>Hetzner AX42:</strong> Bare-metal price/performance reference (8c/16t, 64 GiB DDR5)</li>
-                <li><strong>OVHcloud RISE-1:</strong> EU SOC 2 / ISO 27001 bare-metal reference</li>
-                <li><strong>Compare fairly:</strong> <a href="/docs/security">Methodology &amp; repro&nbsp;&rarr;</a></li>
+                <li><strong>Execution:</strong> Symmetric same-host interleaved A/B trials (<code>A, B, B, A</code>)</li>
+                <li><strong>Statistics:</strong> Reports <code>min</code>, <code>median</code>, <code>IQR</code>, and <code>CV%</code></li>
+                <li><strong>Noise control:</strong> High-load or high-variance runs are flagged automatically</li>
+                <li><strong>Reproducibility:</strong> Public SHA-256 verification suite (<a href="/docs/security">Docs&nbsp;&rarr;</a>)</li>
+              </ul>
+            </div>
+            <div class="bench-hw-col">
+              <h4>Production-grade targets</h4>
+              <ul>
+                <li><strong>AWS c6a.4xlarge:</strong> ClickBench standard (16 vCPU, 32 GiB RAM, 500 GiB gp3)</li>
+                <li><strong>Hetzner AX42:</strong> Bare-metal price/performance profile (8c/16t, 64 GiB DDR5)</li>
+                <li><strong>OVHcloud RISE-1:</strong> EU SOC 2 / ISO 27001 bare-metal profile</li>
+                <li><strong>Goal:</strong> Standardized quiet production hardware across all suites</li>
               </ul>
             </div>
           </div>

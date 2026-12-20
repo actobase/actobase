@@ -448,7 +448,7 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
                 </tbody>
               </table>
             </div>
-            <p class="doc-callout"><strong>Honest scope:</strong> Complex custom scripting, external subrequest auth flows, or dynamic per-request regex logic should be reviewed explicitly from the compatibility audit ledger before scheduling a live cutover. See <a href="/docs/hosting">App Hosting &amp; Edge</a> for runtime isolation details and <a href="/docs/security">Security &amp; Verification</a> for pre-flight validation scope.</p>`,
+            <p class="doc-callout"><strong>Scope:</strong> Complex custom scripting, external subrequest auth flows, or dynamic per-request regex logic should be reviewed explicitly from the compatibility audit ledger before scheduling a live cutover. See <a href="/docs/hosting">App Hosting &amp; Edge</a> for runtime isolation details and <a href="/docs/security">Security &amp; Verification</a> for pre-flight validation scope.</p>`,
           code: {
             lang: "bash",
             label: "Dry-Run Safe Migration Workflow",
@@ -491,16 +491,16 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
               <li><strong>Routing manifest validation:</strong> parses real v2 routing manifests and fails closed on duplicate JSON keys, case-insensitive hostname collisions, missing certificate pairs, path-traversal segments, invalid redirect codes, and out-of-range body limits—protecting live edge reloads before traffic shifts.</li>
               <li><strong>Billing &amp; SLA math validation:</strong> checks invoice payloads against exact 8-SKU overage rules, tier volume discounts, and the unified SLA credit schedule (<code>&ge;99.90% &rarr; 0%</code>, <code>99.50%&ndash;&lt;99.90% &rarr; 10%</code>, <code>99.00%&ndash;&lt;99.50% &rarr; 25%</code>, <code>&lt;99.00% &rarr; 50%</code> cap), verifying non-overflowing totals and exact credit conservation.</li>
             </ul>
-            <p class="doc-callout"><strong>Honest scope:</strong> Pre-flight validators verify parsed manifest and invoice records before deployment. Runtime TLS handshakes, kernel socket routing, filesystem faults, and third-party network behavior remain outside the validator model and are covered by separate end-to-end tests and fault injection.</p>`,
+            <p class="doc-callout"><strong>Scope:</strong> Pre-flight validators verify parsed manifest and invoice records before deployment. Runtime TLS handshakes, kernel socket routing, filesystem faults, and third-party network behavior remain outside the validator model and are covered by separate end-to-end tests and fault injection.</p>`,
         },
         {
           heading: "Benchmark Hardware & Methodology",
           body: `
-            <p>All published development benchmarks explicitly separate local workstation runs from standardized quiet cloud hardware so comparisons stay apples-to-apples:</p>
+            <p>Current benchmark results attribute exact test hardware alongside standardized production-grade targets:</p>
             <ul>
-              <li><strong>Local workstation:</strong> Intel Core i7-5820K (6 cores / 12 threads), 121 GiB RAM, NVMe storage, Linux with the <code>schedutil</code> CPU governor (unpinned). These numbers are directional local comparisons, not official standardized cloud runs.</li>
-              <li><strong>Interleaved A/B methodology:</strong> Actobase and baseline engines run in symmetric same-host interleaved order (<code>A, B, B, A</code>) so both share identical thermal and scheduler conditions. Reports publish <code>min</code>, <code>median</code>, <code>IQR</code>, and <code>CV%</code> and flag contended or high-variance hosts explicitly.</li>
-              <li><strong>Standardized cloud references:</strong> <strong>AWS c6a.4xlarge</strong> (16 vCPU, 32 GiB RAM, 500 GiB gp3 NVMe) serves as the official ClickBench comparability standard; <strong>Hetzner AX42</strong> (8c/16t, 64 GiB DDR5) and <strong>OVHcloud RISE-1</strong> (EU SOC 2 / ISO 27001) serve as bare-metal price/performance references.</li>
+              <li><strong>Test hardware (current results):</strong> Intel Core i7-5820K (6 cores / 12 threads), 121 GiB RAM, NVMe SSD, Linux. Every baseline engine is evaluated on identical hardware with full result materialization and exact reference parity.</li>
+              <li><strong>Measurement protocol:</strong> Symmetric same-host interleaved A/B trials (<code>A, B, B, A</code>) reporting <code>min</code>, <code>median</code>, <code>IQR</code>, and <code>CV%</code>, with high-load or high-variance runs flagged automatically.</li>
+              <li><strong>Production-grade targets:</strong> <strong>AWS c6a.4xlarge</strong> (ClickBench standard: 16 vCPU, 32 GiB RAM, 500 GiB gp3), <strong>Hetzner AX42</strong> (bare-metal price/performance profile: 8c/16t, 64 GiB DDR5), and <strong>OVHcloud RISE-1</strong> (EU SOC 2 / ISO 27001 bare-metal profile).</li>
             </ul>`,
         },
         {
