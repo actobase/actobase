@@ -12,7 +12,7 @@
   <meta property="og:url" content="https://actobase.com/bi/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
-  <link rel="stylesheet" href="./bi-preview.css?v=20261220-v242">
+  <link rel="stylesheet" href="./bi-preview.css?v=20261220-v244">
 </head>
 <body>
   <div class="bi-shell">
@@ -55,6 +55,10 @@
         <button class="ds-tab" type="button" role="tab" aria-selected="false" data-ds="cloud_telemetry">Cloud Telemetry</button>
       </div>
       <div class="bi-actions">
+        <div class="bi-layout-toggle" role="group" aria-label="Layout preview mode">
+          <button id="btn-layout-2d" class="layout-btn is-active" type="button" data-layout="2d" aria-pressed="true">2D Flat</button>
+          <button id="btn-layout-3d" class="layout-btn" type="button" data-layout="3d" aria-pressed="false">3D Perspective</button>
+        </div>
         <button id="btn-share" class="btn btn-sm" type="button">Copy share link</button>
         <button id="btn-export-svg" class="btn btn-sm" type="button">Export SVG</button>
         <button id="btn-export-csv" class="btn btn-sm" type="button">Export CSV</button>
@@ -75,7 +79,7 @@
       <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">—</div><div class="kpi-sub">Preparing dataset</div></div>
     </section>
 
-    <section class="bi-grid" aria-label="Interactive charts">
+    <section class="bi-grid" id="bi-chart-grid" data-layout="2d" aria-label="Interactive charts">
       <article class="chart-card">
         <div class="chart-head">
           <h2 class="chart-title" id="chart1-title">Monthly Trend</h2>
@@ -161,6 +165,6 @@
   </div>
 
   <div class="bi-toast" id="bi-toast" role="status" aria-live="polite"></div>
-  <script src="./bi-preview.js" defer></script>
+  <script src="./bi-preview.js?v=20261220-v244" defer></script>
 </body>
 </html>

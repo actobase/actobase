@@ -16,7 +16,7 @@
   <meta name="twitter:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads, $19/mo Starter, and $0/viewer BI.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261220-v240">
+  <link rel="stylesheet" href="/styles.css?v=20261220-v244">
   <script>
   (function(){var r=document.documentElement;try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")r.dataset.theme=t;}catch(_){}var p=location.pathname.replace(/\/+$/,"")||"/";r.dataset.route=p==="/docs"||p.indexOf("/docs/")===0?"docs":p==="/calculator/bi"?"bi":p==="/calculator"?"calculator":p==="/pricing"?"pricing":p==="/benchmarks"||p.indexOf("/benchmarks/")===0?"benchmarks":p==="/architecture"?"architecture":p==="/quickstart"?"quickstart":"home";})();
   </script>
@@ -766,6 +766,141 @@
             <button class="btn btn-primary btn-sm" type="button" data-jump-qs="agent">View HTTP 402 Flow</button>
             <a class="btn btn-outline btn-sm" href="https://github.com/actobase/actobase" target="_blank" rel="noopener">Explore GitHub &rarr;</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5B: SAME-NODE COLOCATED APP+DB COST & LATENCY COMPARISON -->
+    <section id="colocated" class="section">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <div class="eyebrow">Same-Node Colocated Stack</div>
+          <h2 class="section-title">Lower monthly bills. Microsecond app&ndash;to&ndash;DB hops.</h2>
+          <p class="section-sub">
+            Compare Actobase colocated app + database + $0/viewer BI against split-vendor cloud stacks and self-managed bare metal—with exact measured local IPC latencies.
+          </p>
+        </div>
+
+        <div class="coloc-grid">
+          <article class="coloc-card">
+            <div class="coloc-card-head">
+              <h3>Monthly Workload Cost (USD / mo)</h3>
+              <span class="pill pill-ok">$0/viewer BI</span>
+            </div>
+            <p class="coloc-card-desc">
+              Public Model D tiers vs split-vendor stacks on equivalent workloads. Raw bare-metal DIY is included candidly at cash infra cost.
+            </p>
+            <div class="coloc-table-wrap">
+              <table class="coloc-table" aria-label="Monthly workload cost comparison">
+                <thead>
+                  <tr>
+                    <th scope="col">Stack</th>
+                    <th scope="col" class="num">Starter</th>
+                    <th scope="col" class="num">Growth</th>
+                    <th scope="col" class="num">Scale</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-acto">
+                    <th scope="row">Actobase (App + DB + BI)</th>
+                    <td class="num"><strong>$19</strong></td>
+                    <td class="num"><strong>$99</strong></td>
+                    <td class="num"><strong>$349</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Supabase + Vercel</th>
+                    <td class="num">$60.25</td>
+                    <td class="num">$225.00</td>
+                    <td class="num">$790.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Neon + Fly.io</th>
+                    <td class="num">$55.30</td>
+                    <td class="num">$248.00</td>
+                    <td class="num">$845.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">AWS RDS + ClickHouse + Power BI</th>
+                    <td class="num">&mdash;</td>
+                    <td class="num">$2,140</td>
+                    <td class="num">$4,680</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Snowflake + Tableau</th>
+                    <td class="num">&mdash;</td>
+                    <td class="num">$2,650</td>
+                    <td class="num">$6,920</td>
+                  </tr>
+                  <tr class="is-diy">
+                    <th scope="row">Bare-Metal DIY (raw infra)*</th>
+                    <td class="num">$14.00</td>
+                    <td class="num">$69.00</td>
+                    <td class="num">$198.00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="coloc-note">
+              *Self-managed bare-metal DIY can cost less on raw cash spend when you already operate Linux, PostgreSQL, backups, TLS, and dashboards yourself; ops labor is excluded. Competitor figures reflect modeled public pricing assumptions (100&ndash;500 BI viewers on warehouse stacks); adjust inputs in the calculator above.
+            </p>
+          </article>
+
+          <article class="coloc-card">
+            <div class="coloc-card-head">
+              <h3>Measured Local App&harr;DB Latency</h3>
+              <span class="pill pill-hot">Bit-Identical</span>
+            </div>
+            <p class="coloc-card-desc">
+              Four same-node connection tiers return bit-identical results with zero application query changes—eliminating internal network hops.
+            </p>
+            <div class="coloc-lat-list" role="list" aria-label="Measured 4-tier local IPC latency">
+              <div class="coloc-lat-row" role="listitem">
+                <div class="coloc-lat-top">
+                  <span class="coloc-lat-name">Embedded (in-process)</span>
+                  <span class="coloc-lat-val">13.45 &mu;s <span class="coloc-lat-sub">p50 &middot; 60.5K qps</span></span>
+                </div>
+                <div class="coloc-bar"><span class="coloc-bar-fill is-fast" style="width:4.2%"></span></div>
+                <div class="coloc-lat-meta">10-query dashboard: <strong>173.89 &mu;s</strong> p50 (5,368 pages/s)</div>
+              </div>
+
+              <div class="coloc-lat-row" role="listitem">
+                <div class="coloc-lat-top">
+                  <span class="coloc-lat-name">Shared-memory ring</span>
+                  <span class="coloc-lat-val">17.65 &mu;s <span class="coloc-lat-sub">p50 &middot; 50.5K qps</span></span>
+                </div>
+                <div class="coloc-bar"><span class="coloc-bar-fill is-fast" style="width:5.5%"></span></div>
+                <div class="coloc-lat-meta">10-query dashboard: <strong>415.80 &mu;s</strong> p50 (2,400 pages/s)</div>
+              </div>
+
+              <div class="coloc-lat-row" role="listitem">
+                <div class="coloc-lat-top">
+                  <span class="coloc-lat-name">Unix domain socket</span>
+                  <span class="coloc-lat-val">38.64 &mu;s <span class="coloc-lat-sub">p50 &middot; 21.2K qps</span></span>
+                </div>
+                <div class="coloc-bar"><span class="coloc-bar-fill is-mid" style="width:12%"></span></div>
+                <div class="coloc-lat-meta">10-query dashboard: <strong>545.63 &mu;s</strong> p50 (1,816 pages/s)</div>
+              </div>
+
+              <div class="coloc-lat-row" role="listitem">
+                <div class="coloc-lat-top">
+                  <span class="coloc-lat-name">HTTP/3 (loopback)</span>
+                  <span class="coloc-lat-val">323.64 &mu;s <span class="coloc-lat-sub">p50 &middot; 3.0K qps</span></span>
+                </div>
+                <div class="coloc-bar"><span class="coloc-bar-fill is-h3" style="width:100%"></span></div>
+                <div class="coloc-lat-meta">10-query dashboard: <strong>3.54 ms</strong> p50 (228 pages/s)</div>
+              </div>
+            </div>
+            <p class="coloc-note">
+              Measured locally on a single Linux host (1,000 single-query iterations; 200 over loopback HTTP/3; 10-query dashboard parity verified bit-identical across all 4 tiers). Cross-region internet requests add WAN RTT; same-node colocation removes internal app&ndash;to&ndash;DB network hops.
+            </p>
+          </article>
+        </div>
+
+        <div class="coloc-cta">
+          <a class="btn btn-primary btn-sm" href="/calculator">Compare Your Workload &rarr;</a>
+          <a class="btn btn-outline btn-sm" href="/bi/">Try Live BI Preview (2D / 3D)</a>
+          <a class="btn btn-ghost btn-sm" href="/vs/supabase/">Actobase vs Supabase</a>
+          <a class="btn btn-ghost btn-sm" href="/vs/vercel/">Actobase vs Vercel</a>
         </div>
       </div>
     </section>

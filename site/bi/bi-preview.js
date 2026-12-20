@@ -9,6 +9,7 @@
     data: null,
     dsId: "saas_revenue",
     filters: {}, // { field: value }
+    layout: "2d", // "2d" | "3d"
     lastChartSvgId: "chart1-svg",
     filteredRows: [],
   };
@@ -96,6 +97,27 @@
     if (btn) btn.textContent = next === "light" ? "Dark mode" : "Light mode";
   }
 
+  function applyLayout(mode, notify) {
+    const next = mode === "3d" ? "3d" : "2d";
+    state.layout = next;
+    const grid = document.getElementById("bi-chart-grid");
+    if (grid) grid.dataset.layout = next;
+    document.querySelectorAll(".layout-btn").forEach((b) => {
+      const active = b.dataset.layout === next;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (next === "2d") {
+      document.querySelectorAll(".chart-card").forEach((c) => {
+        c.style.removeProperty("--hover-rx");
+        c.style.removeProperty("--hover-ry");
+      });
+    }
+    if (notify) {
+      showToast(next === "3d" ? "3D perspective preview enabled" : "2D flat layout enabled");
+    }
+  }
+
   /* -----------------------------------------------------------------------
    * URL State Sync ($0/viewer shareable filtered link)
    * ----------------------------------------------------------------------- */
@@ -103,6 +125,8 @@
     const params = new URLSearchParams(window.location.search);
     const ds = params.get("ds");
     if (ds && ALLOWED_DS.has(ds)) state.dsId = ds;
+    const view = params.get("view");
+    state.layout = view === "3d" ? "3d" : "2d";
     state.filters = {};
     for (const [k, v] of params.entries()) {
       if (k.startsWith("f_") && v && v.length <= 80) {
@@ -115,6 +139,7 @@
   function buildShareUrl() {
     const params = new URLSearchParams();
     params.set("ds", state.dsId);
+    if (state.layout === "3d") params.set("view", "3d");
     for (const [k, v] of Object.entries(state.filters)) {
       if (v) params.set("f_" + k, String(v));
     }
@@ -124,6 +149,7 @@
   function syncUrl() {
     const params = new URLSearchParams();
     params.set("ds", state.dsId);
+    if (state.layout === "3d") params.set("view", "3d");
     for (const [k, v] of Object.entries(state.filters)) {
       if (v) params.set("f_" + k, String(v));
     }
@@ -779,6 +805,36 @@
     document.getElementById("btn-export-csv").addEventListener("click", exportCsv);
     document.getElementById("btn-run-sql").addEventListener("click", executeSqlBox);
 
+    document.querySelectorAll(".layout-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const next = b.dataset.layout;
+        if (next === state.layout) return;
+        applyLayout(next, true);
+        syncUrl();
+      });
+    });
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = !window.matchMedia || window.matchMedia("(pointer: fine)").matches;
+    if (!reduceMotion && finePointer) {
+      document.querySelectorAll(".chart-card").forEach((card) => {
+        card.addEventListener("pointermove", (ev) => {
+          if (state.layout !== "3d") return;
+          const rect = card.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const px = (ev.clientX - rect.left) / rect.width - 0.5;
+          const py = (ev.clientY - rect.top) / rect.height - 0.5;
+          card.style.setProperty("--hover-rx", (-py * 8).toFixed(2) + "deg");
+          card.style.setProperty("--hover-ry", (px * 8).toFixed(2) + "deg");
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.removeProperty("--hover-rx");
+          card.style.removeProperty("--hover-ry");
+        });
+      });
+    }
+
+    applyLayout(state.layout, false);
     loadDatasetPresets();
     renderAll();
   }
