@@ -4,18 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Postgres Migration with Actobase — Fast SQL Platform</title>
-<meta name="description" content="Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture." />
+<meta name="description" content="Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture, and migration notes." />
 <link rel="canonical" href="https://actobase.com/use-cases/postgres-migration/" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="Postgres Migration with Actobase — Fast SQL Platform" />
-<meta property="og:description" content="Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture." />
+<meta property="og:description" content="Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture, and migration notes." />
 <meta property="og:url" content="https://actobase.com/use-cases/postgres-migration/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Postgres Migration with Actobase — Fast SQL Platform" />
-<meta name="twitter:description" content="Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture." />
-<link rel="stylesheet" href="/styles.css?v=20261220-v210" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Postgres Migration", "description": "Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture.", "url": "https://actobase.com/use-cases/postgres-migration/"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Actobase handle postgres migration in production?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Actobase passes 120 fault-injection chaos seeds and verifies 403 formal model theorems across 11 pillars."}}, {"@type": "Question", "name": "How do I size costs for this workload?", "acceptedAnswer": {"@type": "Answer", "text": "Use the live Cloud Calculator. Flat tiers begin at $29/mo with $0 per-viewer dashboards."}}, {"@type": "Question", "name": "Can I run queries locally or at the edge?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The browser/edge WASM runtime is 8.36 KiB gzipped and 12.7x faster than sql.js."}}]}</script>
+<meta name="twitter:description" content="Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture, and migration notes." />
+<link rel="stylesheet" href="/styles.css?v=20261220-v212" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Postgres Migration", "description": "Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture, and migration notes.", "url": "https://actobase.com/use-cases/postgres-migration/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Actobase handle Postgres migration in production?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Actobase passes 120 fault-injection chaos seeds and verifies 403 formal model theorems across 11 pillars."}}, {"@type": "Question", "name": "How do I size costs for this workload?", "acceptedAnswer": {"@type": "Answer", "text": "Use the live Cloud Calculator. Flat tiers begin at $29/mo with $0 per-viewer dashboards."}}, {"@type": "Question", "name": "Can I run queries locally or at the edge?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The browser/edge WASM runtime is 8.36 KiB gzipped and 12.7x faster than sql.js."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://actobase.com/"}, {"@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://actobase.com/use-cases/"}, {"@type": "ListItem", "position": 3, "name": "Postgres Migration", "item": "https://actobase.com/use-cases/postgres-migration/"}]}</script>
 <style>
 .cg-wrap { max-width: 980px; margin: 0 auto; padding: 20px 20px 64px; font-family: var(--font-sans, Inter, system-ui, -apple-system, sans-serif); line-height: 1.6; color: var(--text, #f4f4f5); }
@@ -79,14 +79,14 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
   <div class="cg-bc"><a href="/">Home</a> / <a href="/use-cases/">Use Cases</a> / <span>Postgres Migration</span></div>
   <main>
     <h1>Postgres Migration</h1>
-    <div class="cg-tldr"><strong>Summary:</strong> Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship postgres migration without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.</div>
+    <div class="cg-tldr"><strong>Summary:</strong> Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship Postgres migration without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.</div>
     
 <section class="cg-section"><h2>Architecture</h2><p>Structured SQL import pipeline preserving strict types, keys, and multi-tenant isolation rules.</p></section>
 <section class="cg-section">
   <h2>Verified benchmark highlights</h2>
   <ul>
     <li>43-query web analytics suite: 3.88x total wall speedup (41/43 wins), 5.56x compression</li>
-    <li>100-group aggregations: 5.37x vs DuckDB, 14.54x vs Polars</li>
+    <li>100M-row grouped analytics: 5.37x vs DuckDB (4.45 s vs 23.90 s), 14.54x vs Polars</li>
     <li>Binary wire protocol: 2687.4x faster decode than JSON (74.27 GB/s)</li>
     <li>SQL verification: 210786 passed statements (100.0% parity)</li>
   </ul>
@@ -94,7 +94,7 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
 <section class="cg-section"><h2>10-second quickstart</h2><pre><code>curl -fsSL https://actobase.com/install.sh | sh
 actobase signup --instant
 actobase query "SELECT 1"</code></pre></section>
-    <section class="cg-section"><h2>Frequently asked questions</h2><div class="cg-faq"><h3>Does Actobase handle postgres migration in production?</h3><p>Yes. Actobase passes 120 fault-injection chaos seeds and verifies 403 formal model theorems across 11 pillars.</p></div><div class="cg-faq"><h3>How do I size costs for this workload?</h3><p>Use the live Cloud Calculator. Flat tiers begin at $29/mo with $0 per-viewer dashboards.</p></div><div class="cg-faq"><h3>Can I run queries locally or at the edge?</h3><p>Yes. The browser/edge WASM runtime is 8.36 KiB gzipped and 12.7x faster than sql.js.</p></div></section>
+    <section class="cg-section"><h2>Frequently asked questions</h2><div class="cg-faq"><h3>Does Actobase handle Postgres migration in production?</h3><p>Yes. Actobase passes 120 fault-injection chaos seeds and verifies 403 formal model theorems across 11 pillars.</p></div><div class="cg-faq"><h3>How do I size costs for this workload?</h3><p>Use the live Cloud Calculator. Flat tiers begin at $29/mo with $0 per-viewer dashboards.</p></div><div class="cg-faq"><h3>Can I run queries locally or at the edge?</h3><p>Yes. The browser/edge WASM runtime is 8.36 KiB gzipped and 12.7x faster than sql.js.</p></div></section>
     <section class="cg-section">
       <a class="cg-cta" href="/docs/quickstart">Start in 10 seconds</a>
       <a class="cg-cta cg-cta-alt" href="/calculator">Estimate cloud savings</a>

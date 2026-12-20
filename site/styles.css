@@ -579,17 +579,36 @@ html[data-theme="light"] .cmd-s {
   overflow: hidden;
 }
 
+/* Pre-paint route switching & Zero-CLS containment */
+html[data-route="docs"] #top { display: none; }
+html[data-route="docs"] #docs-view,
+html[data-route="docs"] #docs-view[hidden] { display: block; }
+html[data-route="bi"] #pricing-calculator-root { display: none; }
+html[data-route="bi"] #bi-calculator-root,
+html[data-route="bi"] #bi-calculator-root[hidden] { display: block; }
+.calc-mount {
+  min-height: 760px;
+  contain: layout style;
+}
+.cm-val, .kpi-big, .price-amt, .cap-metric, .ck-val, .hbar-val {
+  font-variant-numeric: tabular-nums;
+}
+
 .arch-svg {
   width: 100%;
   max-width: 100%;
   height: auto;
   display: block;
 }
+.arch-svg-horizontal {
+  aspect-ratio: 1120 / 264;
+}
 
 .arch-svg-vertical {
   display: none;
   max-width: 440px;
   margin: 0 auto;
+  aspect-ratio: 360 / 668;
 }
 
 @media (max-width: 899px) {
@@ -633,6 +652,7 @@ html[data-theme="light"] .cmd-s {
   width: 100%;
   height: auto;
   display: block;
+  aspect-ratio: 320 / 76;
 }
 
 .bento-num {
@@ -756,6 +776,7 @@ html[data-theme="light"] .cmd-s {
   display: flex;
   flex-direction: column;
   gap: 32px;
+  contain: layout style;
 }
 
 .bench-chapter {
@@ -1528,8 +1549,9 @@ html[data-theme="light"] .hbar-track {
 
 /* Documentation Hub (/docs/*) */
 .docs-view {
-  min-height: calc(100vh - 140px);
+  min-height: 100vh;
   padding: 28px 0 64px;
+  contain: layout style;
 }
 
 .docs-shell {

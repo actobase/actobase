@@ -13,9 +13,9 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Actobase vs Snowflake — Benchmarks &amp; Pricing" />
 <meta name="twitter:description" content="Compare Actobase vs Snowflake (Cloud Data Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo." />
-<link rel="stylesheet" href="/styles.css?v=20261220-v210" />
+<link rel="stylesheet" href="/styles.css?v=20261220-v212" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Actobase", "applicationCategory": "DatabaseApplication", "operatingSystem": "Linux, WebAssembly", "url": "https://actobase.com/vs/snowflake/", "offers": {"@type": "Offer", "price": "29", "priceCurrency": "USD"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When should I choose Snowflake instead of Actobase?", "acceptedAnswer": {"@type": "Answer", "text": "Enterprise governance, multi-cloud data sharing, and broad partner ecosystem."}}, {"@type": "Question", "name": "How fast is Actobase compared to analytical baselines?", "acceptedAnswer": {"@type": "Answer", "text": "In verified benchmarks, Actobase runs 100-group totals 5.37x faster than DuckDB and achieves 3.88x wall-time speedup on the 43-query web analytics suite."}}, {"@type": "Question", "name": "How much does Actobase cost?", "acceptedAnswer": {"@type": "Answer", "text": "Managed tiers start at $29/mo Starter, $149/mo Pro, and $699/mo Dedicated, with $0 per-viewer dashboards."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When should I choose Snowflake instead of Actobase?", "acceptedAnswer": {"@type": "Answer", "text": "Enterprise governance, multi-cloud data sharing, and broad partner ecosystem."}}, {"@type": "Question", "name": "How fast is Actobase compared to analytical baselines?", "acceptedAnswer": {"@type": "Answer", "text": "In verified benchmarks, Actobase runs 100M-row grouped analytics 5.37x faster than DuckDB (4.45 s vs 23.90 s) and achieves 3.88x wall-time speedup on the 43-query web analytics suite."}}, {"@type": "Question", "name": "How much does Actobase cost?", "acceptedAnswer": {"@type": "Answer", "text": "Managed tiers start at $29/mo Starter, $149/mo Pro, and $699/mo Dedicated, with $0 per-viewer dashboards."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://actobase.com/"}, {"@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://actobase.com/vs/"}, {"@type": "ListItem", "position": 3, "name": "Snowflake", "item": "https://actobase.com/vs/snowflake/"}]}</script>
 <style>
 .cg-wrap { max-width: 980px; margin: 0 auto; padding: 20px 20px 64px; font-family: var(--font-sans, Inter, system-ui, -apple-system, sans-serif); line-height: 1.6; color: var(--text, #f4f4f5); }
@@ -79,7 +79,7 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
   <div class="cg-bc"><a href="/">Home</a> / <a href="/vs/">Comparisons</a> / <span>Snowflake</span></div>
   <main>
     <h1>Actobase vs Snowflake</h1>
-    <div class="cg-tldr"><strong>Summary:</strong> Actobase and Snowflake both serve demanding data workloads, but take different architectural paths. Snowflake excels as a cloud data warehouse, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.</div>
+    <div class="cg-tldr"><strong>Summary:</strong> Actobase and Snowflake both serve demanding data workloads, but take different architectural paths. Snowflake excels as a cloud data warehouse, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster on 100M-row grouped analytics (4.45 s vs DuckDB 23.90 s) and 3.88x faster 43-query analytics than DuckDB baselines.</div>
     
 <section class="cg-section">
   <h2>Side-by-side overview</h2>
@@ -87,7 +87,7 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
     <thead><tr><th>Dimension</th><th>Actobase</th><th>Snowflake</th></tr></thead>
     <tbody>
       <tr><td>Category</td><td>Unified OLTP + OLAP + BI</td><td>Cloud Data Warehouse</td></tr>
-      <tr><td>Analytical speedup</td><td>5.37x vs DuckDB (100-group)</td><td>Baseline / separate stack</td></tr>
+      <tr><td>Analytical speedup</td><td>5.37x vs DuckDB (100M-row grouped analytics)</td><td>Baseline / separate stack</td></tr>
       <tr><td>Wire protocol</td><td>HTTP/3 binary (2687.4x vs JSON)</td><td>Engine-specific</td></tr>
       <tr><td>Browser / edge WASM</td><td>8.36 KiB gzipped</td><td>Varies / server-only</td></tr>
       <tr><td>Built-in BI viewers</td><td>$0 per viewer</td><td>Often add-on license</td></tr>
@@ -103,7 +103,7 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
   <h2>Migration path</h2>
   <p>Unload Snowflake stages to Parquet and sync incrementally via SQL or the Python SDK.</p>
 </section>
-    <section class="cg-section"><h2>Frequently asked questions</h2><div class="cg-faq"><h3>When should I choose Snowflake instead of Actobase?</h3><p>Enterprise governance, multi-cloud data sharing, and broad partner ecosystem.</p></div><div class="cg-faq"><h3>How fast is Actobase compared to analytical baselines?</h3><p>In verified benchmarks, Actobase runs 100-group totals 5.37x faster than DuckDB and achieves 3.88x wall-time speedup on the 43-query web analytics suite.</p></div><div class="cg-faq"><h3>How much does Actobase cost?</h3><p>Managed tiers start at $29/mo Starter, $149/mo Pro, and $699/mo Dedicated, with $0 per-viewer dashboards.</p></div></section>
+    <section class="cg-section"><h2>Frequently asked questions</h2><div class="cg-faq"><h3>When should I choose Snowflake instead of Actobase?</h3><p>Enterprise governance, multi-cloud data sharing, and broad partner ecosystem.</p></div><div class="cg-faq"><h3>How fast is Actobase compared to analytical baselines?</h3><p>In verified benchmarks, Actobase runs 100M-row grouped analytics 5.37x faster than DuckDB (4.45 s vs 23.90 s) and achieves 3.88x wall-time speedup on the 43-query web analytics suite.</p></div><div class="cg-faq"><h3>How much does Actobase cost?</h3><p>Managed tiers start at $29/mo Starter, $149/mo Pro, and $699/mo Dedicated, with $0 per-viewer dashboards.</p></div></section>
     <section class="cg-section">
       <a class="cg-cta" href="/docs/quickstart">Start in 10 seconds</a>
       <a class="cg-cta cg-cta-alt" href="/calculator">Estimate cloud savings</a>

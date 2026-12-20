@@ -1998,6 +1998,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     const mainEl = document.getElementById("top");
     const docsEl = document.getElementById("docs-view");
     if (info.docsPath && docsEl && typeof window !== "undefined" && window.ActobaseDocs) {
+      document.documentElement.dataset.route = "docs";
       if (mainEl) mainEl.hidden = true;
       docsEl.hidden = false;
       window.ActobaseDocs.renderDocsView(docsEl, info.docsPath, (p) => {
@@ -2007,6 +2008,13 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       return;
     }
+    document.documentElement.dataset.route =
+      route === "/calculator/bi" ? "bi" :
+      route === "/calculator" ? "calculator" :
+      route === "/pricing" ? "pricing" :
+      route === "/benchmarks" || route.indexOf("/benchmarks/") === 0 ? "benchmarks" :
+      route === "/architecture" ? "architecture" :
+      route === "/quickstart" ? "quickstart" : "home";
     if (docsEl) docsEl.hidden = true;
     if (mainEl) mainEl.hidden = false;
     if (info.calcMode) {
@@ -2210,7 +2218,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
 
     const benchPromise = (async () => {
       try {
-        const resp = await fetch("/bench_data.json?v=20261220-v200", { cache: "no-cache" });
+        const resp = await fetch("/bench_data.json?v=20261220-v212", { cache: "no-cache" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         state.data = await resp.json();
         renderHeroAndStatic(state.data);

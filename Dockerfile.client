@@ -1,10 +1,10 @@
 # Minimal OCI-labeled container image for the Actobase CLI & Python SDK (MIT).
-# Build: docker build -f Dockerfile.client -t ghcr.io/actobase/actobase:2.1.1 .
+# Build: docker build -f Dockerfile.client -t ghcr.io/actobase/actobase:2.1.2 .
 FROM python:3.13-slim
 
 LABEL org.opencontainers.image.title="Actobase CLI & SDK" \
       org.opencontainers.image.description="Unified cloud database CLI, ACTOWIRE v1 binary codec, LocalDevShim, and Python SDK for Actobase." \
-      org.opencontainers.image.version="2.1.1" \
+      org.opencontainers.image.version="2.1.2" \
       org.opencontainers.image.url="https://actobase.com" \
       org.opencontainers.image.documentation="https://actobase.com/docs" \
       org.opencontainers.image.source="https://github.com/actobase/actobase" \

@@ -21,12 +21,12 @@
 - [Actobase vs BigQuery](https://actobase.com/vs/bigquery/): Compare Actobase vs BigQuery (Serverless Cloud Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs PostgreSQL](https://actobase.com/vs/postgres/): Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs Supabase](https://actobase.com/vs/supabase/): Compare Actobase vs Supabase (Backend-as-a-Service): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Neon](https://actobase.com/vs/neon/): Compare Actobase vs Neon (Serverless PostgreSQL): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Neon](https://actobase.com/vs/neon/): Compare Actobase vs Neon (Serverless PostgreSQL Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs PlanetScale](https://actobase.com/vs/planetscale/): Compare Actobase vs PlanetScale (Managed Relational Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs Turso](https://actobase.com/vs/turso/): Compare Actobase vs Turso (Edge SQLite Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs CockroachDB](https://actobase.com/vs/cockroachdb/): Compare Actobase vs CockroachDB (Distributed SQL Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs Databricks](https://actobase.com/vs/databricks/): Compare Actobase vs Databricks (Lakehouse Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
-- [Actobase vs Vercel](https://actobase.com/vs/vercel/): Compare Actobase vs Vercel (Frontend & Edge Hosting): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Vercel](https://actobase.com/vs/vercel/): Compare Actobase vs Vercel (Frontend and Edge Hosting Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs TimescaleDB](https://actobase.com/vs/timescaledb/): Compare Actobase vs TimescaleDB (Time-Series PostgreSQL Extension): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs SingleStore](https://actobase.com/vs/singlestore/): Compare Actobase vs SingleStore (Distributed HTAP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 - [Actobase vs MongoDB](https://actobase.com/vs/mongodb/): Compare Actobase vs MongoDB (Document Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
@@ -43,19 +43,19 @@
 - [AI Agent Backends](https://actobase.com/use-cases/ai-agent-backends/): Give autonomous agents instant millisecond database provisioning, strict API contracts, and compact binary responses. Verified benchmarks, architecture, and API contract notes.
 
 ## Guides
-- [Migrate from Supabase](https://actobase.com/guides/migrate-from-supabase/): Practical guide to migrate from supabase: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
-- [Migrate from ClickHouse](https://actobase.com/guides/migrate-from-clickhouse/): Practical guide to migrate from clickhouse: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
-- [Migrate from PostgreSQL](https://actobase.com/guides/migrate-from-postgres/): Practical guide to migrate from postgresql: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
-- [Migrate from DuckDB](https://actobase.com/guides/migrate-from-duckdb/): Practical guide to migrate from duckdb: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
-- [Migrate from Snowflake](https://actobase.com/guides/migrate-from-snowflake/): Practical guide to migrate from snowflake: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
-- [Use the HTTP/3 SQL API](https://actobase.com/guides/http3-sql-api/): Practical guide to use the http/3 sql api: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
-- [Post-Quantum TLS Setup](https://actobase.com/guides/post-quantum-database-security/): Practical guide to post-quantum tls setup: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
-- [Zero-DDL Schema Inference](https://actobase.com/guides/zero-ddl-schema-inference/): Practical guide to zero-ddl schema inference: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from Supabase](https://actobase.com/guides/migrate-from-supabase/): Practical guide to migrate from Supabase: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from ClickHouse](https://actobase.com/guides/migrate-from-clickhouse/): Practical guide to migrate from ClickHouse: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from PostgreSQL](https://actobase.com/guides/migrate-from-postgres/): Practical guide to migrate from PostgreSQL: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from DuckDB](https://actobase.com/guides/migrate-from-duckdb/): Practical guide to migrate from DuckDB: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from Snowflake](https://actobase.com/guides/migrate-from-snowflake/): Practical guide to migrate from Snowflake: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Use the HTTP/3 SQL API](https://actobase.com/guides/http3-sql-api/): Practical guide to use the HTTP/3 SQL API: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Post-Quantum TLS Setup](https://actobase.com/guides/post-quantum-database-security/): Practical guide to post-quantum TLS setup: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Zero-DDL Schema Inference](https://actobase.com/guides/zero-ddl-schema-inference/): Practical guide to zero-DDL schema inference: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
 
 ## Packages & Registries
-- [GitHub — actobase/actobase](https://actobase.com/registry/github-actobase): Install GitHub — actobase/actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
-- [npm — @actobase/sdk](https://actobase.com/registry/npm-actobase-sdk): Install npm — @actobase/sdk v2.1.1: official package metadata, verification command, and documentation links for Actobase.
-- [PyPI — actobase](https://actobase.com/registry/pypi-actobase): Install PyPI — actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
-- [crates.io — actobase](https://actobase.com/registry/crates-actobase): Install crates.io — actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
-- [pkg.go.dev — actobase-go](https://actobase.com/registry/go-pkg-actobase): Install pkg.go.dev — actobase-go v2.1.1: official package metadata, verification command, and documentation links for Actobase.
-- [GHCR — ghcr.io/actobase/actobase](https://actobase.com/registry/docker-ghcr-actobase): Install GHCR — ghcr.io/actobase/actobase v2.1.1: official package metadata, verification command, and documentation links for Actobase.
+- [GitHub — actobase/actobase](https://actobase.com/registry/github-actobase): Install GitHub — actobase/actobase v2.1.2: official package metadata, verification command, and documentation links for Actobase.
+- [npm — @actobase/sdk](https://actobase.com/registry/npm-actobase-sdk): Install npm — @actobase/sdk v2.1.2: official package metadata, verification command, and documentation links for Actobase.
+- [PyPI — actobase](https://actobase.com/registry/pypi-actobase): Install PyPI — actobase v2.1.2: official package metadata, verification command, and documentation links for Actobase.
+- [crates.io — actobase](https://actobase.com/registry/crates-actobase): Install crates.io — actobase v2.1.2: official package metadata, verification command, and documentation links for Actobase.
+- [pkg.go.dev — actobase-go](https://actobase.com/registry/go-pkg-actobase): Install pkg.go.dev — actobase-go v2.1.2: official package metadata, verification command, and documentation links for Actobase.
+- [GHCR — ghcr.io/actobase/actobase](https://actobase.com/registry/docker-ghcr-actobase): Install GHCR — ghcr.io/actobase/actobase v2.1.2: official package metadata, verification command, and documentation links for Actobase.

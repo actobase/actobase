@@ -16,7 +16,10 @@
   <meta name="twitter:description" content="Replace Postgres, analytics warehouses, vector stores, app hosting, and Power BI with one self-tuning platform: 3.4 ms loads and $0/viewer BI.">
   <meta name="theme-color" content="#08080a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/styles.css?v=20261220-v210">
+  <link rel="stylesheet" href="/styles.css?v=20261220-v212">
+  <script>
+  (function(){var r=document.documentElement;try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")r.dataset.theme=t;}catch(_){}var p=location.pathname.replace(/\/+$/,"")||"/";r.dataset.route=p==="/docs"||p.indexOf("/docs/")===0?"docs":p==="/calculator/bi"?"bi":p==="/calculator"?"calculator":p==="/pricing"?"pricing":p==="/benchmarks"||p.indexOf("/benchmarks/")===0?"benchmarks":p==="/architecture"?"architecture":p==="/quickstart"?"quickstart":"home";})();
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -117,13 +120,55 @@
               <pre class="console-cmd"><code id="hero-cmd"><span class="cmd-p">$</span> curl -fsSL https://actobase.com/install.sh | sh
 <span class="cmd-p">$</span> actobase init
 <span class="cmd-p">$</span> actobase sql <span class="cmd-s">"SELECT 42 AS answer"</span></code></pre>
-              <div id="hero-console-metrics" class="console-metrics"></div>
+              <div id="hero-console-metrics" class="console-metrics">
+                <div class="cm-cell">
+                  <div class="cm-label">Real-World Analytics</div>
+                  <div class="cm-val hot">3.88× faster</div>
+                  <div class="cm-sub">All 43 web-traffic SQL queries vs DuckDB (up to 32.7× on heavy aggregations)</div>
+                </div>
+                <div class="cm-cell">
+                  <div class="cm-label">AI &amp; Semantic Search</div>
+                  <div class="cm-val gold">56.7K QPS</div>
+                  <div class="cm-sub">100K 768-dim vectors at 99.7% recall · no separate vector DB</div>
+                </div>
+                <div class="cm-cell">
+                  <div class="cm-label">Built-In BI</div>
+                  <div class="cm-val ">$0 / viewer</div>
+                  <div class="cm-sub">Live SQL dashboards &amp; editable PowerPoint exports—zero ETL pipeline</div>
+                </div>
+                <div class="cm-cell">
+                  <div class="cm-label">Verified Safety</div>
+                  <div class="cm-val ">403 checks</div>
+                  <div class="cm-sub">Mathematically checked transactions, recovery &amp; isolation (0 unproved)</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 4 Interactive Headline KPI Cards -->
-        <div id="kpi-strip" class="kpi-strip" aria-label="Headline performance metrics"></div>
+        <div id="kpi-strip" class="kpi-strip" aria-label="Headline performance metrics">
+          <div class="kpi-cell" data-kpi-idx="0">
+            <div class="kpi-tag">Web-Traffic Analytics</div>
+            <div class="kpi-big">3.88<span>×</span></div>
+            <div class="kpi-desc">Faster than DuckDB across all 43 real-world SQL queries (202.46 ms vs 785.63 ms)</div>
+          </div>
+          <div class="kpi-cell" data-kpi-idx="1">
+            <div class="kpi-tag">Same-Node Page Load</div>
+            <div class="kpi-big">3.4<span> ms</span></div>
+            <div class="kpi-desc">10-query app page load on one server—vs 15–110 ms over the cloud network</div>
+          </div>
+          <div class="kpi-cell" data-kpi-idx="2">
+            <div class="kpi-tag">AI Search &amp; Graphs</div>
+            <div class="kpi-big">56.7K<span> QPS</span></div>
+            <div class="kpi-desc">38.7K uncached CPU · 47.4K GPU exact · 3,736× graph lookups</div>
+          </div>
+          <div class="kpi-cell" data-kpi-idx="3">
+            <div class="kpi-tag">Verified Core &amp; Edge</div>
+            <div class="kpi-big">403<span> Checks</span></div>
+            <div class="kpi-desc">11 verified protocol models · 29.3 KiB zero-import Edge WebAssembly</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -165,7 +210,7 @@
         <!-- Dual-Orientation Responsive SVG System Topology (Horizontal on Desktop/Landscape, Vertical on Mobile/Portrait — ZERO horizontal scroll) -->
         <div class="arch-banner" aria-label="Actobase unified multi-model architecture">
           <!-- Horizontal Topology (>= 900px) -->
-          <svg class="arch-svg arch-svg-horizontal" viewBox="0 0 1120 264" role="img" aria-label="Unified Actobase engine serving SQL, transactions, graph, vector, and AI agents over 6-protocol networking and live reactive streams">
+          <svg class="arch-svg arch-svg-horizontal" viewBox="0 0 1120 264" width="1120" height="264" role="img" aria-label="Unified Actobase engine serving SQL, transactions, graph, vector, and AI agents over 6-protocol networking and live reactive streams">
             <defs>
               <linearGradient id="actoCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"></stop>
@@ -251,7 +296,7 @@
           </svg>
 
           <!-- Vertical Portrait Topology (< 900px — purpose-built top-to-bottom flow, ZERO horizontal scroll) -->
-          <svg class="arch-svg arch-svg-vertical" viewBox="0 0 360 668" role="img" aria-label="Vertical unified Actobase architecture diagram">
+          <svg class="arch-svg arch-svg-vertical" viewBox="0 0 360 668" width="360" height="668" role="img" aria-label="Vertical unified Actobase architecture diagram">
             <defs>
               <linearGradient id="actoCoreGradV" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"></stop>
@@ -341,7 +386,7 @@
           <article class="persona-card">
             <div>
               <div class="persona-micro" aria-hidden="true">
-                <svg viewBox="0 0 320 76" class="micro-svg">
+                <svg viewBox="0 0 320 76" width="320" height="76" class="micro-svg">
                   <rect x="6" y="8" width="66" height="16" rx="3" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
                   <text x="39" y="19" text-anchor="middle" fill="var(--text-dim)" font-size="8.5" font-family="var(--font-mono)">OLTP</text>
                   <rect x="6" y="30" width="66" height="16" rx="3" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
@@ -374,7 +419,7 @@
           <article class="persona-card">
             <div>
               <div class="persona-micro" aria-hidden="true">
-                <svg viewBox="0 0 320 76" class="micro-svg">
+                <svg viewBox="0 0 320 76" width="320" height="76" class="micro-svg">
                   <rect x="6" y="12" width="84" height="52" rx="6" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
                   <text x="48" y="32" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="var(--font-mono)">ROW</text>
                   <text x="48" y="48" text-anchor="middle" fill="var(--gold)" font-size="9" font-family="var(--font-mono)">HOT/COLD</text>
@@ -408,7 +453,7 @@
           <article class="persona-card">
             <div>
               <div class="persona-micro" aria-hidden="true">
-                <svg viewBox="0 0 320 76" class="micro-svg">
+                <svg viewBox="0 0 320 76" width="320" height="76" class="micro-svg">
                   <rect x="6" y="16" width="88" height="44" rx="7" fill="var(--bg-elev)" stroke="var(--border-strong)"></rect>
                   <text x="50" y="35" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700" font-family="var(--font-mono)">AI AGENT</text>
                   <text x="50" y="49" text-anchor="middle" fill="var(--text-dim)" font-size="8.5" font-family="var(--font-mono)">MCP / SDK</text>
@@ -570,7 +615,76 @@
           </p>
         </div>
 
-        <div id="pricing-grid" class="pricing-grid"></div>
+        <div id="pricing-grid" class="pricing-grid">
+          <article class="price-card ">
+            <div>
+              <div class="price-top">
+                <span class="price-name">Free Sandbox</span>
+                <span class="pill ">Instant</span>
+              </div>
+              <div class="price-amt">$0 <span>/ forever</span></div>
+              <p class="price-sub">Instant cloud database &amp; API key in 0.64 ms (586 B).</p>
+              <ul class="price-list">
+                <li>Drop-in SQL, AI vector search &amp; graph queries</li>
+                <li>Zero-dependency Python, TS, Rust, Go &amp; C SDKs</li>
+                <li>Built-in BI Preview (3 live charts + SVG export)</li>
+                <li>8.36 KiB gzipped micro WebAssembly runtime</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="install">Start Free</button>
+          </article>
+          <article class="price-card ">
+            <div>
+              <div class="price-top">
+                <span class="price-name">Starter</span>
+                <span class="pill ">Production</span>
+              </div>
+              <div class="price-amt">$29 <span>/ mo</span></div>
+              <p class="price-sub">Always-on encrypted cloud database for growing products.</p>
+              <ul class="price-list">
+                <li>Fast HTTP/3 + zero-copy binary wire (2,687× faster than JSON)</li>
+                <li>Per-customer row isolation (10/10 attack tests blocked)</li>
+                <li>Live data change streams (84 µs p50)</li>
+                <li>Schema changes with zero downtime</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="install">Start Starter Plan</button>
+          </article>
+          <article class="price-card is-featured">
+            <div>
+              <div class="price-top">
+                <span class="price-name">Pro</span>
+                <span class="pill pill-hot">Most Popular</span>
+              </div>
+              <div class="price-amt">$149 <span>/ mo</span></div>
+              <p class="price-sub">Self-tuning platform for high-traffic apps and AI workloads.</p>
+              <ul class="price-list">
+                <li>Automatic indexing, layout &amp; storage tiering</li>
+                <li>Bank-grade serializable transactions + live analytics</li>
+                <li>Built-in vector search &amp; graph queries</li>
+                <li>Drop-in Postgres wire v3.0 (libpq, Bun SQL)</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm btn-block" data-jump-qs="install">Scale with Pro</button>
+          </article>
+          <article class="price-card ">
+            <div>
+              <div class="price-top">
+                <span class="price-name">Dedicated</span>
+                <span class="pill ">GPU &amp; Enterprise</span>
+              </div>
+              <div class="price-amt">$699 <span>/ mo</span></div>
+              <p class="price-sub">Single-tenant isolated compute with GPU acceleration.</p>
+              <ul class="price-list">
+                <li>GPU exact vector search (47.4K QPS, 100% recall)</li>
+                <li>0.69 ms aggregations over 100M rows</li>
+                <li>403-theorem formal verification audit pack</li>
+                <li>Custom retention, SLAs &amp; VPC peering</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm btn-block" data-jump-qs="agent">Provision Dedicated</button>
+          </article>
+        </div>
 
         <!-- BUILT-IN BI & MANAGEMENT CONSOLE TIER STRIP -->
         <div class="bi-pricing-wrap">
@@ -674,7 +788,9 @@
             </div>
             <button id="qs-copy" class="btn btn-ghost btn-sm" type="button">Copy</button>
           </div>
-          <pre id="qs-code" class="qs-pre"></pre>
+          <pre id="qs-code" class="qs-pre">curl -fsSL https://actobase.com/install.sh | sh
+actobase init
+actobase sql "SELECT 42 AS answer"</pre>
         </div>
       </div>
     </section>
@@ -707,9 +823,9 @@
     </div>
   </footer>
 
-  <script src="/pricing-calc.js?v=20261220-v200"></script>
-  <script src="/bi-calc.js?v=20261220-v200"></script>
-  <script src="/docs.js?v=20261220-v200"></script>
-  <script src="/app.js?v=20261220-v200"></script>
+  <script src="/pricing-calc.js?v=20261220-v212"></script>
+  <script src="/bi-calc.js?v=20261220-v212"></script>
+  <script src="/docs.js?v=20261220-v212"></script>
+  <script src="/app.js?v=20261220-v212"></script>
 </body>
 </html>

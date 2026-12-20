@@ -4,17 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Real-Time Analytics with Actobase — Fast SQL Platform</title>
-<meta name="description" content="Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture." />
+<meta name="description" content="Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture, and migration notes." />
 <link rel="canonical" href="https://actobase.com/use-cases/real-time-analytics/" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="Real-Time Analytics with Actobase — Fast SQL Platform" />
-<meta property="og:description" content="Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture." />
+<meta property="og:description" content="Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture, and migration notes." />
 <meta property="og:url" content="https://actobase.com/use-cases/real-time-analytics/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Real-Time Analytics with Actobase — Fast SQL Platform" />
-<meta name="twitter:description" content="Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture." />
-<link rel="stylesheet" href="/styles.css?v=20261220-v210" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Real-Time Analytics", "description": "Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture.", "url": "https://actobase.com/use-cases/real-time-analytics/"}</script>
+<meta name="twitter:description" content="Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture, and migration notes." />
+<link rel="stylesheet" href="/styles.css?v=20261220-v212" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Real-Time Analytics", "description": "Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture, and migration notes.", "url": "https://actobase.com/use-cases/real-time-analytics/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Actobase handle real-time analytics in production?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Actobase passes 120 fault-injection chaos seeds and verifies 403 formal model theorems across 11 pillars."}}, {"@type": "Question", "name": "How do I size costs for this workload?", "acceptedAnswer": {"@type": "Answer", "text": "Use the live Cloud Calculator. Flat tiers begin at $29/mo with $0 per-viewer dashboards."}}, {"@type": "Question", "name": "Can I run queries locally or at the edge?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The browser/edge WASM runtime is 8.36 KiB gzipped and 12.7x faster than sql.js."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://actobase.com/"}, {"@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://actobase.com/use-cases/"}, {"@type": "ListItem", "position": 3, "name": "Real-Time Analytics", "item": "https://actobase.com/use-cases/real-time-analytics/"}]}</script>
 <style>
@@ -81,12 +81,12 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
     <h1>Real-Time Analytics</h1>
     <div class="cg-tldr"><strong>Summary:</strong> Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship real-time analytics without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.</div>
     
-<section class="cg-section"><h2>Architecture</h2><p>Columnar compression with zone-map pruning, vectorized execution, and binary HTTP/3 transport.</p></section>
+<section class="cg-section"><h2>Architecture</h2><p>Columnar compression with min-max pruning, vectorized execution, and binary HTTP/3 transport.</p></section>
 <section class="cg-section">
   <h2>Verified benchmark highlights</h2>
   <ul>
     <li>43-query web analytics suite: 3.88x total wall speedup (41/43 wins), 5.56x compression</li>
-    <li>100-group aggregations: 5.37x vs DuckDB, 14.54x vs Polars</li>
+    <li>100M-row grouped analytics: 5.37x vs DuckDB (4.45 s vs 23.90 s), 14.54x vs Polars</li>
     <li>Binary wire protocol: 2687.4x faster decode than JSON (74.27 GB/s)</li>
     <li>SQL verification: 210786 passed statements (100.0% parity)</li>
   </ul>

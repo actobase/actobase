@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "repository": "actobase/actobase",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "One database & app platform for analytics, ACID transactions, vector search, graphs, built-in $0/viewer BI, instant DB branches, and AI agents. MIT SDK, CLI, wire spec & repro harness.",
   "homepage": "https://actobase.com",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@actobase/sdk",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Zero-dependency JavaScript/TypeScript SDK for Actobase Cloud with ACTOWIRE v1 binary columnar codec and optional local WebAssembly mode.",
   "type": "module",
   "license": "MIT",

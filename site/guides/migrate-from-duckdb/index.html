@@ -4,17 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Migrate from DuckDB — Step-by-Step Actobase Guide</title>
-<meta name="description" content="Practical guide to migrate from duckdb: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase." />
+<meta name="description" content="Practical guide to migrate from DuckDB: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase." />
 <link rel="canonical" href="https://actobase.com/guides/migrate-from-duckdb/" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="Migrate from DuckDB — Step-by-Step Actobase Guide" />
-<meta property="og:description" content="Practical guide to migrate from duckdb: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase." />
+<meta property="og:description" content="Practical guide to migrate from DuckDB: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase." />
 <meta property="og:url" content="https://actobase.com/guides/migrate-from-duckdb/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Migrate from DuckDB — Step-by-Step Actobase Guide" />
-<meta name="twitter:description" content="Practical guide to migrate from duckdb: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase." />
-<link rel="stylesheet" href="/styles.css?v=20261220-v210" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrate from DuckDB", "description": "Practical guide to migrate from duckdb: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.", "url": "https://actobase.com/guides/migrate-from-duckdb/"}</script>
+<meta name="twitter:description" content="Practical guide to migrate from DuckDB: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase." />
+<link rel="stylesheet" href="/styles.css?v=20261220-v212" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrate from DuckDB", "description": "Practical guide to migrate from DuckDB: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.", "url": "https://actobase.com/guides/migrate-from-duckdb/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which SDKs are supported?", "acceptedAnswer": {"@type": "Answer", "text": "Python, TypeScript/JavaScript, Rust, and Go SDKs share the same binary columnar wire format."}}, {"@type": "Question", "name": "Is migration reversible?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Keep your source read-only during parallel verification and switch only after exact parity checks pass."}}, {"@type": "Question", "name": "Where can I check API contracts?", "acceptedAnswer": {"@type": "Answer", "text": "Browse the live OpenAPI specification and interactive docs at /docs."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://actobase.com/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://actobase.com/guides/"}, {"@type": "ListItem", "position": 3, "name": "Migrate from DuckDB", "item": "https://actobase.com/guides/migrate-from-duckdb/"}]}</script>
 <style>
@@ -79,7 +79,7 @@ a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-
   <div class="cg-bc"><a href="/">Home</a> / <a href="/guides/">Guides</a> / <span>Migrate from DuckDB</span></div>
   <main>
     <h1>Migrate from DuckDB</h1>
-    <div class="cg-tldr"><strong>Summary:</strong> This guide explains how to migrate from duckdb using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.</div>
+    <div class="cg-tldr"><strong>Summary:</strong> This guide explains how to migrate from DuckDB using the Actobase CLI v2.1.2 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.</div>
     
 <section class="cg-section"><h2>Prerequisites</h2><p>Local <code>.duckdb</code> database file and Actobase CLI (<code>v2.0.0</code>).</p></section>
 <section class="cg-section"><h2>Steps</h2><ol><li>Run <code>COPY table TO &#x27;table.parquet&#x27; (FORMAT PARQUET)</code> for each table.</li><li>Upload tables to Actobase using the Python SDK or CLI import command.</li><li>Confirm identical query outputs across analytical group-by and join workloads.</li></ol></section>
