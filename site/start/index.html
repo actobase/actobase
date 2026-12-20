@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start Free — Instant Live Browser Workspace · Actobase</title>
+  <meta name="description" content="Launch a live Actobase cloud SQL workspace in one click with zero signup form. Run SQL, load sample data, inspect results, and transition seamlessly to CLI, SDKs, or AI agents.">
+  <link rel="canonical" href="https://actobase.com/start/">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/start/start.css?v=20261220-v251">
+</head>
+<body>
+  <header class="st-topbar">
+    <div class="st-topbar-inner">
+      <a class="st-brand" href="/">
+        <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <polygon points="14,2 26,24 20.5,24 14,11.6 7.5,24 2,24" fill="var(--accent)"></polygon>
+          <rect x="10.5" y="19.5" width="7" height="3" rx="1" fill="var(--gold)"></rect>
+        </svg>
+        <span>actobase<span class="st-dot">.</span></span>
+      </a>
+      <nav class="st-nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/bi/">Live BI</a>
+        <a href="/docs">Docs</a>
+        <a href="/pricing">Pricing</a>
+      </nav>
+      <div class="st-topbar-actions">
+        <button id="st-theme-toggle" class="st-btn st-btn-ghost st-btn-sm" type="button" aria-label="Toggle color theme">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="st-wrap">
+    <section class="st-hero">
+      <div class="st-hero-copy">
+        <div class="st-eyebrow">Zero-Form Instant Workspace</div>
+        <h1>Launch a live database in one click.</h1>
+        <p>Start running real SQL right in your browser on the Free Sandbox—then move the exact same project and schema to CLI, SDKs, AI agents, or the full console whenever you are ready.</p>
+      </div>
+      <div class="st-mode-badge" id="st-mode-badge" aria-live="polite">Ready to launch</div>
+    </section>
+
+    <div id="st-status-banner" class="st-banner" role="status" aria-live="polite">
+      Pick a starter below and click <strong>Launch Live Workspace</strong>. API keys stay in session storage by default and are never placed in URLs.
+    </div>
+
+    <section class="st-launch-card" aria-label="Workspace starter picker">
+      <div class="st-starters" id="st-starters" role="radiogroup" aria-label="Starter workspace templates">
+        <button type="button" class="st-starter is-active" data-starter="ecommerce" role="radio" aria-checked="true">
+          <span class="st-starter-tag">Recommended</span>
+          <strong>E-Commerce Sample</strong>
+          <span>Orders, products &amp; customers ready to query</span>
+        </button>
+        <button type="button" class="st-starter" data-starter="team-todo" role="radio" aria-checked="false">
+          <span class="st-starter-tag">App Starter</span>
+          <strong>Team Todo App</strong>
+          <span>Tasks schema with status &amp; priority metrics</span>
+        </button>
+        <button type="button" class="st-starter" data-starter="invoice-tracker" role="radio" aria-checked="false">
+          <span class="st-starter-tag">Finance</span>
+          <strong>Invoice Tracker</strong>
+          <span>Integer-cent invoices with paid/overdue sums</span>
+        </button>
+        <button type="button" class="st-starter" data-starter="blank-sql" role="radio" aria-checked="false">
+          <span class="st-starter-tag">Clean Slate</span>
+          <strong>Blank SQL</strong>
+          <span>Empty Free Sandbox for custom tables &amp; tests</span>
+        </button>
+      </div>
+
+      <div class="st-launch-controls">
+        <label class="st-field">
+          <span>Project Name</span>
+          <input id="st-project-name" type="text" value="quickstart-shop" maxlength="48" autocomplete="off" spellcheck="false" placeholder="my-first-db">
+        </label>
+        <label class="st-check">
+          <input id="st-remember" type="checkbox">
+          <span>Remember in this browser (localStorage)</span>
+        </label>
+        <div class="st-launch-btns">
+          <button id="st-launch-btn" class="st-btn st-btn-primary" type="button">Launch Live Workspace</button>
+          <button id="st-reset-btn" class="st-btn st-btn-ghost" type="button">New / Reset Workspace</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="st-workspace" aria-label="Live SQL workspace">
+      <aside class="st-card st-schema-panel" aria-label="Live database schema">
+        <div class="st-card-head">
+          <h2>Schema</h2>
+          <span class="st-mono-meta" id="st-proj-badge">No project</span>
+        </div>
+        <button id="st-load-sample-btn" class="st-btn st-btn-outline st-btn-sm st-block" type="button">Load Sample E-Commerce Dataset</button>
+        <div id="st-schema-list" class="st-schema-list">
+          <p class="st-empty">Launch a workspace or load the sample dataset to inspect tables and columns.</p>
+        </div>
+      </aside>
+
+      <div class="st-main-col">
+        <div class="st-card">
+          <div class="st-card-head">
+            <h2>SQL Editor</h2>
+            <div class="st-editor-meta">
+              <span class="st-mono-meta" id="st-sql-time">Ready</span>
+              <button id="st-run-btn" class="st-btn st-btn-primary st-btn-sm" type="button">Run (Ctrl+Enter)</button>
+            </div>
+          </div>
+          <div id="st-query-chips" class="st-query-chips" aria-label="Starter SQL queries"></div>
+          <textarea id="st-sql-input" class="st-sql-editor" spellcheck="false" aria-label="SQL query editor">SELECT 42 AS answer, 'actobase' AS engine;</textarea>
+        </div>
+
+        <div class="st-card">
+          <div class="st-card-head">
+            <h2>Results</h2>
+            <div class="st-result-actions">
+              <span class="st-mono-meta" id="st-row-count">0 rows</span>
+              <button id="st-export-csv" class="st-btn st-btn-ghost st-btn-sm" type="button" disabled>CSV</button>
+              <button id="st-export-json" class="st-btn st-btn-ghost st-btn-sm" type="button" disabled>JSON</button>
+            </div>
+          </div>
+          <div id="st-chart-wrap" class="st-chart-wrap" aria-label="Numeric column preview">
+            <p class="st-empty">Run a query returning numeric values to render a live SVG preview.</p>
+          </div>
+          <div class="st-table-wrap">
+            <table id="st-result-table" class="st-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="st-card st-handoff" aria-label="Take your workspace anywhere">
+      <div class="st-handoff-head">
+        <div>
+          <div class="st-eyebrow">Take It Anywhere</div>
+          <h2>Move this exact project to CLI, SDKs, or AI agents</h2>
+        </div>
+        <div class="st-key-bar">
+          <div class="st-key-info">
+            <span class="st-key-label">API Key</span>
+            <code id="st-key-display" class="st-key-code">Not provisioned yet</code>
+          </div>
+          <div class="st-key-btns">
+            <button id="st-key-reveal" class="st-btn st-btn-ghost st-btn-sm" type="button" disabled>Reveal</button>
+            <button id="st-key-copy" class="st-btn st-btn-outline st-btn-sm" type="button" disabled>Copy</button>
+            <button id="st-key-rotate" class="st-btn st-btn-outline st-btn-sm" type="button" disabled>Rotate Key</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-tabs" role="tablist" aria-label="Integration handoff options">
+        <button type="button" class="st-tab is-active" data-tab="cli" role="tab" aria-selected="true">CLI</button>
+        <button type="button" class="st-tab" data-tab="api" role="tab" aria-selected="false">API / SDK</button>
+        <button type="button" class="st-tab" data-tab="agents" role="tab" aria-selected="false">AI Agents</button>
+        <button type="button" class="st-tab" data-tab="console" role="tab" aria-selected="false">Full Console &amp; Scale</button>
+      </div>
+
+      <div class="st-tab-panel" id="st-tab-panel">
+        <div class="st-snippet-head">
+          <span class="st-mono-meta" id="st-snippet-label">Install &amp; connect with the same project</span>
+          <button id="st-snippet-copy" class="st-btn st-btn-ghost st-btn-sm" type="button">Copy Snippet</button>
+        </div>
+        <pre id="st-snippet-code" class="st-pre"></pre>
+        <div id="st-console-links" class="st-console-links" hidden>
+          <a id="st-open-console" class="st-btn st-btn-primary st-btn-sm" href="https://api.actobase.com" target="_blank" rel="noopener">Open Full Console &rarr;</a>
+          <a class="st-btn st-btn-outline st-btn-sm" href="/pricing">Explore Model D Plans ($0&ndash;$899+/mo)</a>
+          <span class="st-mono-meta">Note: Console links never include API keys in the URL.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="st-footer">
+    <span>Actobase Free Sandbox &middot; Hard-capped $0/mo &middot; Zero signup form &middot; Zero keys in URLs</span>
+    <div class="st-footer-links">
+      <a href="/">Home</a>
+      <a href="/bi/">Live BI</a>
+      <a href="/docs/security">Security</a>
+      <a href="/pricing">Pricing</a>
+    </div>
+  </footer>
+
+  <script src="/start/start.js?v=20261220-v251" defer></script>
+</body>
+</html>

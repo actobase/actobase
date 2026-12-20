@@ -4730,3 +4730,9 @@ html[data-theme="light"] .kpi-cell::before {
     width: 100%;
   }
 }
+
+/* Keep compact inline SLA/metric code spans together cleanly */
+.doc-section li code,
+.doc-table code {
+  white-space: nowrap;
+}
