@@ -12,43 +12,53 @@
       defaultName: "quickstart-shop",
       loadSampleOnLaunch: true,
       queries: [
-        { label: "Top regions", sql: "SELECT region, COUNT(*) AS orders, SUM(amount_cents) AS revenue_cents FROM orders GROUP BY region ORDER BY revenue_cents DESC;" },
-        { label: "Recent orders", sql: "SELECT id, customer, region, status, amount_cents FROM orders ORDER BY id DESC LIMIT 20;" },
-        { label: "Quick ping", sql: "SELECT 42 AS answer, 'actobase' AS engine;" },
+        { label: "Top regions", sql: "SELECT region, COUNT(*) AS orders, ROUND(SUM(amount_usd), 2) AS revenue_usd FROM orders GROUP BY region ORDER BY revenue_usd DESC;" },
+        { label: "By category", sql: "SELECT category, COUNT(*) AS orders, ROUND(SUM(amount_usd), 2) AS revenue_usd FROM orders GROUP BY category ORDER BY revenue_usd DESC;" },
+        { label: "Recent orders", sql: "SELECT id, order_month, category, region, stage, amount_usd, units FROM orders ORDER BY id DESC LIMIT 20;" },
+        { label: "Top customers", sql: "SELECT id, customer_name, segment, region, ltv_usd FROM customers ORDER BY ltv_usd DESC LIMIT 20;" },
       ],
       demoTables: [
         {
-          name: "orders",
+          name: "customers",
           columns: [
-            { name: "id", type: "BIGINT" },
-            { name: "customer", type: "TEXT" },
-            { name: "region", type: "TEXT" },
-            { name: "status", type: "TEXT" },
-            { name: "amount_cents", type: "BIGINT" },
+            { name: "id", type: "u64" },
+            { name: "customer_name", type: "dict_str" },
+            { name: "segment", type: "dict_str" },
+            { name: "region", type: "dict_str" },
+            { name: "signup_month", type: "dict_str" },
+            { name: "ltv_usd", type: "f64" },
           ],
           rows: [
-            [101, "Northwind Co", "US-East", "paid", 124500],
-            [102, "Fjord Labs", "EU-Central", "paid", 89200],
-            [103, "Solstice AI", "US-West", "paid", 215000],
-            [104, "Kestrel Retail", "EU-West", "pending", 64800],
-            [105, "Harbor Logistics", "AP-East", "paid", 156000],
-            [106, "Pinecone Media", "US-East", "paid", 98400],
-            [107, "Atelier Nord", "EU-Central", "refunded", 31200],
-            [108, "Redwood Freight", "US-West", "paid", 174900],
+            [1, "Northwind Co", "Enterprise", "North America", "2026-01", 48200.5],
+            [2, "Fjord Labs", "Growth", "Europe", "2026-02", 21400.0],
+            [3, "Kestrel Retail", "Startup", "APAC", "2026-03", 9850.25],
+            [4, "Solstice Cloud", "Enterprise", "LATAM", "2026-01", 31900.0],
           ],
         },
         {
-          name: "products",
+          name: "orders",
           columns: [
-            { name: "sku", type: "TEXT" },
-            { name: "title", type: "TEXT" },
-            { name: "price_cents", type: "BIGINT" },
-            { name: "stock", type: "INT" },
+            { name: "id", type: "u64" },
+            { name: "customer_id", type: "u64" },
+            { name: "order_month", type: "dict_str" },
+            { name: "month_idx", type: "i64" },
+            { name: "category", type: "dict_str" },
+            { name: "region", type: "dict_str" },
+            { name: "channel", type: "dict_str" },
+            { name: "stage", type: "dict_str" },
+            { name: "amount_usd", type: "f64" },
+            { name: "units", type: "i64" },
+            { name: "margin_usd", type: "f64" },
           ],
           rows: [
-            ["PRO-100", "Edge Node Pack", 9900, 420],
-            ["PRO-200", "Analytics Seatless", 34900, 185],
-            ["STD-010", "Starter Bundle", 1900, 990],
+            [101, 1, "2026-03", 3, "Cloud DB", "North America", "Direct", "Paid", 1245.0, 4, 890.0],
+            [102, 2, "2026-03", 3, "BI Studio", "Europe", "Self-Serve", "Paid", 892.5, 2, 670.0],
+            [103, 1, "2026-04", 4, "AI Vector", "North America", "Direct", "Paid", 2150.0, 6, 1548.0],
+            [104, 2, "2026-04", 4, "Edge Sync", "Europe", "Partner", "Checkout", 648.0, 3, 452.0],
+            [105, 3, "2026-04", 4, "Cloud DB", "APAC", "Marketplace", "Paid", 1560.0, 5, 1108.0],
+            [106, 4, "2026-05", 5, "Support", "LATAM", "Direct", "Paid", 984.0, 1, 790.0],
+            [107, 2, "2026-05", 5, "BI Studio", "Europe", "Self-Serve", "Trial", 312.0, 1, 218.0],
+            [108, 1, "2026-05", 5, "AI Vector", "North America", "Direct", "Paid", 1749.0, 4, 1259.0],
           ],
         },
       ],
@@ -56,24 +66,34 @@
     "team-todo": {
       defaultName: "team-tasks",
       loadSampleOnLaunch: false,
+      bootstrap: {
+        table: "tasks",
+        ddl: "CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY, title TEXT, owner TEXT, priority TEXT, done INTEGER);",
+        seedSql: [
+          "INSERT INTO tasks (id, title, owner, priority, done) VALUES (1, 'Provision Free Sandbox project', 'platform', 'high', 1);",
+          "INSERT INTO tasks (id, title, owner, priority, done) VALUES (2, 'Verify schema introspection', 'backend', 'medium', 1);",
+          "INSERT INTO tasks (id, title, owner, priority, done) VALUES (3, 'Connect CLI or AI agent', 'dx', 'high', 0);",
+          "INSERT INTO tasks (id, title, owner, priority, done) VALUES (4, 'Export CSV snapshot', 'analytics', 'low', 0);",
+        ],
+      },
       queries: [
         { label: "Open tasks", sql: "SELECT id, title, owner, priority, done FROM tasks ORDER BY id ASC;" },
         { label: "By priority", sql: "SELECT priority, COUNT(*) AS tasks FROM tasks GROUP BY priority ORDER BY tasks DESC;" },
-        { label: "Create task", sql: "INSERT INTO tasks (title, owner, priority, done) VALUES ('Ship instant start workspace', 'platform', 'high', 0);" },
+        { label: "Create task", sql: "INSERT INTO tasks (id, title, owner, priority, done) VALUES (5, 'Ship instant start workspace', 'platform', 'high', 0);" },
       ],
       demoTables: [
         {
           name: "tasks",
           columns: [
-            { name: "id", type: "BIGINT" },
+            { name: "id", type: "INTEGER" },
             { name: "title", type: "TEXT" },
             { name: "owner", type: "TEXT" },
             { name: "priority", type: "TEXT" },
-            { name: "done", type: "INT" },
+            { name: "done", type: "INTEGER" },
           ],
           rows: [
             [1, "Provision Free Sandbox project", "platform", "high", 1],
-            [2, "Verify /schema introspection", "backend", "medium", 1],
+            [2, "Verify schema introspection", "backend", "medium", 1],
             [3, "Connect CLI or AI agent", "dx", "high", 0],
             [4, "Export CSV snapshot", "analytics", "low", 0],
           ],
@@ -83,6 +103,17 @@
     "invoice-tracker": {
       defaultName: "invoice-ledger",
       loadSampleOnLaunch: false,
+      bootstrap: {
+        table: "invoices",
+        ddl: "CREATE TABLE IF NOT EXISTS invoices (id INTEGER PRIMARY KEY, customer TEXT, status TEXT, amount_cents INTEGER);",
+        seedSql: [
+          "INSERT INTO invoices (id, customer, status, amount_cents) VALUES (501, 'Meridian Freight', 'paid', 420000);",
+          "INSERT INTO invoices (id, customer, status, amount_cents) VALUES (502, 'Beacon Health', 'overdue', 185000);",
+          "INSERT INTO invoices (id, customer, status, amount_cents) VALUES (503, 'Alder Studio', 'sent', 94000);",
+          "INSERT INTO invoices (id, customer, status, amount_cents) VALUES (504, 'Cobalt Systems', 'paid', 312000);",
+          "INSERT INTO invoices (id, customer, status, amount_cents) VALUES (505, 'Lumen Retail', 'overdue', 142500);",
+        ],
+      },
       queries: [
         { label: "All invoices", sql: "SELECT id, customer, status, amount_cents FROM invoices ORDER BY amount_cents DESC;" },
         { label: "Balance by status", sql: "SELECT status, SUM(amount_cents) AS total_cents FROM invoices GROUP BY status ORDER BY total_cents DESC;" },
@@ -92,10 +123,10 @@
         {
           name: "invoices",
           columns: [
-            { name: "id", type: "BIGINT" },
+            { name: "id", type: "INTEGER" },
             { name: "customer", type: "TEXT" },
             { name: "status", type: "TEXT" },
-            { name: "amount_cents", type: "BIGINT" },
+            { name: "amount_cents", type: "INTEGER" },
           ],
           rows: [
             [501, "Meridian Freight", "paid", 420000],
@@ -582,10 +613,11 @@
               buckets.set(k, prev);
             }
             if (sIdx >= 0 && low.includes("count(")) {
-              return { columns: [gCol, "orders", mSum[1] + "_sum"], rows: Array.from(buckets.entries()).map(([k, v]) => [k, v.count, v.sum]), ms: performance.now() - t0 };
+              const alias = mSum[1].includes("usd") ? "revenue_usd" : (mSum[1] + "_sum");
+              return { columns: [gCol, "orders", alias], rows: Array.from(buckets.entries()).map(([k, v]) => [k, v.count, Math.round(v.sum * 100) / 100]), ms: performance.now() - t0 };
             }
             if (sIdx >= 0) {
-              return { columns: [gCol, "total_" + mSum[1]], rows: Array.from(buckets.entries()).map(([k, v]) => [k, v.sum]), ms: performance.now() - t0 };
+              return { columns: [gCol, "total_" + mSum[1]], rows: Array.from(buckets.entries()).map(([k, v]) => [k, Math.round(v.sum * 100) / 100]), ms: performance.now() - t0 };
             }
             return { columns: [gCol, "count"], rows: Array.from(buckets.entries()).map(([k, v]) => [k, v.count]), ms: performance.now() - t0 };
           }
@@ -612,6 +644,37 @@
         renderHandoff();
       }
     } catch (_) {}
+  }
+
+  async function bootstrapStarter(boot) {
+    if (!state.workspace || state.workspace.mode !== "live" || !boot) return true;
+    const base = "/console/api/" + encodeURIComponent(state.workspace.project_id) + "/sql";
+    const key = state.workspace.api_key;
+    try {
+      const ddlRes = await apiFetch(base, "POST", { sql: boot.ddl }, key, 10000);
+      if (!ddlRes.ok) {
+        setBanner("Starter table setup failed (HTTP " + ddlRes.status + ").", "is-err");
+        return false;
+      }
+      const cntRes = await apiFetch(base, "POST", { sql: "SELECT COUNT(*) AS n FROM " + boot.table + ";" }, key, 8000);
+      const existing = cntRes.ok && cntRes.data && Array.isArray(cntRes.data.rows) && cntRes.data.rows[0]
+        ? Number(cntRes.data.rows[0][0]) || 0
+        : 0;
+      if (existing === 0 && Array.isArray(boot.seedSql)) {
+        for (const stmt of boot.seedSql) {
+          const sRes = await apiFetch(base, "POST", { sql: stmt }, key, 8000);
+          if (!sRes.ok) {
+            setBanner("Starter seed failed (HTTP " + sRes.status + ").", "is-err");
+            return false;
+          }
+        }
+      }
+      await refreshSchema();
+      return true;
+    } catch (_) {
+      setBanner("Could not reach api.actobase.com to initialize starter table.", "is-err");
+      return false;
+    }
   }
 
   async function launchWorkspace() {
@@ -642,8 +705,11 @@
       };
       setModeBadge("Live Cloud Sandbox", "is-live");
       setBanner("Live workspace provisioned: " + state.workspace.project_id + " (Free Sandbox, $0/mo hard cap).", "is-live");
+      let starterReady = true;
       if (starter.loadSampleOnLaunch) {
         await loadSampleDataset(true);
+      } else if (starter.bootstrap) {
+        starterReady = await bootstrapStarter(starter.bootstrap);
       } else {
         await refreshSchema();
       }
@@ -651,7 +717,9 @@
       renderSchema();
       renderHandoff();
       $("st-sql-input").value = starter.queries[0].sql;
-      await runSql();
+      if (starterReady) {
+        await runSql();
+      }
     } catch (_) {
       const demoId = "demo-" + projectName.slice(0, 20);
       const demoKey = "acto_demo_" + Math.random().toString(36).slice(2, 14);
@@ -757,9 +825,11 @@
       return;
     }
     try {
-      const rotatePath = state.workspace.tenant_id && state.workspace.tenant_id !== "demo-tenant"
-        ? "/v1/tenants/" + encodeURIComponent(state.workspace.tenant_id) + "/keys/rotate"
-        : "/v1/keys/rotate";
+      if (!state.workspace.tenant_id || state.workspace.tenant_id === "demo-tenant") {
+        setBanner("Cannot rotate key: missing live tenant ID. Launch a fresh live workspace.", "is-err");
+        return;
+      }
+      const rotatePath = "/v1/tenants/" + encodeURIComponent(state.workspace.tenant_id) + "/keys/rotate";
       const r = await apiFetch(rotatePath, "POST", {}, state.workspace.api_key, 8000);
       if (!r.ok || !r.data || !r.data.api_key) {
         setBanner("Key rotation failed (HTTP " + r.status + ").", "is-err");
