@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Actobase Live BI Preview — Zero-Copy Dashboards ($0/viewer)</title>
-  <meta name="description" content="Try Actobase built-in BI live with zero login: 3 open datasets, instant cross-filtering, editable SQL Explorer, shareable $0/viewer links, and SVG/CSV export.">
+  <title>Actobase Live BI Workspace — 100K-Row Cross-Filtering ($0/viewer)</title>
+  <meta name="description" content="Explore Actobase built-in BI live with zero login: 50K–250K row client-side columnar engine, 5-window simultaneous cross-filtering, live parameterized SQL WHERE bar, sortable ledger, and SVG/CSV/JSON export.">
   <link rel="canonical" href="https://actobase.com/bi/">
-  <meta property="og:title" content="Actobase Live BI Preview ($0/viewer)">
-  <meta property="og:description" content="Interactive dashboards over 3 open datasets with instant cross-filtering, SQL Explorer, and SVG/CSV export. No login required.">
+  <meta property="og:title" content="Actobase Live BI Workspace ($0/viewer)">
+  <meta property="og:description" content="Multi-window cross-filtering over 100,000+ rows in milliseconds with zero login, zero CDN dependencies, and live parameterized SQL.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://actobase.com/bi/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
   <script>(function(){try{var t=localStorage.getItem("acto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(_){}})();</script>
-  <link rel="stylesheet" href="./bi-preview.css?v=20261220-v244">
+  <link rel="stylesheet" href="./bi-preview.css?v=20261220-v245">
 </head>
 <body>
   <div class="bi-shell">
@@ -23,8 +23,9 @@
       </a>
       <div class="bi-nav-links">
         <a href="/vs/">Compare</a>
+        <a href="/showcase/">Showcase</a>
         <a href="/calculator/bi">BI Calculator</a>
-        <a href="/bi/" class="is-current" aria-current="page">Live BI Preview</a>
+        <a href="/bi/" class="is-current" aria-current="page">Live BI</a>
         <a href="/docs">Docs</a>
         <a href="/quickstart">Quickstart</a>
       </div>
@@ -35,90 +36,135 @@
 
     <header class="bi-header">
       <div class="bi-header-main">
-        <div class="bi-eyebrow">Built-In BI Preview · Zero Login Required</div>
-        <h1>Interactive SQL dashboards at $0/viewer.</h1>
+        <div class="bi-eyebrow">Built-In BI Workspace &middot; Zero Login &middot; Typed-Array Engine</div>
+        <h1>Multi-window SQL analytics at $0/viewer.</h1>
         <p class="bi-lead" id="dataset-desc">
-          Synthetic B2B SaaS recurring revenue, net revenue retention, expansion, churn, and cohort retention. (24 months × 4 regions × 3 plan tiers (288 rows)).
+          Columnar B2B SaaS revenue, expansion, retention cohorts, and account health across 24 months, 5 regions, and 4 segments. Click across multiple charts at once to cross-filter live.
         </p>
       </div>
       <div class="bi-header-badges">
         <span class="pill pill-ok">$0 / viewer</span>
-        <span class="pill pill-hot">Zero ETL</span>
-        <span class="pill" id="row-count-pill">288 / 288 rows</span>
+        <span class="pill pill-hot" id="init-time-pill">Init: 0.0 ms</span>
+        <span class="pill" id="row-count-pill">100,000 / 100,000</span>
       </div>
     </header>
 
-    <section class="bi-toolbar" aria-label="Dataset and actions">
+    <section class="bi-toolbar" aria-label="Dataset, scale, and actions">
       <div class="ds-tabs" role="tablist" aria-label="Sample datasets">
         <button class="ds-tab is-active" type="button" role="tab" aria-selected="true" data-ds="saas_revenue">SaaS Revenue</button>
         <button class="ds-tab" type="button" role="tab" aria-selected="false" data-ds="ecommerce_fulfillment">E-Commerce &amp; SLA</button>
         <button class="ds-tab" type="button" role="tab" aria-selected="false" data-ds="cloud_telemetry">Cloud Telemetry</button>
       </div>
-      <div class="bi-actions">
+      <div class="bi-toolbar-right">
+        <div class="bi-seg" role="group" aria-label="Row scale">
+          <button class="seg-btn" type="button" data-scale="50000" aria-pressed="false">50K</button>
+          <button class="seg-btn is-active" type="button" data-scale="100000" aria-pressed="true">100K</button>
+          <button class="seg-btn" type="button" data-scale="250000" aria-pressed="false">250K</button>
+        </div>
         <div class="bi-layout-toggle" role="group" aria-label="Layout preview mode">
           <button id="btn-layout-2d" class="layout-btn is-active" type="button" data-layout="2d" aria-pressed="true">2D Flat</button>
           <button id="btn-layout-3d" class="layout-btn" type="button" data-layout="3d" aria-pressed="false">3D Perspective</button>
         </div>
+        <button id="btn-auto-zoom" class="btn btn-sm" type="button" aria-pressed="false" title="Lock axes to global range by default; toggle to auto-zoom filtered range">Auto-zoom axes: OFF</button>
+      </div>
+      <div class="bi-actions">
         <button id="btn-share" class="btn btn-sm" type="button">Copy share link</button>
-        <button id="btn-export-svg" class="btn btn-sm" type="button">Export SVG</button>
-        <button id="btn-export-csv" class="btn btn-sm" type="button">Export CSV</button>
-        <button id="btn-reset" class="btn btn-sm" type="button">Reset filters</button>
+        <button id="btn-export-svg" class="btn btn-sm" type="button">SVG</button>
+        <button id="btn-export-csv" class="btn btn-sm" type="button">CSV</button>
+        <button id="btn-export-json" class="btn btn-sm" type="button">JSON</button>
+        <button id="btn-reset" class="btn btn-sm" type="button">Reset all</button>
       </div>
     </section>
 
+    <div class="bi-nl-bar" aria-label="Natural language query bar">
+      <form id="nl-form" class="nl-form">
+        <span class="sql-bar-label">Ask</span>
+        <input id="nl-input" class="nl-input" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. EU + US Enterprise > $3000 sort m1 desc" aria-label="Natural language filter query">
+        <button id="btn-run-nl" class="btn btn-primary btn-sm" type="submit">Apply</button>
+        <span class="pill nl-time-pill" id="nl-time-pill">IR: 0.00 ms</span>
+      </form>
+      <div class="nl-examples" id="nl-examples" aria-label="Example queries"></div>
+    </div>
+
     <div class="bi-filter-bar" id="filter-bar" aria-live="polite">
       <span class="filter-label">Filters:</span>
-      <span id="filter-chips"><span class="filter-empty">None — click any bar, cell, or row to cross-filter</span></span>
-      <span class="bi-latency" id="query-latency">Query: 0.0 ms</span>
+      <span id="filter-chips"><span class="filter-empty">None &mdash; click bars, periods, or heatmap cells across multiple windows</span></span>
+      <span class="bi-latency" id="query-latency">Filtered 100,000 rows &rarr; 100,000 matches across 0 windows in 0.0 ms</span>
+    </div>
+
+    <div class="bi-sql-bar" aria-label="Compiled parameterized SQL WHERE clause">
+      <span class="sql-bar-label">Live SQL</span>
+      <code class="sql-bar-code" id="live-sql-where">SELECT * FROM saas_revenue;</code>
+      <button id="btn-copy-sql" class="btn btn-sm sql-copy-btn" type="button">Copy SQL</button>
     </div>
 
     <section class="bi-kpis" id="kpi-strip" aria-label="Key metrics">
-      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">—</div><div class="kpi-sub">Preparing dataset</div></div>
-      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">—</div><div class="kpi-sub">Preparing dataset</div></div>
-      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">—</div><div class="kpi-sub">Preparing dataset</div></div>
-      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">—</div><div class="kpi-sub">Preparing dataset</div></div>
+      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">&mdash;</div><div class="kpi-sub">Preparing columnar store</div></div>
+      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">&mdash;</div><div class="kpi-sub">Preparing columnar store</div></div>
+      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">&mdash;</div><div class="kpi-sub">Preparing columnar store</div></div>
+      <div class="kpi-card"><div class="kpi-label">Loading</div><div class="kpi-value">&mdash;</div><div class="kpi-sub">Preparing columnar store</div></div>
     </section>
 
-    <section class="bi-grid" id="bi-chart-grid" data-layout="2d" aria-label="Interactive charts">
-      <article class="chart-card">
+    <section class="bi-grid" id="bi-chart-grid" data-layout="2d" aria-label="Linked cross-filtering charts">
+      <article class="chart-card" data-window="period">
         <div class="chart-head">
-          <h2 class="chart-title" id="chart1-title">Monthly Trend</h2>
-          <span class="chart-hint" id="chart1-hint">Hover for values</span>
+          <h2 class="chart-title" id="chart1-title">Window 1 &middot; Period Series</h2>
+          <span class="chart-hint" id="chart1-hint">Click period bar (multi-select)</span>
         </div>
         <div class="chart-mount">
-          <svg id="chart1-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Primary trend chart"></svg>
+          <svg id="chart1-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Period series chart"></svg>
         </div>
       </article>
 
-      <article class="chart-card">
+      <article class="chart-card" data-window="region">
         <div class="chart-head">
-          <h2 class="chart-title" id="chart2-title">Breakdown by Region</h2>
-          <span class="chart-hint" id="chart2-hint">Click bar to filter</span>
+          <h2 class="chart-title" id="chart2-title">Window 2 &middot; By Region</h2>
+          <span class="chart-hint" id="chart2-hint">Click legend or bar (dbl-click Only)</span>
         </div>
+        <div class="series-legend" id="legend-region" role="group" aria-label="Region series legend"></div>
         <div class="chart-mount">
-          <svg id="chart2-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Regional breakdown chart"></svg>
+          <svg id="chart2-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Region breakdown chart"></svg>
         </div>
       </article>
 
-      <article class="chart-card">
+      <article class="chart-card" data-window="segment">
         <div class="chart-head">
-          <h2 class="chart-title" id="chart3-title">Breakdown by Plan Tier</h2>
-          <span class="chart-hint" id="chart3-hint">Click bar to filter</span>
+          <h2 class="chart-title" id="chart3-title">Window 3 &middot; By Segment</h2>
+          <span class="chart-hint" id="chart3-hint">Click legend or bar (dbl-click Only)</span>
         </div>
+        <div class="series-legend" id="legend-segment" role="group" aria-label="Segment series legend"></div>
         <div class="chart-mount">
-          <svg id="chart3-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Secondary breakdown chart"></svg>
+          <svg id="chart3-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Segment breakdown chart"></svg>
         </div>
       </article>
 
-      <article class="chart-card">
+      <article class="chart-card" data-window="matrix">
         <div class="chart-head">
-          <h2 class="chart-title" id="chart4-title">Cohort Retention Heatmap</h2>
-          <span class="chart-hint" id="chart4-hint">Hover cell for %</span>
+          <h2 class="chart-title" id="chart4-title">Window 4 &middot; Cohort &times; Status</h2>
+          <span class="chart-hint" id="chart4-hint">Click legend, cell, or label</span>
         </div>
+        <div class="series-legend" id="legend-status" role="group" aria-label="Status series legend"></div>
         <div class="chart-mount">
-          <svg id="chart4-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Detailed analysis chart"></svg>
+          <svg id="chart4-svg" width="600" height="260" viewBox="0 0 600 260" role="img" aria-label="Cohort and status heatmap"></svg>
         </div>
       </article>
+    </section>
+
+    <section class="bi-drill-panel" aria-label="Window 5 drill-down ledger">
+      <div class="ledger-head">
+        <div>
+          <h2 class="chart-title" id="drill-title">Window 5 &middot; Drill-Down Ledger</h2>
+          <span class="ledger-meta" id="ledger-range">1&ndash;50 of 100,000 matching rows &middot; click any header to sort, any row to inspect</span>
+        </div>
+        <div class="ledger-pager">
+          <button id="btn-page-prev" class="btn btn-sm" type="button" disabled>&larr; Prev</button>
+          <span class="pill" id="ledger-page-pill">Page 1 / 2000</span>
+          <button id="btn-page-next" class="btn btn-sm" type="button">Next &rarr;</button>
+        </div>
+      </div>
+      <div class="bi-table-wrap">
+        <table class="bi-table" id="drill-table"><thead></thead><tbody></tbody></table>
+      </div>
     </section>
 
     <section class="bi-sql-panel" aria-label="Live SQL Explorer">
@@ -127,11 +173,11 @@
         <div class="sql-presets" id="sql-presets"></div>
       </div>
       <label for="sql-editor" class="sql-label">
-        Read-only client SQL over the active open dataset (supports SELECT, WHERE, GROUP BY, ORDER BY, LIMIT)
+        Read-only client SQL over the active filtered columnar view (supports SELECT, WHERE, GROUP BY, ORDER BY, LIMIT)
       </label>
       <textarea id="sql-editor" class="sql-input" spellcheck="false"></textarea>
       <div class="sql-controls">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="sql-ctrl-left">
           <button id="btn-run-sql" class="btn btn-primary btn-sm" type="button">Run SQL</button>
           <span class="sql-status" id="sql-status">Ready</span>
         </div>
@@ -142,29 +188,32 @@
       </div>
     </section>
 
-    <section class="bi-drill-panel" aria-label="Drill-down table">
-      <div class="chart-head">
-        <h2 class="chart-title" id="drill-title">Sample Accounts</h2>
-        <span class="chart-hint" id="drill-hint">Click a row to filter</span>
-      </div>
-      <div class="bi-table-wrap">
-        <table class="bi-table" id="drill-table"><thead></thead><tbody></tbody></table>
-      </div>
-    </section>
-
     <footer class="bi-footer">
       <div>
         <h2 class="chart-title">Replace per-seat BI tools with flat built-in dashboards.</h2>
-        <p>BI Preview is $0 inside every Actobase database. BI Pro is $49/mo flat ($0/viewer) vs $2,043–$8,693/mo on a 100-person team.</p>
+        <p>Built-in dashboards are included at $0/viewer across every Actobase Model D tier (Free $0 &middot; Starter $19 &middot; Growth $99 &middot; Scale $349 &middot; Dedicated $899+/mo).</p>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="bi-footer-cta">
         <a class="btn btn-primary" href="/calculator/bi">Model Your BI Bill</a>
-        <a class="btn" href="/quickstart">Start in 10 Seconds</a>
+        <a class="btn" href="/showcase/">Explore 4 Full Workspaces</a>
       </div>
     </footer>
   </div>
 
+  <!-- Fixed Row Inspector Drawer (zero layout shift on open/close) -->
+  <aside class="bi-inspector" id="row-inspector" aria-label="Row inspector" hidden>
+    <div class="inspector-head">
+      <div>
+        <div class="bi-eyebrow" style="margin-bottom:2px">Row Inspector</div>
+        <h3 id="inspector-title">Record #&mdash;</h3>
+      </div>
+      <button id="btn-close-inspector" class="btn btn-sm" type="button" aria-label="Close row inspector">Close</button>
+    </div>
+    <div class="inspector-body" id="inspector-body"></div>
+  </aside>
+
   <div class="bi-toast" id="bi-toast" role="status" aria-live="polite"></div>
-  <script src="./bi-preview.js?v=20261220-v244" defer></script>
+  <script src="/obs.js?v=20261220-v245" data-release="v2.4.5" defer></script>
+  <script src="./bi-preview.js?v=20261220-v245" defer></script>
 </body>
 </html>
