@@ -3686,7 +3686,7 @@ html[data-theme="light"] .cbar-track {
   gap: 12px;
 }
 
-/* 6 Buyer Persona Cards (/for/*) & Comparisons Hub Strip */
+/* Role Solution Cards (/for/*) & Comparisons Hub Strip */
 .persona-hub-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
