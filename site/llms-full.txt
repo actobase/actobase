@@ -1,0 +1,541 @@
+# Actobase — Full Evidence-Grounded Documentation & Comparisons
+
+# Actobase
+
+Fast analytics, durable transactions, built-in $0/viewer BI, HTTP/3 API, and a 8.36 KiB edge WASM runtime in one platform. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase Cloud Cost Calculator
+
+Compare monthly Actobase Cloud pricing against major database and warehouse stacks with transparent, reproducible workload presets. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase BI Cost Calculator
+
+Calculate annual savings from replacing per-seat BI viewer licenses with Actobase built-in live dashboards at $0 per viewer. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase Benchmarks
+
+Inspect verified OLAP, OLTP, SQL parity, binary wire protocol, HTTP/3, and 8.36 KiB WASM benchmark results and methodologies. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase Architecture
+
+See how Actobase combines columnar analytics, durable transactions, binary HTTP/3 transport, and mathematically verified invariants. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase Pricing
+
+Transparent flat tiers starting at $29/mo Starter, $149/mo Pro, and $699/mo Dedicated with $0 per-viewer built-in dashboards. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase Quickstart
+
+Install the native CLI, provision a database project, import CSV or Parquet data, and run your first SQL query in seconds. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase Documentation
+
+Browse clear, copy-paste guides for quickstart, SQL compatibility, HTTP/3 APIs, multi-language SDKs, migration, and security. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase SDKs
+
+Install lightweight native and zero-dependency SDKs with binary columnar decoding for Python, TypeScript, Rust, and Go clients. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase Security
+
+Review multi-tenant row-level security, hybrid post-quantum TLS 1.3, fault-injection testing, and model-scoped formal proofs. Powered by 3.88x faster web analytics, 403 model-checked proofs, and predictable tiers starting at $29/mo.
+
+---
+
+# Actobase vs ClickHouse
+
+Actobase and ClickHouse both serve demanding data workloads, but take different architectural paths. ClickHouse excels as a columnar olap database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where ClickHouse shines
+- Mature distributed clustering, sharding, and wide ecosystem integrations
+- Battle-tested log/observability ingestion tooling and SQL extensions
+
+## When Actobase wins
+- Unified OLTP + OLAP + $0/viewer BI without running a separate warehouse
+- Low-latency HTTP/3 binary protocol with compact 8.36 KiB edge/browser runtime
+
+## Migration
+Export Parquet or CSV from ClickHouse and load directly via `actobase import` or SQL COPY.
+
+---
+
+# Actobase vs DuckDB
+
+Actobase and DuckDB both serve demanding data workloads, but take different architectural paths. DuckDB excels as a embedded analytical engine, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where DuckDB shines
+- Broad analytical SQL dialect, extensions, and local data-science ergonomics
+- Seamless in-process reading of Parquet, Arrow, and Iceberg lakes
+
+## When Actobase wins
+- 5.37x faster 100-group analytical totals and 3.88x faster 43-query web analytics suite
+- Built-in multi-tenant server, HTTP/3 API, transactional writes, and 8.36 KiB WASM vs 8.78 MiB
+
+## Migration
+Export DuckDB tables to Parquet or CSV, then import with automatic schema inference.
+
+---
+
+# Actobase vs Snowflake
+
+Actobase and Snowflake both serve demanding data workloads, but take different architectural paths. Snowflake excels as a cloud data warehouse, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where Snowflake shines
+- Enterprise governance, multi-cloud data sharing, and broad partner ecosystem
+- Elastic separation of compute and storage for massive petabyte batch jobs
+
+## When Actobase wins
+- Dramatically lower monthly bills with predictable flat tiers starting at $29/mo
+- Sub-millisecond hot query latency and transactional OLTP in the same platform
+
+## Migration
+Unload Snowflake stages to Parquet and sync incrementally via SQL or the Python SDK.
+
+---
+
+# Actobase vs BigQuery
+
+Actobase and BigQuery both serve demanding data workloads, but take different architectural paths. BigQuery excels as a serverless cloud warehouse, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where BigQuery shines
+- Zero-ops serverless scale inside Google Cloud with tight GCP integrations
+- Strong petabyte SQL federation over object storage and ML extensions
+
+## When Actobase wins
+- Predictable pricing without surprise per-TB scan charges on interactive dashboards
+- Fast interactive app queries (sub-ms hot path) plus built-in $0/viewer BI
+
+## Migration
+Export BigQuery tables to Parquet or NDJSON and ingest via the Actobase CLI.
+
+---
+
+# Actobase vs PostgreSQL
+
+Actobase and PostgreSQL both serve demanding data workloads, but take different architectural paths. PostgreSQL excels as a relational oltp database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where PostgreSQL shines
+- Decades of maturity, rich extension ecosystem (PostGIS, pgvector), and universal tooling
+- Flexible indexing and rock-solid ecosystem familiarity across engineering teams
+
+## When Actobase wins
+- Columnar analytical speedups alongside transactional writes in one engine
+- Wire-compatible Postgres migration path with built-in HTTP/3 API and $0/viewer BI
+
+## Migration
+Stream `pg_dump` or CSV exports into Actobase and connect existing Postgres clients.
+
+---
+
+# Actobase vs Supabase
+
+Actobase and Supabase both serve demanding data workloads, but take different architectural paths. Supabase excels as a backend-as-a-service, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where Supabase shines
+- Polished managed dashboard, generous free tier for hobby prototypes, and large community
+- Rich Postgres extension marketplace and mature client library ecosystem
+
+## When Actobase wins
+- Unified high-speed analytics + transactions + built-in $0/viewer BI without add-on warehouses
+- Instant 10-second onboarding with smaller bills as traffic and query concurrency grow
+
+## Migration
+Export schema and rows with `pg_dump` and switch API/SDK endpoints cleanly.
+
+---
+
+# Actobase vs Neon
+
+Actobase and Neon both serve demanding data workloads, but take different architectural paths. Neon excels as a serverless postgresql, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where Neon shines
+- Mature Postgres compatibility and serverless scale-to-zero convenience
+- Established developer experience for low-traffic Postgres preview workflows
+
+## When Actobase wins
+- Integrated columnar analytics and binary HTTP/3 transport for heavy read workloads
+- Predictable flat tiers with no surprise compute-hour spikes on busy dashboards
+
+## Migration
+Export your Neon database with `pg_dump` and import into an Actobase project.
+
+---
+
+# Actobase vs PlanetScale
+
+Actobase and PlanetScale both serve demanding data workloads, but take different architectural paths. PlanetScale excels as a managed relational database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where PlanetScale shines
+- Battle-tested MySQL/Vitess horizontal sharding and online schema-change workflows
+- Strong operational reliability track record for high-volume OLTP SaaS apps
+
+## When Actobase wins
+- Combined transactional and analytical engine eliminating ETL pipelines to a separate warehouse
+- Built-in multi-tenant BI dashboards and predictable pricing starting at $29/mo
+
+## Migration
+Dump tables to CSV or Parquet and load via the Actobase CLI with automatic type inference.
+
+---
+
+# Actobase vs Turso
+
+Actobase and Turso both serve demanding data workloads, but take different architectural paths. Turso excels as a edge sqlite database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where Turso shines
+- Simple SQLite/libSQL mental model for lightweight read-mostly edge applications
+- Easy per-database provisioning for very small embedded datasets
+
+## When Actobase wins
+- 8.36 KiB gzipped browser/edge WASM vs 329.7 KiB sql.js, with 12.7x faster scans
+- Real columnar OLAP acceleration, multi-tenant RLS, and built-in BI in one stack
+
+## Migration
+Export SQLite tables via `.dump` or CSV and import directly with full SQL parity.
+
+---
+
+# Actobase vs CockroachDB
+
+Actobase and CockroachDB both serve demanding data workloads, but take different architectural paths. CockroachDB excels as a distributed sql database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where CockroachDB shines
+- Mature multi-region Raft-based survivability and enterprise compliance certifications
+- Rich Postgres wire compatibility for globally distributed OLTP systems
+
+## When Actobase wins
+- Fast columnar analytics and built-in BI alongside low-latency transactions
+- Lower operational complexity and dramatically lower cost for single- and dual-region apps
+
+## Migration
+Export tables with `BACKUP`/CSV and load into Actobase using verified imports.
+
+---
+
+# Actobase vs Databricks
+
+Actobase and Databricks both serve demanding data workloads, but take different architectural paths. Databricks excels as a lakehouse platform, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where Databricks shines
+- Comprehensive Spark/ML/data-engineering ecosystem for massive enterprise pipelines
+- Deep Unity Catalog governance and notebook collaboration features
+
+## When Actobase wins
+- Zero cluster cold starts and sub-millisecond interactive query latency
+- Dramatically simpler deployment with built-in OLTP, HTTP/3 API, and $0/viewer BI
+
+## Migration
+Read Delta/Parquet outputs and load analytical serving tables into Actobase.
+
+---
+
+# Actobase vs Vercel
+
+Actobase and Vercel both serve demanding data workloads, but take different architectural paths. Vercel excels as a frontend & edge hosting, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where Vercel shines
+- Best-in-class Next.js integration, global CDN edge network, and preview workflows
+- Frictionless Git-push deploys for frontend-heavy marketing and web apps
+
+## When Actobase wins
+- One integrated database, HTTP/3 API, and BI backend instead of stitching multiple vendors
+- Predictable costs without escalating function/bandwidth overages on data-rich apps
+
+## Migration
+Keep or migrate static routes while pointing API queries to your Actobase HTTP/3 endpoint.
+
+---
+
+# Actobase vs TimescaleDB
+
+Actobase and TimescaleDB both serve demanding data workloads, but take different architectural paths. TimescaleDB excels as a time-series postgresql extension, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where TimescaleDB shines
+- Familiar PostgreSQL tooling, hypertables, and mature continuous aggregates
+- Broad compatibility with existing Postgres observability and ORM stacks
+
+## When Actobase wins
+- High-ratio columnar compression and faster analytical aggregations across wide schemas
+- Unified app database, vector/search workloads, and $0/viewer BI without extra services
+
+## Migration
+Export hypertable partitions as CSV/Parquet and load into Actobase time-ordered tables.
+
+---
+
+# Actobase vs SingleStore
+
+Actobase and SingleStore both serve demanding data workloads, but take different architectural paths. SingleStore excels as a distributed htap database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where SingleStore shines
+- Mature enterprise HTAP deployments with MySQL compatibility and wide connector support
+- Established cloud marketplace presence across major enterprise procurement teams
+
+## When Actobase wins
+- Transparent pricing starting at $29/mo with no oversized minimum cluster commitments
+- Built-in binary HTTP/3 transport, 8.36 KiB WASM runtime, and mathematically verified core
+
+## Migration
+Export MySQL-compatible dumps or Parquet files and import cleanly via CLI.
+
+---
+
+# Actobase vs MongoDB
+
+Actobase and MongoDB both serve demanding data workloads, but take different architectural paths. MongoDB excels as a document database, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where MongoDB shines
+- Flexible nested JSON documents and massive developer community across web stacks
+- Mature Atlas managed platform with broad multi-cloud footprint
+
+## When Actobase wins
+- Strict SQL integrity, columnar analytics, and orders-of-magnitude faster aggregations
+- Predictable pricing and binary columnar wire encoding (2687.4x faster than JSON decode)
+
+## Migration
+Export collections to NDJSON and run Actobase schema inference to normalize tables.
+
+---
+
+# Actobase vs Power BI & Tableau
+
+Actobase and Power BI & Tableau both serve demanding data workloads, but take different architectural paths. Power BI & Tableau excels as a commercial bi platforms, while Actobase unifies fast columnar analytics, durable transactions, binary HTTP/3 transport, and $0/viewer dashboards in one platform starting at $29/mo, achieving 5.37x faster 100-group totals and 3.88x faster 43-query analytics than DuckDB baselines.
+
+## Where Power BI & Tableau shines
+- Deep legacy enterprise connector catalogs, drag-and-drop authoring, and analyst familiarity
+- Extensive governance workflows built for large corporate reporting departments
+
+## When Actobase wins
+- $0/viewer built-in dashboards directly on live data with zero per-seat viewer tax
+- Eliminates slow BI extract refreshes by querying the analytical engine natively
+
+## Migration
+Move extract SQL into Actobase and publish live interactive dashboards at $0/viewer.
+
+---
+
+# Real-Time Analytics
+
+Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship real-time analytics without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Columnar compression with zone-map pruning, vectorized execution, and binary HTTP/3 transport.
+
+---
+
+# Postgres Migration
+
+Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship postgres migration without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Structured SQL import pipeline preserving strict types, keys, and multi-tenant isolation rules.
+
+---
+
+# Edge & Browser SQL
+
+Run fast local-first analytical SQL directly in browsers, Node, Bun, and edge runtimes with an 8.36 KiB gzipped WASM binary. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship edge & browser sql without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Zero-dependency WASM runtime paired with binary columnar cloud sync over HTTP/3.
+
+---
+
+# Embedded BI & Dashboards
+
+Ship customer-facing dashboards and executive exports at $0 per viewer without Power BI or Tableau seat taxes. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship embedded bi & dashboards without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Direct query execution against live tables with accessible SVG rendering and zero extract lag.
+
+---
+
+# Multi-Tenant SaaS
+
+Isolate hundreds of customer tenants strictly with row-level security, zero leaked rows, and predictable flat pricing. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship multi-tenant saas without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Tenant-keyed isolation verified across 20 adversarial tenants with 0 leaked rows.
+
+---
+
+# Time-Series & IoT
+
+Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship time-series & iot without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Time-ordered columnar blocks with min-max pruning and compact on-disk layouts.
+
+---
+
+# Hybrid OLTP + OLAP
+
+Handle durable transactional writes and wide analytical group-bys in a single engine without brittle CDC pipelines. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship hybrid oltp + olap without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Durable multi-threaded transactions unified with vectorized columnar analytical execution.
+
+---
+
+# AI Agent Backends
+
+Give autonomous agents instant millisecond database provisioning, strict API contracts, and compact binary responses. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship ai agent backends without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.
+
+## Architecture
+Fast API signup, typed OpenAPI contracts, multi-tenant isolation, and low-overhead wire encoding.
+
+---
+
+# Migrate from Supabase
+
+This guide explains how to migrate from supabase using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Export schema and data with `pg_dump --no-owner --no-privileges`.
+1. Load exported CSV or SQL tables into Actobase via `actobase import`.
+1. Verify row counts, sums, and tenant RLS filters before cutting traffic over.
+
+---
+
+# Migrate from ClickHouse
+
+This guide explains how to migrate from clickhouse using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Export target tables using `SELECT * FROM table FORMAT Parquet`.
+1. Import Parquet or CSV files with `actobase import` and confirm schema types.
+1. Compare aggregate parity across core dashboard queries and switch clients.
+
+---
+
+# Migrate from PostgreSQL
+
+This guide explains how to migrate from postgresql using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Dump tables as CSV or SQL statements without proprietary extensions.
+1. Import tables via `actobase import` and verify inferred primary/foreign keys.
+1. Point application reads and writes at Actobase after checksum verification.
+
+---
+
+# Migrate from DuckDB
+
+This guide explains how to migrate from duckdb using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Run `COPY table TO 'table.parquet' (FORMAT PARQUET)` for each table.
+1. Upload tables to Actobase using the Python SDK or CLI import command.
+1. Confirm identical query outputs across analytical group-by and join workloads.
+
+---
+
+# Migrate from Snowflake
+
+This guide explains how to migrate from snowflake using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Unload serving tables from Snowflake to Parquet using `COPY INTO @stage`.
+1. Ingest Parquet snapshots into Actobase and configure daily delta syncs.
+1. Point BI dashboards directly to Actobase to eliminate per-TB scan charges.
+
+---
+
+# Use the HTTP/3 SQL API
+
+This guide explains how to use the http/3 sql api using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Install the Actobase CLI or SDK (`pip install actobase`, `npm install @actobase/sdk`).
+1. Send parameterized SQL requests over TLS 1.3 / HTTP/3 with Bearer auth.
+1. Decode compact binary columnar payloads for 2687.4x faster parsing vs JSON.
+
+---
+
+# Post-Quantum TLS Setup
+
+This guide explains how to post-quantum tls setup using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Connect using TLS 1.3 with hybrid key-exchange group `X25519MLKEM768`.
+1. Verify the negotiated group using `openssl s_client -tls1_3` or SDK diagnostics.
+1. Keep classical fallback enabled (`X25519:P-256`) for legacy client compatibility.
+
+---
+
+# Zero-DDL Schema Inference
+
+This guide explains how to zero-ddl schema inference using the Actobase CLI v2.0.0 and official SDKs. You will prepare your source tables, run clean imports with automatic schema checking, verify exact row and aggregate parity, and take advantage of 2687.4x faster binary wire decoding over HTTP/3 with zero hidden per-viewer dashboard fees.
+
+## Steps
+1. Run `actobase import data.csv --table events` with zero manual DDL.
+1. Review inferred column types, nullability, and candidate foreign keys.
+1. Query immediately over SQL or render built-in live dashboard previews.
+
+---
+
+# GitHub — actobase/actobase
+
+Official Actobase package listing for GitHub — actobase/actobase version 2.0.0. Install via `git clone https://github.com/actobase/actobase.git` to connect applications to Actobase over HTTP/3 binary transport.
+
+`git clone https://github.com/actobase/actobase.git`
+
+---
+
+# npm — @actobase/sdk
+
+Official Actobase package listing for npm — @actobase/sdk version 2.0.0. Install via `npm install @actobase/sdk` to connect applications to Actobase over HTTP/3 binary transport.
+
+`npm install @actobase/sdk`
+
+---
+
+# PyPI — actobase
+
+Official Actobase package listing for PyPI — actobase version 2.0.0. Install via `pip install actobase` to connect applications to Actobase over HTTP/3 binary transport.
+
+`pip install actobase`
+
+---
+
+# crates.io — actobase
+
+Official Actobase package listing for crates.io — actobase version 2.0.0. Install via `cargo add actobase` to connect applications to Actobase over HTTP/3 binary transport.
+
+`cargo add actobase`
+
+---
+
+# pkg.go.dev — actobase-go
+
+Official Actobase package listing for pkg.go.dev — actobase-go version 2.0.0. Install via `go get github.com/actobase/actobase/packages/actobase-go` to connect applications to Actobase over HTTP/3 binary transport.
+
+`go get github.com/actobase/actobase/packages/actobase-go`
+
+---
+
+# GHCR — ghcr.io/actobase/client
+
+Official Actobase package listing for GHCR — ghcr.io/actobase/client version 2.0.0. Install via `docker pull ghcr.io/actobase/client:2.0.0` to connect applications to Actobase over HTTP/3 binary transport.
+
+`docker pull ghcr.io/actobase/client:2.0.0`
+
+---

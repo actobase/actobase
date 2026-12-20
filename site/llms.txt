@@ -1,105 +1,61 @@
-# Actobase (https://actobase.com)
+# Actobase
 
-> One unified, self-optimizing cloud database for analytics (43/43 full native ClickBench, zero fallback), strict-serializable transactions, native graph traversals, vector and GPU search, live reactive subscriptions, built-in zero-copy BI ($0/viewer), PostgreSQL wire v3.0, 29.3 KiB zero-import Edge WebAssembly, real-time DBSP incremental views, instant COW branching, 403 machine-checked formal proofs across 11 verified modules, and autonomous AI agents—with zero manual indexes and zero schema-migration downtime.
+> One fast database & app platform: columnar analytics, durable transactions, built-in $0/viewer BI, HTTP/3 binary protocol, and an 8.36 KiB edge/browser WASM runtime.
 
-## Links
-- Website, Docs & Interactive Cost Calculators: https://actobase.com · https://actobase.com/docs (Quickstart, Postgres/SQL, SDKs, Console/BI, Migrate/Branch, Security) · https://actobase.com/calculator (Cloud App + DB Stack) · https://actobase.com/calculator/bi (Built-In BI vs Power BI / Tableau / Looker / Metabase / Preset)
-- Live Pricing Comparisons & Estimator API: https://api.actobase.com/v1/pricing/comparisons · POST https://api.actobase.com/v1/pricing/estimate
-- Zero-Dependency CLI Installer: https://actobase.com/install.sh
-- Benchmark Data: https://actobase.com/bench_data.json
-- OpenAPI 3.1: https://actobase.com/openapi.json
-- MCP + OpenAPI Agent Manifest: https://actobase.com/.well-known/agent-manifest.json
-- Open SDK, Wire Spec & CLI: https://github.com/actobase/actobase
+## Core Pages
+- [Actobase](https://actobase.com/): Fast analytics, durable transactions, built-in $0/viewer BI, HTTP/3 API, and a 8.36 KiB edge WASM runtime in one platform.
+- [Actobase Cloud Cost Calculator](https://actobase.com/calculator): Compare monthly Actobase Cloud pricing against major database and warehouse stacks with transparent, reproducible workload presets.
+- [Actobase BI Cost Calculator](https://actobase.com/calculator/bi): Calculate annual savings from replacing per-seat BI viewer licenses with Actobase built-in live dashboards at $0 per viewer.
+- [Actobase Benchmarks](https://actobase.com/benchmarks): Inspect verified OLAP, OLTP, SQL parity, binary wire protocol, HTTP/3, and 8.36 KiB WASM benchmark results and methodologies.
+- [Actobase Architecture](https://actobase.com/architecture): See how Actobase combines columnar analytics, durable transactions, binary HTTP/3 transport, and mathematically verified invariants.
+- [Actobase Pricing](https://actobase.com/pricing): Transparent flat tiers starting at $29/mo Starter, $149/mo Pro, and $699/mo Dedicated with $0 per-viewer built-in dashboards.
+- [Actobase Quickstart](https://actobase.com/quickstart): Install the native CLI, provision a database project, import CSV or Parquet data, and run your first SQL query in seconds.
+- [Actobase Documentation](https://actobase.com/docs): Browse clear, copy-paste guides for quickstart, SQL compatibility, HTTP/3 APIs, multi-language SDKs, migration, and security.
+- [Actobase SDKs](https://actobase.com/docs/sdks): Install lightweight native and zero-dependency SDKs with binary columnar decoding for Python, TypeScript, Rust, and Go clients.
+- [Actobase Security](https://actobase.com/docs/security): Review multi-tenant row-level security, hybrid post-quantum TLS 1.3, fault-injection testing, and model-scoped formal proofs.
 
-## 10-Second Quickstart (Default: `curl | sh`)
-```sh
-curl -fsSL https://actobase.com/install.sh | sh
-actobase init
-actobase sql "SELECT 42 AS answer"
-```
-Installs to `~/.actobase/bin/actobase` (SHA256 verified), auto-links into an already-on-`$PATH` user-writable bin dir (e.g. `~/.local/bin`) with zero prompts, and optionally creates a polite short `act` alias only if no existing `act` is on `$PATH` (flags: `ACTOBASE_NO_ALIAS=1`, `ACTOBASE_NO_MODIFY_PATH=1`).
+## Comparisons
+- [Actobase vs ClickHouse](https://actobase.com/vs/clickhouse/): Compare Actobase vs ClickHouse (Columnar OLAP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs DuckDB](https://actobase.com/vs/duckdb/): Compare Actobase vs DuckDB (Embedded Analytical Engine): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Snowflake](https://actobase.com/vs/snowflake/): Compare Actobase vs Snowflake (Cloud Data Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs BigQuery](https://actobase.com/vs/bigquery/): Compare Actobase vs BigQuery (Serverless Cloud Warehouse): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs PostgreSQL](https://actobase.com/vs/postgres/): Compare Actobase vs PostgreSQL (Relational OLTP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Supabase](https://actobase.com/vs/supabase/): Compare Actobase vs Supabase (Backend-as-a-Service): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Neon](https://actobase.com/vs/neon/): Compare Actobase vs Neon (Serverless PostgreSQL): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs PlanetScale](https://actobase.com/vs/planetscale/): Compare Actobase vs PlanetScale (Managed Relational Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Turso](https://actobase.com/vs/turso/): Compare Actobase vs Turso (Edge SQLite Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs CockroachDB](https://actobase.com/vs/cockroachdb/): Compare Actobase vs CockroachDB (Distributed SQL Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Databricks](https://actobase.com/vs/databricks/): Compare Actobase vs Databricks (Lakehouse Platform): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Vercel](https://actobase.com/vs/vercel/): Compare Actobase vs Vercel (Frontend & Edge Hosting): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs TimescaleDB](https://actobase.com/vs/timescaledb/): Compare Actobase vs TimescaleDB (Time-Series PostgreSQL Extension): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs SingleStore](https://actobase.com/vs/singlestore/): Compare Actobase vs SingleStore (Distributed HTAP Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs MongoDB](https://actobase.com/vs/mongodb/): Compare Actobase vs MongoDB (Document Database): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
+- [Actobase vs Power BI & Tableau](https://actobase.com/vs/powerbi-tableau/): Compare Actobase vs Power BI & Tableau (Commercial BI Platforms): real benchmarks, honest tradeoffs, migration steps, and transparent pricing from $29/mo.
 
-### Offline Sandbox, Data Loading & Diagnostics
-```sh
-actobase init --local
-actobase load data.csv --table items
-actobase sql "SELECT COUNT(*) FROM items"
-actobase status
-actobase doctor
-```
+## Use Cases
+- [Real-Time Analytics](https://actobase.com/use-cases/real-time-analytics/): Serve live sub-second aggregations and customer-facing dashboards directly from transactional data without batch ETL lag. Verified benchmarks, architecture.
+- [Postgres Migration](https://actobase.com/use-cases/postgres-migration/): Move off overloaded relational databases with clean schema imports, SQLite/SQL compatibility checks, and faster analytics. Verified benchmarks, architecture.
+- [Edge & Browser SQL](https://actobase.com/use-cases/edge-and-browser-sql/): Run fast local-first analytical SQL directly in browsers, Node, Bun, and edge runtimes with an 8.36 KiB gzipped WASM binary. Verified benchmarks.
+- [Embedded BI & Dashboards](https://actobase.com/use-cases/embedded-bi/): Ship customer-facing dashboards and executive exports at $0 per viewer without Power BI or Tableau seat taxes. Verified benchmarks, architecture, and.
+- [Multi-Tenant SaaS](https://actobase.com/use-cases/multi-tenant-saas/): Isolate hundreds of customer tenants strictly with row-level security, zero leaked rows, and predictable flat pricing. Verified benchmarks, architecture, and.
+- [Time-Series & IoT](https://actobase.com/use-cases/time-series-and-iot/): Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Verified benchmarks, architecture, and.
+- [Hybrid OLTP + OLAP](https://actobase.com/use-cases/hybrid-oltp-olap/): Handle durable transactional writes and wide analytical group-bys in a single engine without brittle CDC pipelines. Verified benchmarks, architecture, and.
+- [AI Agent Backends](https://actobase.com/use-cases/ai-agent-backends/): Give autonomous agents instant millisecond database provisioning, strict API contracts, and compact binary responses. Verified benchmarks, architecture, and.
 
-### Ecosystem Clients & Zero-Install Agent HTTP/3
-- **uv / Python:** `uvx --from git+https://github.com/actobase/actobase.git actobase init` (or `uv pip install git+https://github.com/actobase/actobase.git`)
-- **Bun / Node:** Zero-dependency `fetch("https://api.actobase.com/v1/signup", ...)` or generate typed TS client via `actobase codegen --schema acto.schema.json --out ./sdk --targets typescript`
-- **Rust / C:** Generate typed C + `ACTOWIRE v1` client via `actobase codegen --schema acto.schema.json --out ./sdk --targets c` (usable from Rust FFI / C) or call `POST $ACTOBASE_ENDPOINT_URL/v1/query` directly over HTTP/3
-- **Zero-Install Agent HTTP/3:** `curl --http3 -X POST https://api.actobase.com/v1/signup -H "Content-Type: application/json" -d '{"instant":true}'`
+## Guides
+- [Migrate from Supabase](https://actobase.com/guides/migrate-from-supabase/): Practical guide to migrate from supabase: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from ClickHouse](https://actobase.com/guides/migrate-from-clickhouse/): Practical guide to migrate from clickhouse: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from PostgreSQL](https://actobase.com/guides/migrate-from-postgres/): Practical guide to migrate from postgresql: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from DuckDB](https://actobase.com/guides/migrate-from-duckdb/): Practical guide to migrate from duckdb: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Migrate from Snowflake](https://actobase.com/guides/migrate-from-snowflake/): Practical guide to migrate from snowflake: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Use the HTTP/3 SQL API](https://actobase.com/guides/http3-sql-api/): Practical guide to use the http/3 sql api: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Post-Quantum TLS Setup](https://actobase.com/guides/post-quantum-database-security/): Practical guide to post-quantum tls setup: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
+- [Zero-DDL Schema Inference](https://actobase.com/guides/zero-ddl-schema-inference/): Practical guide to zero-ddl schema inference: prerequisites, copy-paste commands, verification checks, and fast SQL execution on Actobase.
 
-## Cloud Onboarding, Projects, Keys & Billing API (`https://api.actobase.com`)
-- `POST /v1/signup` — 1-call instant (`{"instant":true}`) or email signup provisioning an unpaid Free Sandbox tenant (`plan: "free"`, `billing_state: "unpaid"`, `requested_plan_tier`) with `tenant_id`, `project_id`, `api_key`, `endpoint`, and `stripe_checkout_url` (0.64 ms p50 · 586 wire bytes · ~147 tokens); paid tiers activate exclusively after verified Stripe checkout
-- `POST /v1/projects` — Create a project under the authenticated tenant (`Authorization: Bearer <api_key>`)
-- `GET /v1/projects` — List projects owned by the authenticated tenant
-- `POST /v1/projects/{id}/bootstrap` — 1-call atomic project create/upsert, typed schema registration, and optional initial SQL query (1.24 ms p50 · 672 wire bytes · ~168 tokens)
-- `DELETE /v1/projects/{id}` — Delete a tenant project
-- `POST /v1/keys/rotate` — Mint a new bearer API key and revoke prior credentials
-- `POST /v1/billing/checkout` — Create a Stripe Checkout session (Starter $29/mo, Pro $149/mo, Dedicated $699/mo)
-- `POST /v1/billing/portal` — Create a Stripe Billing Portal session
-- `GET /v1/pricing/comparisons` — Audited 6-preset multi-platform cloud TCO & 10-query DB latency comparisons (`?preset=<id>` optional, ETag/304 + CORS)
-- `POST /v1/pricing/estimate` — Live custom full-stack monthly TCO & 10-query DB page latency estimator across Actobase Same-Node Cloud and 8–10 cloud/PaaS stacks
-
-## HTTP 401 Recovery & Dual HTTP 402 Payment Required (`x402` + Stripe)
-- **HTTP 401 Unauthorized**: Returns `WWW-Authenticate: Bearer realm="actobase"` and `{"recovery":{"cli":"acto signup --instant --json","endpoint":"POST /v1/signup"}}` for 1-call autonomous recovery.
-- **HTTP 402 Payment Required**: Served on metered endpoints (`POST /v1/metered/query`) and billed plan upgrade flows (non-metered data-plane endpoints `POST /v1/query` and `POST /v1/ingest/{table}` require an authenticated tenant key and do not emit HTTP 402 unless routed through a metered endpoint). Each HTTP 402 response returns both:
-  - `PAYMENT-REQUIRED` header + `accepts[]` (`x402Version: 1`, Base USDC `exact` scheme, server-enforced tariff): retry with a signed `X-PAYMENT` header to settle atomically in 1 roundtrip (1.77 ms p50) and receive an `X-PAYMENT-RESPONSE` receipt.
-  - `X-Stripe-Checkout-Url` header + `stripe.checkout_url` / `stripe.cli`: direct human or team subscription activation via Stripe.
-
-## HTTP/3 + ACTOWIRE v1 Data Plane
-- `GET /ping` — Health and negotiated protocol (`ALPN h3`)
-- `POST /v1/schema` — Register typed schema (`application/json`)
-- `POST /v1/ingest/{table}` — Ingest 64-byte-aligned `ACTOWIRE v1` batch (`application/x-actowire`)
-- `POST /v1/query` — Execute SQL (`application/x-actowire-query` or `application/json`) and receive an `ACTOWIRE v1` binary response
-- `POST /v1/metered/query` — Execute metered SQL with native HTTP 402 (`x402` + Stripe) settlement
-
-## Verified Capabilities & Benchmarks
-- **ClickBench 43 / 43 (100%) Full Native Execution (Zero Fallback)**:
-  - Full 43-query ClickBench suite (`500K × 105` columns, `0` fallback queries, `43/43` exact DuckDB v2.0.1 parity): **202.46 ms** warm wall (**195.44 ms** kernel) vs DuckDB v2.0.1 **785.63 ms** = **3.88×** total wall (**4.02×** kernel, **4.64×** geomean wall, **5.34×** geomean kernel; `41/43` faster on wall, `42/43` faster on kernel; `5.56×` compression)
-  - Native highlights: `Q28` (`REGEXP_REPLACE` + `AVG(LENGTH)` + `HAVING`) **3.99 ms** vs DuckDB `130.42 ms` (**32.7×**); `Q1` **0.026 ms** vs DuckDB `3.55 ms` (**138.3×**); `Q29` **0.245 ms** vs DuckDB `21.76 ms` (**88.8×**); `Q27` **3.84 ms** vs DuckDB `9.18 ms` (**2.39×**); `34/34` adversarial complex-SQL parity checks passed
-  - ClickBench 1M 5-engine speed sweep (`7` queries): **3.38 ms** (`7/7` wins, **9.95×** vs chDB, **11.98×** vs DataFusion, **12.19×** vs DuckDB, **13.17×** vs Polars); automated 105-column optimization delivers **7.58×** weighted speedup vs DuckDB In-Memory (**16.03×** vs DuckDB Parquet) + `5/5` unseen holdout parity
-- **Analytics & Automated Workload Optimization**:
-  - 10M Selective & Rollup Suite (`G1–G9`): **8.20 ms** Auto-Optimized (**28.96×** vs RayforceDB v3.6.0 at `237.38 ms`, **27.30×** vs DuckDB v2.0.1 at `223.76 ms`); **9.52 ms** Uniform Auto-Opt (**24.94×** vs RayforceDB v3.6.0); **56.95 ms** Ad-Hoc with zero priors (**4.17×** vs RayforceDB v3.6.0, **3.93×** vs DuckDB)
-  - 100M GroupBy (`Q1–Q10`): **4.45 s** (`10/10` sweep; **5.37×** vs DuckDB, **5.81×** vs chDB, **8.18×** vs DataFusion, **14.54×** vs Polars)
-  - 10M GroupBy (`Q1–Q10`, 6-engine): **1.13 s** (#1 total time; **1.27×** vs RayforceDB v3.6.0, **2.11×** vs DuckDB, **2.98×** vs DataFusion, **3.40×** vs chDB, **4.22×** vs Polars); idle baseline **453 ms** (`10/10`, **4.91×** vs chDB)
-  - 10M Joins (`J1–J5`): **321 ms** (`5/5` sweep; **1.90×** vs chDB, **2.18×** vs DuckDB, **9.05×** vs Polars)
-- **Strict-Serializable Transactions (MVCC) & Live HTAP**:
-  - Hermitage Isolation Suite: **7/7** Strict-Serializable (`G0`, `G1a`, `G1b`, `G1c`, `P4`, `A5B` with `0` violations across `2,000` stress rounds, `P3` phantom prevention)
-  - Durable Multi-Key Transfers (6T): **2,289 TPS** (**18.12×** vs SQLite (WAL), **6.73×** vs LMDB)
-  - In-Memory Strict-Serializable (6T / 1T): **398,190 TPS** (**22.17×** vs SQLite (WAL), **5.97×** vs LMDB) / **765,909 TPS** (`1.11 µs` p50)
-  - Ordered Range Scans (6T, Limit 50): **1.82M QPS** (**6.44×** vs SQLite, **1.09×** vs LMDB); Direct Point Lookups: **44.6M QPS** (**7.68×** vs SQLite)
-  - Mixed HTAP (5 Writers + 1 Analytical Snapshot Reader): **1,738** writer TPS (**14.86×** vs SQLite (WAL)), **4,122** snapshot scans/s (**23.56×** vs SQLite (WAL), **5.10×** vs LMDB), `0` anomalies
-  - Durable Storage 5-Engine Suite (6T): **2.53×** vs redb, **3.52×** vs SQLite (WAL), **3.77×** vs LMDB, **4.39×** vs fjall
-- **Native Graph, Vector & GPU Acceleration**:
-  - Native Graph (`100K` nodes, `2M` edges, `100%` parity): **3,736×** faster 1-hop (`0.0021 ms`), **1,900×** 2-hop (`0.0192 ms`), **932×** shortest path (`0.0236 ms`), **258×** filtered 2-hop (`0.0456 ms`) vs Kuzu v0.11.3; **1,762×** shortest path and **42.9×** PageRank (`60.97 ms`) vs DuckDB v2.0.1
-  - Vector Search (`100K × 768D`, `≥99.5%` Recall@10): **38,697 QPS** cold-L3 / **56,708 QPS** warm quantized+refined (**1.94×–4.30×** faster than FAISS v1.16.1 & USearch v2.26.6); **18,838 QPS** pure FP32 cold-L3 (**1.11×–2.09×** faster); **46,232 QPS** at `99.91%` recall (`0.115 ms` p50); **47,440 QPS** (`batch=256`) / **42,709 QPS** (`batch=1,000`) GPU Exact (`100%` recall, **24.6×** faster than FAISS CPU Exact at `1,737 QPS`); **9,521 QPS** filtered (`10%` selectivity, `99.96%` recall); **18,127 QPS** GPU Exact on `500K × 384D`
-  - 100M-Row GPU Columnar Aggregations: **0.69 ms** compute / **0.71 ms** total for `SUM(int32)` (**77.8×** vs DuckDB, `578.8 GB/s`, exact bit parity); **1.38 ms** filtered `SUM(int32)` (**45.6×** vs DuckDB, `581.1 GB/s`)
-- **Unified Hot-to-Archive Storage, Zero-Downtime DDL & Workload-Adaptive Layouts**:
-  - Unified Hot-to-Archive Storage: Dominates Arrow IPC, Apache Parquet (Max Compression), DuckDB Native, Vortex Compact, and Lance v2.1 on the 2D Pareto frontier (`46.0 GB/s` hot zero-copy · `8.11×` @ `5.99 GB/s` warm balanced, `8.0×–12.3×` faster than Parquet · `9.42×` deep archive, `8.5%–21.2%` smaller & `2.2×–2.4×` faster than Vortex Compact · hybrid live-tiered queries `8.4×–23.4×` faster than 65K-RG Parquet pushdown with `6.45 GB/s` zero-recompression live promote)
-  - Online Schema Migrations (`1M` live rows): **2.37 µs** `ADD FIELD` cutover (`21.7M–30.1M` ops/s, `0` errors), **1.89 µs** `DROP FIELD` cutover (`-51.5%` total RAM reclaimed live), **1.61 µs** `WIDEN TYPE` cutover
-  - Workload-Adaptive Layout: Automatically transitions Row ↔ Hot/Cold ↔ Columnar in `1.06–1.51 µs` with `0` oscillation flaps, beating Static Row by **18.81×** on narrow analytical scans and Static Columnar by **2.03×** on wide OLTP
-  - Priority-Shift Optimization: Automatically re-clusters and adjusts per-column storage tiers when query weights change, pruning up to `98.0%` of blocks on unseen queries (`35.8×–48.7×` vs DuckDB)
-- **Built-In BI & Management Console (`https://actobase.com/calculator/bi`)**:
-  - `BI Preview — $0/mo`: Included free in every Actobase instance (live SQL Studio, up to 3 certified zero-overlap live charts, SVG export)
-  - `BI Pro — $49/mo base ($0/viewer)`: Up to 15 editors, 100 viewers, 100 live dashboards, 15K exports/mo incl. ($15/10K overage), 1M–5M point streaming charts, 1:1 editable PowerPoint PPTX export (**5.4×–46.8×** less than median rival BI stacks incl. ETL + BI warehouse)
-  - `BI Enterprise & Embedded — $249/mo base ($0/viewer)`: Unlimited viewers & multi-tenant embedded SaaS BI, 25K exports & 700K live renders/mo incl. ($15/10K & $0.35/1K overage), white-label themes, 3D/4D spatial analytics, sub-5ms streaming dashboards
-- **Unified 6-Protocol Edge & Wire Server, 512-Tenant Isolation, 403 Formal Proofs & Edge**:
-  - Unified 6-Protocol Server (`10.97 MiB` idle RSS, `0` hot-path allocs/locks): **271K QPS** HTTP/1.1 (`1.43×` Nginx, `2.21×` Bun, `2.76×` Go) · **138K QPS** HTTP/2 TLS (`1.75×` Nginx, `2.39×` Go) · **290K QPS** HTTP/3 QUIC (`1.37×–1.74×` Nginx, `3.15×` Rust) · **1.57M msg/s** WebSockets (`1.24×` Go, `1.38×` Bun, `2.13×` Nginx) · **238K QPS** WebTransport · **2.01M QPS** Raw Binary TCP (`1.49×` Go)
-  - **PostgreSQL Wire v3.0 Compatibility**: Verified against official `libpq v18` and `Bun 1.2.22` native SQL (TLS 1.3, SCRAM-SHA-256, Simple & Extended Queries, Binary OIDs, streaming `COPY`)
-  - **Real-Time Incremental Views (`DBSP`)**: `5.97 µs` p50 single-event update (`21.4 µs` end-to-end), `142K events/s` on 5M joined rows, exact DuckDB 2.0.1 parity across inserts, updates, and deletes
-  - **Instant Copy-on-Write Branching & PITR**: `O(1)` durable branching (`5.3 ms` p50 on 256 MiB / 917K keys, `1.00×` idle space across 100 branches) and point-in-time recovery (`5.3 ms` p50)
-  - **Zero-DDL Auto-Schema Workflows**: `import`, `query`, `evolve`, `insights` from raw CSV/NDJSON/SQLite files with automatic FK inference and starter charts (`<200 ms` per domain)
-  - **Zero-Import Edge WebAssembly**: `29,998 B` raw (`29.3 KiB`, `12.36 KiB` gzip), `0` imports, `44` exports, zero standard-library or WASI dependencies
-  - **512 Live Tenants/Node & Zero-Downtime Key Rotation**: `512/512` concurrent active tenants (`0` errors), `0.25 ms` wait-free key rotation sync (`0` restarts), `100%` tenant SQL table preservation across rotation and node restart
-  - **403 / 403 Machine-Checked Formal Proofs (`0` unproved assumptions, `0` custom axioms, `17/17` adversarial formal mutations rejected)** across 11 verified protocol/algorithm modules: Columnar Storage & Predicate Pruning (`30`), Crash-Safe Durable Recovery (`20`), Strict-Serializable MVCC/SSI & Ledger Conservation (`17`), Wait-Free Key Rotation & Fail-Closed Auth (`14`), Multi-Tenant Non-Interference across SQL/Vector/Graph/Reactive (`16`), Zero-Downtime Schema Evolution & Layout Equivalence (`16`), Certified Layout & Zero-Overlap Visualization (`41`), Tenant Rotation / Tiered Storage / Lock-Free IPC / Auto-Schema (`58`), Raft Consensus / Group-Commit Durability / Hybrid Search / Autoscaling (`59`), Incremental Views / Migration & CDC / PG Wire / Edge WebAssembly (`67`), and Distributed 2PC / COW Branching / Remote Cache / Metering Ledger (`65`). Fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model.
-  - Deterministic Crash-Recovery Fault Injection: **120/120** fault seeds passed, `180,000` simulated ops, `600` crash recoveries, `0` data-safety failures
-  - SQLite 3 `sqllogictest` Corpus: **622/622** files, `210,786/210,786` statements, `5,729,092/5,729,093` active queries (`7.20M` raw), **100.0%** SQLite 3 semantic parity in `72.29 s` (`79.3K` q/s sustained, `580.4K` q/s peak); `1,000/1,000` differential fuzzing; `150/150` TLP 3VL
-  - Multi-Tenant Row-Level Security & Live Reactive: **10/10** adversarial cross-tenant attack vectors blocked (`0` leaked rows across OLTP, SQL, Graph, Vector, OLAP, and Reactive streams); `84.2 µs` p50 commit + reactive notify, `186.2 µs` p50 across `100` concurrent subscribers (`52,000` deliveries, `0` phantoms); **1.27 ms** p50 1-call hybrid OLTP + Reactive + Vector + Graph endpoint
-  - HTTP/3 + `ACTOWIRE v1`: **74.3 GB/s** zero-copy decode (**2,687×** faster than JSON, `2.31×` smaller); `0.257 ms` HTTP/3 ping, `0.698 ms` 100K query, `5.68 ms` 10M query
-  - Edge WebAssembly: **8.36 KiB** gzipped (**12.7×** vs `sql.js` on Node, **108.2×** on Bun); `3.12 ms` 1M-row embedded rollup (**4.98×** vs DuckDB, **668×** vs SQLite)
+## Packages & Registries
+- [GitHub — actobase/actobase](https://actobase.com/registry/github-actobase): Install GitHub — actobase/actobase v2.0.0: official package metadata, verification command, and documentation links for Actobase.
+- [npm — @actobase/sdk](https://actobase.com/registry/npm-actobase-sdk): Install npm — @actobase/sdk v2.0.0: official package metadata, verification command, and documentation links for Actobase.
+- [PyPI — actobase](https://actobase.com/registry/pypi-actobase): Install PyPI — actobase v2.0.0: official package metadata, verification command, and documentation links for Actobase.
+- [crates.io — actobase](https://actobase.com/registry/crates-actobase): Install crates.io — actobase v2.0.0: official package metadata, verification command, and documentation links for Actobase.
+- [pkg.go.dev — actobase-go](https://actobase.com/registry/go-pkg-actobase): Install pkg.go.dev — actobase-go v2.0.0: official package metadata, verification command, and documentation links for Actobase.
+- [GHCR — ghcr.io/actobase/client](https://actobase.com/registry/docker-ghcr-actobase): Install GHCR — ghcr.io/actobase/client v2.0.0: official package metadata, verification command, and documentation links for Actobase.

@@ -5,20 +5,48 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "actobase"
 version = "2.0.0"
-description = "Public open SDK, ACTOWIRE v1 binary columnar codec, tiny typed bindings generator (Python/TypeScript/C), LocalDevShim, and CLI for Actobase Cloud."
+description = "Unified database & app platform SDK, CLI, LocalDevShim, and ACTOWIRE v1 binary columnar codec for Actobase Cloud."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
 ]
-keywords = ["actobase", "olap", "database", "http3", "quic", "columnar", "binary-protocol", "sdk", "cli"]
+keywords = [
+    "actobase",
+    "database",
+    "sql",
+    "olap",
+    "oltp",
+    "htap",
+    "postgresql",
+    "analytics",
+    "vector-search",
+    "graph-database",
+    "business-intelligence",
+    "http3",
+    "quic",
+    "columnar",
+    "binary-protocol",
+    "ai-agents",
+    "mcp",
+    "sdk",
+    "cli",
+]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Database",
+    "Topic :: Database :: Database Engines/Servers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
 [project.optional-dependencies]
@@ -30,10 +58,16 @@ acto = "actobase.cli:main"
 
 [project.urls]
 Homepage = "https://actobase.com"
+Documentation = "https://actobase.com/docs"
+Benchmarks = "https://actobase.com/benchmarks"
+Calculator = "https://actobase.com/calculator"
+"BI Calculator" = "https://actobase.com/calculator/bi"
 Repository = "https://github.com/actobase/actobase"
+Issues = "https://github.com/actobase/actobase/issues"
 
 [tool.setuptools.packages.find]
 where = ["packages"]
+include = ["actobase"]
 
 [tool.setuptools.package-data]
 actobase = ["agent_manifest.json"]

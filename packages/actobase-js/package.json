@@ -1,0 +1,52 @@
+{
+  "name": "@actobase/sdk",
+  "version": "2.0.0",
+  "description": "Zero-dependency JavaScript/TypeScript SDK for Actobase Cloud with ACTOWIRE v1 binary columnar codec and optional local WebAssembly mode.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Actobase <hello@actobase.com>",
+  "homepage": "https://actobase.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/actobase/actobase.git",
+    "directory": "packages/actobase-js"
+  },
+  "bugs": {
+    "url": "https://github.com/actobase/actobase/issues"
+  },
+  "keywords": [
+    "actobase",
+    "database",
+    "sql",
+    "olap",
+    "oltp",
+    "postgres",
+    "http3",
+    "vector-search",
+    "bi",
+    "columnar",
+    "wasm",
+    "ai-agents"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./wire": {
+      "import": "./wire.mjs"
+    }
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "wire.mjs",
+    "client.mjs",
+    "README.md"
+  ],
+  "dependencies": {}
+}

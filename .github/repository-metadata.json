@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "actobase/actobase",
+  "version": "2.0.0",
+  "description": "One database & app platform for analytics, ACID transactions, vector search, graphs, built-in $0/viewer BI, instant DB branches, and AI agents. MIT SDK, CLI, wire spec & repro harness.",
+  "homepage": "https://actobase.com",
+  "license": "MIT",
+  "topics": [
+    "actobase",
+    "database",
+    "sql",
+    "olap",
+    "oltp",
+    "htap",
+    "postgresql",
+    "analytics",
+    "vector-search",
+    "graph-database",
+    "business-intelligence",
+    "http3",
+    "webassembly",
+    "ai-agents",
+    "mcp",
+    "x402",
+    "python",
+    "typescript",
+    "rust",
+    "go"
+  ],
+  "gh_apply_command": "gh repo edit actobase/actobase --description \"One database & app platform for analytics, ACID transactions, vector search, graphs, built-in \\$0/viewer BI, instant DB branches, and AI agents. MIT SDK, CLI, wire spec & repro harness.\" --homepage \"https://actobase.com\" --add-topic actobase,database,sql,olap,oltp,htap,postgresql,analytics,vector-search,graph-database,business-intelligence,http3,webassembly,ai-agents,mcp,x402,python,typescript,rust,go"
+}

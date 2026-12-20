@@ -1,0 +1,31 @@
+# Minimal OCI-labeled container image for the Actobase CLI & Python SDK (MIT).
+# Build: docker build -f Dockerfile.client -t ghcr.io/actobase/actobase:2.0.0 .
+FROM python:3.13-slim
+
+LABEL org.opencontainers.image.title="Actobase CLI & SDK" \
+      org.opencontainers.image.description="Unified cloud database CLI, ACTOWIRE v1 binary codec, LocalDevShim, and Python SDK for Actobase." \
+      org.opencontainers.image.version="2.0.0" \
+      org.opencontainers.image.url="https://actobase.com" \
+      org.opencontainers.image.documentation="https://actobase.com/docs" \
+      org.opencontainers.image.source="https://github.com/actobase/actobase" \
+      org.opencontainers.image.vendor="Actobase" \
+      org.opencontainers.image.licenses="MIT"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY LICENSE README.md pyproject.toml ./
+COPY packages/actobase ./packages/actobase
+COPY spec ./spec
+COPY examples ./examples
+COPY benchmarks ./benchmarks
+
+RUN pip install --no-cache-dir . \
+    && useradd --create-home --uid 10001 --shell /bin/sh actobase \
+    && chown -R actobase:actobase /app
+
+USER actobase
+ENTRYPOINT ["actobase"]
+CMD ["--help"]

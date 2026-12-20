@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Time-Series &amp; IoT with Actobase — Fast SQL Platform</title>
+<meta name="description" content="Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Verified benchmarks, architecture, and." />
+<link rel="canonical" href="https://actobase.com/use-cases/time-series-and-iot/" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Time-Series &amp; IoT with Actobase — Fast SQL Platform" />
+<meta property="og:description" content="Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Verified benchmarks, architecture, and." />
+<meta property="og:url" content="https://actobase.com/use-cases/time-series-and-iot/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Time-Series &amp; IoT with Actobase — Fast SQL Platform" />
+<meta name="twitter:description" content="Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Verified benchmarks, architecture, and." />
+<link rel="stylesheet" href="/styles.css?v=20261220-v210" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Time-Series & IoT", "description": "Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Verified benchmarks, architecture, and.", "url": "https://actobase.com/use-cases/time-series-and-iot/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Actobase handle time-series & iot in production?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Actobase passes 120 fault-injection chaos seeds and verifies 403 formal model theorems across 11 pillars."}}, {"@type": "Question", "name": "How do I size costs for this workload?", "acceptedAnswer": {"@type": "Answer", "text": "Use the live Cloud Calculator. Flat tiers begin at $29/mo with $0 per-viewer dashboards."}}, {"@type": "Question", "name": "Can I run queries locally or at the edge?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The browser/edge WASM runtime is 8.36 KiB gzipped and 12.7x faster than sql.js."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://actobase.com/"}, {"@type": "ListItem", "position": 2, "name": "Use Cases", "item": "https://actobase.com/use-cases/"}, {"@type": "ListItem", "position": 3, "name": "Time-Series & IoT", "item": "https://actobase.com/use-cases/time-series-and-iot/"}]}</script>
+<style>
+.cg-wrap { max-width: 980px; margin: 0 auto; padding: 20px 20px 64px; font-family: var(--font-sans, Inter, system-ui, -apple-system, sans-serif); line-height: 1.6; color: var(--text, #f4f4f5); }
+.cg-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0 18px; border-bottom: 1px solid var(--border-strong, #2a2a36); margin-bottom: 26px; }
+.cg-nav a { text-decoration: none; font-weight: 600; font-size: 14px; color: var(--text-muted, #a1a1aa); transition: color .14s ease; }
+.cg-nav > a:first-child { font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: var(--text, #f4f4f5); }
+.cg-nav > a:first-child::after { content: "."; color: var(--accent, #ff4d1c); }
+.cg-nav a:hover { color: var(--text, #f4f4f5); }
+.cg-bc { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; color: var(--text-dim, #787886); margin-bottom: 14px; }
+.cg-bc a { color: var(--text-muted, #a1a1aa); text-decoration: none; }
+.cg-bc a:hover { color: var(--accent-bright, #ff6b3d); }
+.cg-wrap h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.12; letter-spacing: -.03em; margin: 8px 0 16px; color: var(--text, #f4f4f5); }
+.cg-wrap h2 { font-size: 21px; letter-spacing: -.02em; margin: 0 0 12px; color: var(--text, #f4f4f5); }
+.cg-wrap h3 { font-size: 16px; letter-spacing: -.015em; margin: 0 0 6px; color: var(--text, #f4f4f5); }
+.cg-wrap p, .cg-wrap li { color: var(--text-muted, #b4b4c0); font-size: 15px; }
+.cg-wrap code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; padding: 2px 6px; border-radius: 4px; background: var(--surface, #14141b); border: 1px solid var(--border, #252530); color: var(--text, #f4f4f5); }
+.cg-tldr { background: var(--bg-elev, #101015); border: 1px solid rgba(255, 77, 28, 0.35); border-left: 4px solid var(--accent, #ff4d1c); padding: 16px 20px; border-radius: 8px; margin: 16px 0 28px; color: var(--text, #e8e8ee); font-size: 15px; line-height: 1.62; }
+.cg-tldr strong { color: var(--accent-bright, #ff6b3d); }
+.cg-section { margin: 32px 0; }
+.cg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.cg-card { background: var(--surface, #121217); border: 1px solid var(--border-strong, #272733); border-radius: 10px; padding: 18px; color: var(--text, #f4f4f5); transition: border-color .14s ease, transform .14s ease; }
+a.cg-card { text-decoration: none; display: block; }
+a.cg-card:hover { border-color: rgba(255, 77, 28, 0.55); transform: translateY(-1px); }
+.cg-card ul { margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.cg-tbl { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--surface, #121217); border: 1px solid var(--border-strong, #272733); border-radius: 8px; overflow: hidden; display: table; }
+.cg-tbl th, .cg-tbl td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border, #23232d); font-size: 14px; vertical-align: top; }
+.cg-tbl th { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim, #8a8a98); background: var(--bg-elev, #0e0e13); }
+.cg-tbl td { color: var(--text-muted, #c8c8d2); }
+.cg-tbl tr:last-child td { border-bottom: none; }
+.cg-faq { background: var(--surface, #121217); border: 1px solid var(--border-strong, #272733); border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+.cg-faq h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--text, #f4f4f5); }
+.cg-faq p { margin: 0; font-size: 14.5px; color: var(--text-muted, #b4b4c0); }
+.cg-cta { display: inline-block; background: var(--accent, #ff4d1c); color: #ffffff; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; margin-right: 10px; margin-top: 10px; border: 1px solid transparent; }
+.cg-cta:hover { filter: brightness(1.08); }
+.cg-cta-alt { background: var(--surface, #121217); color: var(--text, #f4f4f5); border: 1px solid var(--border-strong, #2e2e3b); }
+.cg-cta-alt:hover { border-color: var(--accent, #ff4d1c); }
+.cg-footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--border-strong, #272733); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 16px; }
+.cg-footer a { color: var(--text-muted, #9a9aa8); text-decoration: none; }
+.cg-footer a:hover { color: var(--text, #f4f4f5); }
+.cg-wrap pre { background: var(--bg-elev, #0e0e13); border: 1px solid var(--border-strong, #272733); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; color: var(--text, #e8e8ee); }
+@media (max-width: 640px) {
+  .cg-wrap { padding: 14px 14px 48px; }
+  .cg-tbl th, .cg-tbl td { padding: 9px 10px; font-size: 13px; }
+  .cg-cta { display: block; text-align: center; margin-right: 0; }
+}
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2308080a'/%3E%3Cpolygon points='14,3 25,24 20,24 14,12 8,24 3,24' fill='%23ff4d1c'/%3E%3Crect x='10.5' y='19.5' width='7' height='3' rx='1' fill='%23ffb800'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="cg-wrap">
+  <nav class="cg-nav">
+    <a href="/">Actobase</a>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;">
+      <a href="/vs/">Compare</a>
+      <a href="/use-cases/">Use Cases</a>
+      <a href="/guides/">Guides</a>
+      <a href="/docs">Docs</a>
+      <a href="/calculator">Calculator</a>
+    </div>
+  </nav>
+  <div class="cg-bc"><a href="/">Home</a> / <a href="/use-cases/">Use Cases</a> / <span>Time-Series &amp; IoT</span></div>
+  <main>
+    <h1>Time-Series &amp; IoT</h1>
+    <div class="cg-tldr"><strong>Summary:</strong> Store and aggregate high-volume sensor and event streams with strong columnar compression and fast window scans. Actobase combines columnar analytical execution, durable transactional writes, and binary HTTP/3 transport so teams ship time-series &amp; iot without stitching separate warehouses, APIs, and BI tools together. Verified results show 3.88x faster 43-query analytics and 100.0% SQLite logic parity across 210786 statements.</div>
+    
+<section class="cg-section"><h2>Architecture</h2><p>Time-ordered columnar blocks with min-max pruning and compact on-disk layouts.</p></section>
+<section class="cg-section">
+  <h2>Verified benchmark highlights</h2>
+  <ul>
+    <li>43-query web analytics suite: 3.88x total wall speedup (41/43 wins), 5.56x compression</li>
+    <li>100-group aggregations: 5.37x vs DuckDB, 14.54x vs Polars</li>
+    <li>Binary wire protocol: 2687.4x faster decode than JSON (74.27 GB/s)</li>
+    <li>SQL verification: 210786 passed statements (100.0% parity)</li>
+  </ul>
+</section>
+<section class="cg-section"><h2>10-second quickstart</h2><pre><code>curl -fsSL https://actobase.com/install.sh | sh
+actobase signup --instant
+actobase query "SELECT 1"</code></pre></section>
+    <section class="cg-section"><h2>Frequently asked questions</h2><div class="cg-faq"><h3>Does Actobase handle time-series &amp; iot in production?</h3><p>Yes. Actobase passes 120 fault-injection chaos seeds and verifies 403 formal model theorems across 11 pillars.</p></div><div class="cg-faq"><h3>How do I size costs for this workload?</h3><p>Use the live Cloud Calculator. Flat tiers begin at $29/mo with $0 per-viewer dashboards.</p></div><div class="cg-faq"><h3>Can I run queries locally or at the edge?</h3><p>Yes. The browser/edge WASM runtime is 8.36 KiB gzipped and 12.7x faster than sql.js.</p></div></section>
+    <section class="cg-section">
+      <a class="cg-cta" href="/docs/quickstart">Start in 10 seconds</a>
+      <a class="cg-cta cg-cta-alt" href="/calculator">Estimate cloud savings</a>
+      <a class="cg-cta cg-cta-alt" href="/benchmarks">Inspect benchmarks</a>
+    </section>
+  </main>
+  <footer class="cg-footer">
+    <a href="/">Home</a>
+    <a href="/vs/">Comparisons</a>
+    <a href="/use-cases/">Use Cases</a>
+    <a href="/guides/">Guides</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/docs/security">Security</a>
+    <a href="/llms.txt">llms.txt</a>
+  </footer>
+</div>
+</body>
+</html>
