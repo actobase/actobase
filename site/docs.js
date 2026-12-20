@@ -496,11 +496,10 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
         {
           heading: "Benchmark Hardware & Methodology",
           body: `
-            <p>Current benchmark results attribute exact test hardware alongside standardized production-grade targets:</p>
+            <p>Every published benchmark reports the exact hardware and measurement protocol used for the experiment:</p>
             <ul>
-              <li><strong>Test hardware (current results):</strong> Intel Core i7-5820K (6 cores / 12 threads), 121 GiB RAM, NVMe SSD, Linux. Every baseline engine is evaluated on identical hardware with full result materialization and exact reference parity.</li>
+              <li><strong>Hardware:</strong> Intel Core i7-5820K (6 cores / 12 threads), 121 GiB RAM, NVMe SSD, Linux. Every baseline engine is evaluated on identical hardware with full result materialization and exact reference parity.</li>
               <li><strong>Measurement protocol:</strong> Symmetric same-host interleaved A/B trials (<code>A, B, B, A</code>) reporting <code>min</code>, <code>median</code>, <code>IQR</code>, and <code>CV%</code>, with high-load or high-variance runs flagged automatically.</li>
-              <li><strong>Production-grade targets:</strong> <strong>AWS c6a.4xlarge</strong> (ClickBench standard: 16 vCPU, 32 GiB RAM, 500 GiB gp3), <strong>Hetzner AX42</strong> (bare-metal price/performance profile: 8c/16t, 64 GiB DDR5), and <strong>OVHcloud RISE-1</strong> (EU SOC 2 / ISO 27001 bare-metal profile).</li>
             </ul>`,
         },
         {

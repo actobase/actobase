@@ -83,9 +83,8 @@ Measured on a dedicated 6-core Linux SSD workstation with full result materializ
 
 ### Benchmark Hardware & Methodology
 
-- **Test hardware (current comparisons):** Intel Core i7-5820K (`6 cores / 12 threads`), `121 GiB` RAM, NVMe SSD, Linux. Every baseline engine is evaluated on identical hardware with full result materialization and exact reference parity.
+- **Hardware:** Intel Core i7-5820K (`6 cores / 12 threads`), `121 GiB` RAM, NVMe SSD, Linux. Every baseline engine is evaluated on identical hardware with full result materialization and exact reference parity.
 - **Measurement protocol:** Symmetric same-host interleaved A/B trials (`A, B, B, A`) reporting `min`, `median`, `IQR`, and `CV%`, with high-load or high-variance runs flagged automatically.
-- **Production-grade evaluation targets:** `AWS c6a.4xlarge` (ClickBench standard: 16 vCPU, 32 GiB RAM, 500 GiB gp3), `Hetzner AX42` (bare-metal price/performance profile: 8c/16t, 64 GiB DDR5), and `OVHcloud RISE-1` (EU SOC 2 / ISO 27001 bare-metal profile).
 
 ---
 

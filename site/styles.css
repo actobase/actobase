@@ -4761,8 +4761,8 @@ html[data-theme="light"] .kpi-cell::before {
 }
 .bench-hw-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 .bench-hw-col h4 {
   margin: 0 0 8px;
