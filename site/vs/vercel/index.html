@@ -20,8 +20,13 @@
 <style>
 .cg-wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; font-family: var(--font-sans, Inter, system-ui, -apple-system, sans-serif); line-height: 1.6; color: var(--text, #f5f5f2); }
 .cg-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border, rgba(255,255,255,0.12)); margin-bottom: 24px; }
-.cg-nav a { text-decoration: none; font-weight: 600; color: var(--text, #f5f5f2); }
+.cg-nav a { text-decoration: none; font-weight: 600; color: var(--text, #f5f5f2); white-space: nowrap; }
 .cg-nav a:hover { color: var(--accent-bright, #ff6b3d); }
+.cg-nav-links { display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; }
+@media (max-width: 480px) {
+  .cg-nav { gap: 8px; padding-bottom: 12px; margin-bottom: 18px; }
+  .cg-nav-links { gap: 10px; font-size: 13px; width: 100%; justify-content: space-between; }
+}
 .cg-bc { font-size: 13px; color: var(--text-muted, #9e9ea9); margin-bottom: 12px; }
 .cg-bc a { color: var(--text-muted, #9e9ea9); }
 .cg-tldr { background: var(--surface, #121217); color: var(--text, #f5f5f2); border: 1px solid var(--border, rgba(255,255,255,0.12)); border-left: 4px solid var(--accent, #ff4d1c); padding: 16px 20px; border-radius: 8px; margin: 16px 0 24px; }
@@ -49,7 +54,7 @@
 <div class="cg-wrap">
   <nav class="cg-nav">
     <a href="/">Actobase</a>
-    <div style="display:flex;flex-wrap:wrap;gap:14px;">
+    <div class="cg-nav-links">
       <a href="/vs/">Compare</a>
       <a href="/use-cases/">Use Cases</a>
       <a href="/guides/">Guides</a>

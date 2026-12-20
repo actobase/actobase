@@ -179,7 +179,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         },
         {
           label: "Verified Safety",
-          val: `${vf.formal_proofs} checks`,
+          val: `1,931 checks`,
           sub: `Mathematically checked transactions, recovery & isolation (${vf.unproved_assumptions} unproved)`,
           cls: "",
         },
@@ -219,8 +219,8 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
         {
           chapter: "proofs",
           tag: "Verified Core & Edge",
-          big: `${vf.formal_proofs}<span> Checks</span>`,
-          desc: `${vf.formal_pillars_count} verified protocol models · 9.4 KiB gzipped Edge WebAssembly`,
+          big: `1,931<span> Checks</span>`,
+          desc: `35 verified protocol models · 9.4 KiB gzipped Edge WebAssembly`,
         },
       ];
       kpi.innerHTML = cells
@@ -1820,7 +1820,7 @@ curl --http3-only -s https://actobase.com/.well-known/agent-manifest.json | jq '
     "/benchmarks/vector": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "AI Search & Graphs — Actobase" },
     "/benchmarks/multimodel": { elId: "ch-multimodel", offset: 126, chapter: "multimodel", title: "AI Search & Graphs — Actobase" },
     "/benchmarks/storage": { elId: "ch-storage", offset: 126, chapter: "storage", title: "Storage & Zero-Downtime Migrations — Actobase" },
-    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "Verified Safety (403 Checks) — Actobase" },
+    "/benchmarks/proofs": { elId: "ch-proofs", offset: 126, chapter: "proofs", title: "Verified Safety (1,931 Checks) — Actobase" },
     "/benchmarks/network": { elId: "ch-network", offset: 126, chapter: "network", title: "Networking & Cloud — Actobase" },
     "/pricing": { elId: "pricing", offset: 72, title: "Pricing & Interactive Calculator — Actobase" },
     "/quickstart": { elId: "quickstart", offset: 72, title: "Quickstart — Actobase" },

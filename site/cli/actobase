@@ -1379,8 +1379,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--local", action="store_true", help="Initialize an instant offline local SQL sandbox.")
     p_init.add_argument("--plan", choices=("starter", "growth", "scale", "dedicated", "pro"), default="starter", help="Target plan tier metadata (`pro` legacy alias).")
 
-    p_new = sub.add_parser("new", parents=[common], help="Scaffold and boot a local Team Todo API + Web UI + SQLite CRUD + auth + /metrics in <200 ms.")
+    p_new = sub.add_parser("new", parents=[common], help="Scaffold and boot a local API + Web UI + SQLite CRUD + auth + /metrics in <200 ms.")
     p_new.add_argument("name", nargs="?", default="team-todo", help="Service template or project directory name (default: team-todo).")
+    p_new.add_argument("--template", choices=["team-todo", "invoice-api"], default=None, help="Starter template: team-todo or invoice-api.")
     p_new.add_argument("--dir", dest="target_dir", default=None, help="Output directory path (default: ./<name>).")
     p_new.add_argument("--port", type=int, default=8080, help="HTTP port to bind on 127.0.0.1 (0 for ephemeral; default: 8080).")
     p_new.add_argument("--host", default="127.0.0.1", help="Host interface to bind (default: 127.0.0.1).")
@@ -1469,6 +1470,402 @@ def _make_client(
         insecure=bool(getattr(args, "insecure", False)),
         prefer_h3=prefer_h3,
     )
+
+
+def _scaffold_invoice_api(target_dir: Path, service_name: str, token: str) -> Dict[str, Any]:
+    t0 = time.perf_counter()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    app_py = target_dir / "app.py"
+    env_ex = target_dir / ".env.example"
+    readme = target_dir / "README.md"
+
+    app_src = '''#!/usr/bin/env python3
+"""__SERVICE_NAME__ — Zero-dependency Invoice API, Web UI, SQLite WAL, Auth & Prometheus /metrics."""
+from __future__ import annotations
+
+import hmac
+import json
+import os
+import re
+import secrets
+import signal
+import sqlite3
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+APP_DIR = Path(__file__).resolve().parent
+DB_PATH = Path(os.environ.get("ACTOBASE_APP_DB", str(APP_DIR / "invoices.db")))
+APP_NAME = os.environ.get("ACTOBASE_APP_NAME", "__SERVICE_NAME__")
+API_TOKEN = os.environ.get("ACTOBASE_APP_TOKEN") or secrets.token_urlsafe(18)
+
+_LOCK = threading.Lock()
+_METRICS = {"requests_total": 0, "auth_failures": 0}
+_INV_ID_RE = re.compile(r"^/api/invoices/(\\d+)$")
+_VALID_STATUSES = ("pending", "sent", "paid", "overdue")
+
+INDEX_HTML = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__SERVICE_NAME__ · Invoices</title>
+<style>
+:root{--bg:#0b0b0f;--card:#14141b;--line:rgba(255,255,255,.12);--fg:#f5f5f2;--muted:#a2a2b0;--acc:#ff4d1c;--ok:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,sans-serif;padding:28px 16px}
+.wrap{max-width:740px;margin:0 auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{margin:0;font-size:22px;letter-spacing:-.02em}.pill{font:600 11px/1 ui-monospace,monospace;padding:5px 9px;border-radius:999px;border:1px solid var(--ok);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1 1 160px;background:#0e0e13;border:1px solid var(--line);color:var(--fg);padding:9px 11px;border-radius:6px;font:inherit}
+button{background:var(--acc);border:0;color:#fff;font-weight:600;padding:9px 14px;border-radius:6px;cursor:pointer}
+button.alt{background:transparent;border:1px solid var(--line);color:var(--fg);padding:6px 10px;font-size:13px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}li:last-child{border-bottom:0}
+.amt{font:600 14px ui-monospace,monospace}.st{font:600 11px/1 ui-monospace,monospace;padding:3px 7px;border-radius:4px;border:1px solid var(--line);text-transform:uppercase}
+.st-paid{color:var(--ok);border-color:var(--ok)}.st-overdue{color:var(--acc);border-color:var(--acc)}.st-sent{color:var(--warn);border-color:var(--warn)}
+.meta{color:var(--muted);font:12px ui-monospace,monospace;margin:10px 0 0}
+.row-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.acts{display:flex;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>__SERVICE_NAME__</h1><span class="pill">INVOICE API · SQLITE WAL</span></div>
+  <div class="card">
+    <form id="f">
+      <input id="cust" placeholder="Customer name..." required maxlength="120">
+      <input id="amt" type="number" min="1" step="0.01" placeholder="Amount (USD)" required>
+      <input id="tok" type="password" placeholder="Bearer token (required to mutate)">
+      <button type="submit">Issue</button>
+    </form>
+    <p class="meta" id="msg">Ready · GET /api/invoices · POST/PATCH/DELETE require Bearer token · GET /metrics</p>
+  </div>
+  <div class="card"><ul id="list"></ul></div>
+</div>
+<script>
+const list=document.getElementById("list"),msg=document.getElementById("msg"),tokEl=document.getElementById("tok");
+const hdr=()=>tokEl.value.trim()?{"Content-Type":"application/json","Authorization":"Bearer "+tokEl.value.trim()}:{"Content-Type":"application/json"};
+const fmt=(c)=>"$"+(Number(c)/100).toFixed(2);
+async function load(){
+  const r=await fetch("/api/invoices");const d=await r.json();list.textContent="";
+  for(const inv of d.invoices||[]){
+    const li=document.createElement("li");
+    const left=document.createElement("div");left.className="row-l";
+    const name=document.createElement("span");name.textContent=inv.customer;
+    const amt=document.createElement("span");amt.className="amt";amt.textContent=fmt(inv.amount_cents);
+    const st=document.createElement("span");st.className="st st-"+inv.status;st.textContent=inv.status;
+    left.append(name,amt,st);
+    const acts=document.createElement("div");acts.className="acts";
+    if(inv.status!=="paid"){
+      const b1=document.createElement("button");b1.className="alt";b1.type="button";b1.textContent="Mark Paid";
+      b1.onclick=async()=>{const rr=await fetch("/api/invoices/"+inv.id,{method:"PATCH",headers:hdr(),body:JSON.stringify({status:"paid"})});msg.textContent=rr.ok?"Paid #"+inv.id:"Auth required (401)";if(rr.ok)load();};
+      acts.append(b1);
+    }
+    const b2=document.createElement("button");b2.className="alt";b2.type="button";b2.textContent="Delete";
+    b2.onclick=async()=>{const rr=await fetch("/api/invoices/"+inv.id,{method:"DELETE",headers:hdr()});msg.textContent=rr.ok?"Deleted #"+inv.id:"Auth required (401)";if(rr.ok)load();};
+    acts.append(b2);li.append(left,acts);list.append(li);
+  }
+}
+document.getElementById("f").onsubmit=async(e)=>{
+  e.preventDefault();const c=document.getElementById("cust"),a=document.getElementById("amt");
+  const cents=Math.round(Number(a.value)*100);
+  const rr=await fetch("/api/invoices",{method:"POST",headers:hdr(),body:JSON.stringify({customer:c.value,amount_cents:cents,status:"sent"})});
+  msg.textContent=rr.ok?"Issued invoice":("Error HTTP "+rr.status+" (pass Bearer token)");
+  if(rr.ok){c.value="";a.value="";load();}
+};
+load();
+</script>
+</body>
+</html>
+"""
+
+
+def _conn() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(str(DB_PATH), timeout=5.0, check_same_thread=False)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA journal_mode=WAL;")
+    con.execute("PRAGMA foreign_keys=ON;")
+    return con
+
+
+def _init_db() -> None:
+    with _LOCK:
+        con = _conn()
+        try:
+            con.execute(
+                """CREATE TABLE IF NOT EXISTS invoices (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    customer TEXT NOT NULL,
+                    amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+                    status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent','paid','overdue')),
+                    created_at REAL NOT NULL
+                )"""
+            )
+            cur = con.execute("SELECT COUNT(*) FROM invoices")
+            if cur.fetchone()[0] == 0:
+                now = time.time()
+                con.executemany(
+                    "INSERT INTO invoices (customer, amount_cents, status, created_at) VALUES (?, ?, ?, ?)",
+                    [
+                        ("Northwind Freight", 240000, "sent", now),
+                        ("Harbor Analytics", 89000, "paid", now),
+                    ],
+                )
+            con.commit()
+        finally:
+            con.close()
+
+
+def _authorized(headers) -> bool:
+    auth = headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        return False
+    supplied = auth[7:].strip()
+    return hmac.compare_digest(supplied, API_TOKEN)
+
+
+class AppHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args) -> None:
+        return
+
+    def _send_json(self, code: int, payload: dict) -> None:
+        raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _read_json(self) -> dict | None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return None
+        if length < 0 or length > 65536:
+            return None
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except Exception:
+            return None
+        return data if isinstance(data, dict) else None
+
+    def _count(self) -> None:
+        with _LOCK:
+            _METRICS["requests_total"] += 1
+
+    def do_GET(self) -> None:
+        self._count()
+        path = urlparse(self.path).path
+        if path == "/healthz":
+            return self._send_json(200, {"status": "ok", "service": APP_NAME, "template": "invoice-api"})
+        if path == "/metrics":
+            if not _authorized(self.headers):
+                with _LOCK:
+                    _METRICS["auth_failures"] += 1
+                return self._send_json(401, {"error": "unauthorized"})
+            with _LOCK:
+                con = _conn()
+                try:
+                    total = con.execute("SELECT COUNT(*) FROM invoices").fetchone()[0]
+                    open_c = con.execute("SELECT COALESCE(SUM(amount_cents),0) FROM invoices WHERE status IN ('pending','sent','overdue')").fetchone()[0]
+                    paid_c = con.execute("SELECT COALESCE(SUM(amount_cents),0) FROM invoices WHERE status = 'paid'").fetchone()[0]
+                finally:
+                    con.close()
+                reqs = _METRICS["requests_total"]
+                af = _METRICS["auth_failures"]
+            body = (
+                "# HELP invoices_total Total invoices stored in SQLite.\\n"
+                "# TYPE invoices_total gauge\\n"
+                f"invoices_total {total}\\n"
+                "# HELP invoices_open_cents Open invoice balance in cents.\\n"
+                "# TYPE invoices_open_cents gauge\\n"
+                f"invoices_open_cents {open_c}\\n"
+                "# HELP invoices_paid_cents Paid invoice total in cents.\\n"
+                "# TYPE invoices_paid_cents gauge\\n"
+                f"invoices_paid_cents {paid_c}\\n"
+                "# HELP http_requests_total Total HTTP requests handled.\\n"
+                "# TYPE http_requests_total counter\\n"
+                f"http_requests_total {reqs}\\n"
+                "# HELP http_auth_failures_total Unauthorized requests rejected.\\n"
+                "# TYPE http_auth_failures_total counter\\n"
+                f"http_auth_failures_total {af}\\n"
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/api/invoices":
+            with _LOCK:
+                con = _conn()
+                try:
+                    rows = con.execute("SELECT id, customer, amount_cents, status, created_at FROM invoices ORDER BY id DESC").fetchall()
+                finally:
+                    con.close()
+            invoices = [
+                {"id": r["id"], "customer": r["customer"], "amount_cents": r["amount_cents"], "status": r["status"], "created_at": r["created_at"]}
+                for r in rows
+            ]
+            return self._send_json(200, {"invoices": invoices})
+        if path == "/" or path == "/index.html":
+            raw = INDEX_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        self._send_json(404, {"error": "not_found"})
+
+    def do_POST(self) -> None:
+        self._count()
+        if urlparse(self.path).path != "/api/invoices":
+            return self._send_json(404, {"error": "not_found"})
+        if not _authorized(self.headers):
+            with _LOCK:
+                _METRICS["auth_failures"] += 1
+            return self._send_json(401, {"error": "unauthorized"})
+        data = self._read_json()
+        if data is None:
+            return self._send_json(400, {"error": "invalid_json"})
+        customer = str(data.get("customer") or "").strip()
+        if not customer or len(customer) > 120:
+            return self._send_json(400, {"error": "invalid_customer"})
+        raw_cents = data.get("amount_cents")
+        if isinstance(raw_cents, bool) or not isinstance(raw_cents, int) or raw_cents <= 0 or raw_cents > 1_000_000_000:
+            return self._send_json(400, {"error": "invalid_amount_cents"})
+        status = str(data.get("status") or "pending").strip()
+        if status not in _VALID_STATUSES:
+            return self._send_json(400, {"error": "invalid_status"})
+        now = time.time()
+        with _LOCK:
+            con = _conn()
+            try:
+                cur = con.execute(
+                    "INSERT INTO invoices (customer, amount_cents, status, created_at) VALUES (?, ?, ?, ?)",
+                    (customer, raw_cents, status, now),
+                )
+                iid = cur.lastrowid
+                con.commit()
+            finally:
+                con.close()
+        self._send_json(201, {"id": iid, "customer": customer, "amount_cents": raw_cents, "status": status, "created_at": now})
+
+    def do_PATCH(self) -> None:
+        self._count()
+        m = _INV_ID_RE.match(urlparse(self.path).path)
+        if not m:
+            return self._send_json(404, {"error": "not_found"})
+        if not _authorized(self.headers):
+            with _LOCK:
+                _METRICS["auth_failures"] += 1
+            return self._send_json(401, {"error": "unauthorized"})
+        iid = int(m.group(1))
+        data = self._read_json()
+        if data is None:
+            return self._send_json(400, {"error": "invalid_json"})
+        with _LOCK:
+            con = _conn()
+            try:
+                row = con.execute("SELECT id, customer, amount_cents, status FROM invoices WHERE id = ?", (iid,)).fetchone()
+                if row is None:
+                    return self._send_json(404, {"error": "not_found"})
+                new_status = str(data.get("status", row["status"])).strip()
+                if new_status not in _VALID_STATUSES:
+                    return self._send_json(400, {"error": "invalid_status"})
+                con.execute("UPDATE invoices SET status = ? WHERE id = ?", (new_status, iid))
+                con.commit()
+            finally:
+                con.close()
+        self._send_json(200, {"id": iid, "customer": row["customer"], "amount_cents": row["amount_cents"], "status": new_status})
+
+    def do_DELETE(self) -> None:
+        self._count()
+        m = _INV_ID_RE.match(urlparse(self.path).path)
+        if not m:
+            return self._send_json(404, {"error": "not_found"})
+        if not _authorized(self.headers):
+            with _LOCK:
+                _METRICS["auth_failures"] += 1
+            return self._send_json(401, {"error": "unauthorized"})
+        iid = int(m.group(1))
+        with _LOCK:
+            con = _conn()
+            try:
+                cur = con.execute("DELETE FROM invoices WHERE id = ?", (iid,))
+                deleted = cur.rowcount
+                con.commit()
+            finally:
+                con.close()
+        if not deleted:
+            return self._send_json(404, {"error": "not_found"})
+        self._send_json(200, {"deleted": True, "id": iid})
+
+
+def create_server(host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPServer:
+    _init_db()
+    return ThreadingHTTPServer((host, port), AppHandler)
+
+
+def main() -> int:
+    host = os.environ.get("ACTOBASE_APP_HOST", "127.0.0.1")
+    port = int(os.environ.get("ACTOBASE_APP_PORT", "8080"))
+    srv = create_server(host, port)
+    bind_host, bind_port = srv.server_address[:2]
+    print(f"{APP_NAME} listening on http://{bind_host}:{bind_port}", flush=True)
+    print(f"Bearer token: {API_TOKEN}", flush=True)
+    print("Endpoints: GET / · GET /healthz · GET /metrics (auth) · CRUD /api/invoices", flush=True)
+
+    def _stop(_sig, _frame):
+        threading.Thread(target=srv.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
+    try:
+        srv.serve_forever(poll_interval=0.1)
+    finally:
+        srv.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''.replace("__SERVICE_NAME__", service_name)
+
+    app_py.write_text(app_src, encoding="utf-8")
+    os.chmod(app_py, 0o755)
+    env_ex.write_text(f"ACTOBASE_APP_NAME={service_name}\nACTOBASE_APP_HOST=127.0.0.1\nACTOBASE_APP_PORT=8080\nACTOBASE_APP_TOKEN={token}\n", encoding="utf-8")
+    readme.write_text(
+        f"# {service_name}\n\n"
+        "Zero-dependency Invoice API + Web UI + SQLite WAL + integer-cent ledger + Bearer auth + Prometheus `/metrics`.\n\n"
+        "## Run\n```bash\n"
+        f"ACTOBASE_APP_TOKEN={token} python3 app.py\n"
+        "```\n\n"
+        "## Verify\n```bash\n"
+        "curl -s http://127.0.0.1:8080/healthz\n"
+        "curl -s http://127.0.0.1:8080/api/invoices\n"
+        f"curl -s -X POST -H 'Authorization: Bearer {token}' -H 'Content-Type: application/json' -d '{{\"customer\":\"Acme Corp\",\"amount_cents\":12500,\"status\":\"sent\"}}' http://127.0.0.1:8080/api/invoices\n"
+        f"curl -s -H 'Authorization: Bearer {token}' http://127.0.0.1:8080/metrics\n"
+        "```\n",
+        encoding="utf-8",
+    )
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    return {
+        "status": "ok",
+        "service": service_name,
+        "template": "invoice-api",
+        "app_dir": str(target_dir),
+        "files": ["app.py", ".env.example", "README.md"],
+        "scaffold_ms": round(elapsed_ms, 2),
+        "start_cmd": f"ACTOBASE_APP_TOKEN={token} python3 {app_py}",
+    }
 
 
 def _scaffold_team_todo(target_dir: Path, service_name: str, token: str) -> Dict[str, Any]:
@@ -1844,14 +2241,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         explicit_key = getattr(args, "api_key", None)
 
         if args.command == "new":
-            svc_name = str(args.name or "team-todo").strip()
-            if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$", svc_name):
+            raw_name = args.name
+            svc_name = "" if raw_name is None else str(raw_name).strip()
+            if not svc_name or not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$", svc_name):
                 raise ActoError(f"Invalid service name: {svc_name!r}", code="INVALID_NAME", hint="Use letters, digits, '-' or '_' (max 48 chars).")
             if args.port < 0 or args.port > 65535:
                 raise ActoError(f"Invalid port: {args.port}", code="INVALID_PORT")
+            tpl = args.template or ("invoice-api" if svc_name == "invoice-api" else "team-todo")
             out_dir = Path(args.target_dir).expanduser().resolve() if args.target_dir else (Path.cwd() / svc_name).resolve()
             app_tok = args.token or secrets.token_urlsafe(18)
-            info = _scaffold_team_todo(out_dir, svc_name, app_tok)
+            if tpl == "invoice-api":
+                info = _scaffold_invoice_api(out_dir, svc_name, app_tok)
+            else:
+                info = _scaffold_team_todo(out_dir, svc_name, app_tok)
             if args.no_serve:
                 if as_json:
                     _print_json(info)
