@@ -494,6 +494,16 @@ curl -sS -X POST https://api.actobase.com/v1/pricing/bi/estimate \\
             <p class="doc-callout"><strong>Honest scope:</strong> Pre-flight validators verify parsed manifest and invoice records before deployment. Runtime TLS handshakes, kernel socket routing, filesystem faults, and third-party network behavior remain outside the validator model and are covered by separate end-to-end tests and fault injection.</p>`,
         },
         {
+          heading: "Benchmark Hardware & Methodology",
+          body: `
+            <p>All published development benchmarks explicitly separate local workstation runs from standardized quiet cloud hardware so comparisons stay apples-to-apples:</p>
+            <ul>
+              <li><strong>Local workstation:</strong> Intel Core i7-5820K (6 cores / 12 threads), 121 GiB RAM, NVMe storage, Linux with the <code>schedutil</code> CPU governor (unpinned). These numbers are directional local comparisons, not official standardized cloud runs.</li>
+              <li><strong>Interleaved A/B methodology:</strong> Actobase and baseline engines run in symmetric same-host interleaved order (<code>A, B, B, A</code>) so both share identical thermal and scheduler conditions. Reports publish <code>min</code>, <code>median</code>, <code>IQR</code>, and <code>CV%</code> and flag contended or high-variance hosts explicitly.</li>
+              <li><strong>Standardized cloud references:</strong> <strong>AWS c6a.4xlarge</strong> (16 vCPU, 32 GiB RAM, 500 GiB gp3 NVMe) serves as the official ClickBench comparability standard; <strong>Hetzner AX42</strong> (8c/16t, 64 GiB DDR5) and <strong>OVHcloud RISE-1</strong> (EU SOC 2 / ISO 27001) serve as bare-metal price/performance references.</li>
+            </ul>`,
+        },
+        {
           heading: "Reproduce Benchmarks Yourself",
           body: `
             <p>Explore the <a href="/security/">Trust Center</a> for honest Stage-0 compliance status, subprocessor certifications, GDPR DPA terms, and our 20-control CAIQ-Lite self-assessment. Run the public 5-track benchmark suite locally (offline smoke test with zero network calls) or against any live endpoint using SHA-256 result checksums:</p>`,

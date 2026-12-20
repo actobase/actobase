@@ -397,6 +397,42 @@
           <article class="bench-chapter" id="ch-proofs" data-chapter="proofs"></article>
           <article class="bench-chapter" id="ch-network" data-chapter="network"></article>
         </div>
+
+        <aside class="bench-hw-card" aria-label="Benchmark Hardware and Methodology">
+          <div class="bench-hw-head">
+            <span class="pill pill-gold">Hardware &amp; Methodology</span>
+            <h3>How these benchmarks are measured</h3>
+          </div>
+          <div class="bench-hw-grid">
+            <div class="bench-hw-col">
+              <h4>Local development workstation</h4>
+              <ul>
+                <li><strong>CPU:</strong> Intel Core i7-5820K (6 cores / 12 threads)</li>
+                <li><strong>Memory &amp; storage:</strong> 121 GiB RAM &middot; NVMe SSD</li>
+                <li><strong>OS &amp; governor:</strong> Linux, <code>schedutil</code>, unpinned</li>
+                <li><strong>Status:</strong> Local measurements (not standardized cloud)</li>
+              </ul>
+            </div>
+            <div class="bench-hw-col">
+              <h4>Interleaved A/B methodology</h4>
+              <ul>
+                <li><strong>Execution:</strong> Symmetric same-host interleaved A/B trials (<code>A, B, B, A</code>)</li>
+                <li><strong>Statistics:</strong> Reports <code>min</code>, <code>median</code>, <code>IQR</code>, and <code>CV%</code></li>
+                <li><strong>Contention guard:</strong> High-load or high-variance hosts flagged explicitly</li>
+                <li><strong>Parity:</strong> Full result materialization with exact reference parity</li>
+              </ul>
+            </div>
+            <div class="bench-hw-col">
+              <h4>Standardized cloud references</h4>
+              <ul>
+                <li><strong>AWS c6a.4xlarge:</strong> ClickBench official comparability profile (16 vCPU, 32 GiB RAM)</li>
+                <li><strong>Hetzner AX42:</strong> Bare-metal price/performance reference (8c/16t, 64 GiB DDR5)</li>
+                <li><strong>OVHcloud RISE-1:</strong> EU SOC 2 / ISO 27001 bare-metal reference</li>
+                <li><strong>Compare fairly:</strong> <a href="/docs/security">Methodology &amp; repro&nbsp;&rarr;</a></li>
+              </ul>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 

@@ -81,6 +81,12 @@ Measured on a dedicated 6-core Linux SSD workstation with full result materializ
 
 *Note on formal proofs:* Machine-checked proofs verify modeled protocol and algorithm invariants (`0` unproved assumptions, `0` custom axioms). Fixed-width hardware caps, OS/filesystem faults, and network timeouts are outside the mathematical model—which is why proofs sit alongside fuzzing and crash-recovery fault injection.
 
+### Benchmark Hardware & Methodology
+
+- **Local development workstation:** Intel Core i7-5820K (`6 cores / 12 threads`), `121 GiB` RAM, NVMe storage, Linux (`schedutil` governor, unpinned). Clearly distinguished from standardized quiet cloud runs.
+- **Methodology:** Same-host symmetric interleaved A/B trials (`A, B, B, A`) reporting `min`, `median`, `IQR`, and `CV%` with explicit contention/variance flagging and exact result parity checks.
+- **Standardized cloud reference profiles:** `AWS c6a.4xlarge` (official ClickBench comparability standard: 16 vCPU, 32 GiB RAM, 500 GiB gp3 NVMe), `Hetzner AX42` (bare-metal cost/performance reference: 8c/16t, 64 GiB DDR5), and `OVHcloud RISE-1` (EU SOC 2 / ISO 27001 bare-metal reference).
+
 ---
 
 ## Reproduce Benchmarks Locally
